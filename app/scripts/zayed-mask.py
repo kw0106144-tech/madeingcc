@@ -1,4 +1,10 @@
+# Zayed's silhouette mask (public/img/zayed-mask.webp) from his photo (public/img/zayed.webp): the page applies it to the photo and to
+# the live video, so the office behind him fades away and he reads as a hologram. Run by hand, once per new photo:
+#   python3 -I scripts/zayed-mask.py public/img/zayed.webp public/img/zayed-mask.webp preview.png
+# Needs OpenCV (opencv-python-headless 4.10) and Pillow. GrabCut is seeded with a silhouette drawn by eye for THIS photo (960 x 640):
+# redraw the polygons below for another photo, and look at preview.png.
 import sys, cv2, numpy as np
+from PIL import Image
 src, out, prev = sys.argv[1], sys.argv[2], sys.argv[3]
 img = cv2.imread(src, cv2.IMREAD_COLOR)  # webp ok in opencv 4.10
 h, w = img.shape[:2]
@@ -29,6 +35,7 @@ a = cv2.GaussianBlur(a, (0, 0), 9).astype(np.float32) / 255
 yy = np.linspace(0, 1, h)[:, None]
 a *= np.clip((1 - yy) / 0.2, 0, 1) ** 0.8
 a = (a * 255).astype(np.uint8)
-cv2.imwrite(out, cv2.resize(a, (480, 320), interpolation=cv2.INTER_AREA))
+small = Image.fromarray(cv2.resize(a, (480, 320), interpolation=cv2.INTER_AREA), "L")
+Image.merge("RGBA", [small.point(lambda v: 255)] * 3 + [small]).save(out, quality=80, method=6)   # white, the mask in the alpha
 p = img.astype(np.float32) * (a[:, :, None] / 255) + np.array([40, 20, 5], np.float32) * (1 - a[:, :, None] / 255)
 cv2.imwrite(prev, p.astype(np.uint8))

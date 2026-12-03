@@ -40,7 +40,7 @@
         <div class="j-title"><h1 id="journey-title" data-i18n="journeyTitle"></h1><p data-i18n="journeySub"></p></div>
         <nav id="country-list" class="chips-row" data-i18n-aria="countriesList"><ul role="list"></ul></nav>
         <div class="j-ctl">
-          <button type="button" class="btn btn-live" data-act="zayed" aria-haspopup="dialog"><span aria-hidden="true">🎥</span> <span class="zl-txt">كلّم زايد مباشرة</span></button>
+          <button type="button" class="btn btn-live" data-act="zayed"><span aria-hidden="true">🎥</span> <span class="zl-txt">كلّم زايد مباشرة</span></button>
           <button type="button" id="btn-tour" class="btn btn-gold"><span aria-hidden="true">▶</span> <span data-i18n="menuTour"></span></button>
           <button type="button" id="btn-view" class="btn" aria-pressed="false"></button>
           <button type="button" id="btn-voice" class="btn btn-ghost" aria-pressed="false"></button>
@@ -50,10 +50,20 @@
         <div id="map3d" class="map" role="img" data-i18n-aria="mapAria"></div>
         <div id="map2d" class="map" hidden></div>
         <div id="labels" aria-hidden="true"></div>
-        <button type="button" class="btn btn-live stage-live" data-act="zayed" aria-haspopup="dialog"><span aria-hidden="true">🎥</span> <span class="zl-txt">كلّم زايد مباشرة</span></button>
         <div id="holo" class="holo-wrap" aria-live="off"></div>
-        <img id="guide-poster" class="guide-poster" src="models/guide/poster.webp" alt="" width="416" height="1100" hidden>
-        <div id="guide-tag" class="guide-tag" hidden><b data-i18n="guideName"></b></div>
+        <div id="zayed" class="zh" role="region" data-i18n-aria="guideName">
+          <div class="zh-fig">
+            <div class="zh-frame">
+              <div class="zh-beam" aria-hidden="true"></div>
+              <div class="zh-media" style="-webkit-mask-image: url(img/zayed-mask.webp); mask-image: url(img/zayed-mask.webp)"><img class="zh-photo" src="img/zayed.webp" alt="" width="960" height="640" decoding="async"><video id="zayed-video" autoplay playsinline></video></div>
+              <div class="zh-scan" aria-hidden="true"></div><div class="zh-sweep" aria-hidden="true"></div>
+              <div class="zh-top"><svg class="zh-logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6l22 12.5v27L32 58 10 45.5v-27z" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="32" cy="32" r="6" fill="currentColor"/></svg><span><b data-i18n="guideName">زايد</b><small data-i18n="zRole"></small></span><span class="zh-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+              <div class="zh-call"></div>
+            </div>
+            <div class="zh-ring" aria-hidden="true"></div>
+          </div>
+          <div class="zh-ctl"></div>
+        </div>
         <div id="bubble" class="bubble" hidden><p></p></div>
         <div id="subs" class="subs" role="status" aria-live="polite" data-i18n-aria="subtitles"></div>
         <div id="notice" class="notice" hidden></div>
@@ -73,7 +83,6 @@
       <button type="submit" class="btn btn-gold" data-i18n="chatSend"></button>
     </form>
   </section>
-  <section id="zayed" class="zcard" hidden aria-labelledby="z-title" role="dialog"></section>
   <dialog id="plans" class="plans" aria-labelledby="plans-title"><div class="plans-in"><button type="button" class="x" data-act="close-plans" data-i18n-aria="close">✕</button><h2 id="plans-title" data-i18n="plansTitle"></h2><div id="plans-body"></div><p class="note" data-i18n="plansNote"></p></div></dialog>
   <script type="module" src="/src/main.ts"></script>
 </body>

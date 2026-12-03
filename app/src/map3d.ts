@@ -3,7 +3,7 @@
 // real relief (a normal map and a silver tone from NOAA ETOPO1) and NASA Black Marble city lights as a gold emissive map. On
 // top sit gold glowing coasts and borders, the industrial zones of each national platform as pins (real coordinates), and the
 // six capitals linked into one network. Bloom on desktop only; HTML labels in the visitor's language; hover/click picking; orbit
-// controls with limits; smooth camera flights. An overlay scene (the guide) is rendered after the bloom, in the same WebGL context.
+// controls with limits; smooth camera flights. Zayed's hologram (guide.ts) is HTML over the canvas; setOccluder hides the labels behind him.
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Line2 } from "three/examples/jsm/lines/Line2.js";
@@ -32,7 +32,6 @@ export interface MapApi {
   countryRect(c: Code): Rect | null;
   onPick(f: (c: Code) => void): void;
   addTick(f: (dt: number, time: number) => void): void;
-  addOverlay(scene: THREE.Scene, camera: THREE.Camera): void;
   setOccluder(r: Rect | null): void;
   setInsets(px: Insets): void;
   setPins(p: Partial<Record<Code, Pin[]>>): void;
@@ -60,8 +59,6 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.setClearColor(0x000000, 0);
-  renderer.shadowMap.enabled = true;            // only the guide's key light casts shadows (onto its own floor)
-  renderer.shadowMap.type = THREE.PCFShadowMap;
   container.appendChild(renderer.domElement);
   renderer.domElement.tabIndex = -1;
 
@@ -341,7 +338,6 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
   /* ---------- size, insets (the guide, the panel and the top strip take part of the canvas: the view centre moves) ---------- */
   let insets: Insets = { start: 0, end: 0, bottom: 0, top: 0 };
   let composer: EffectComposer | null = null;
-  const overlays: Array<{ scene: THREE.Scene; camera: THREE.Camera }> = [];
   if (!opts.phone) {
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
@@ -423,14 +419,10 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
     if (!opts.reducedMotion) arcMat.dashOffset -= dt * 0.35;
     ticks.forEach((f) => f(dt, time));
     if (composer) {
-      if (!outputAdded) {
-        for (const o of overlays) { const rp = new RenderPass(o.scene, o.camera); rp.clear = false; rp.clearDepth = true; composer.addPass(rp); }
-        composer.addPass(new OutputPass()); outputAdded = true;
-      }
+      if (!outputAdded) { composer.addPass(new OutputPass()); outputAdded = true; }
       composer.render(dt);
     } else {
-      renderer.autoClear = true; renderer.render(scene, camera);
-      if (overlays.length) { renderer.autoClear = false; renderer.clearDepth(); for (const o of overlays) renderer.render(o.scene, o.camera); renderer.autoClear = true; }
+      renderer.render(scene, camera);
     }
     placeLabels();
     if (first) { first = false; setTimeout(loadTextures, 60); }
@@ -445,11 +437,6 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
     flyTo, toScreen, countryRect,
     onPick(f) { pickCbs.push(f); },
     addTick(f) { ticks.push(f); },
-    addOverlay(s, c) {
-      overlays.push({ scene: s, camera: c });
-      // the composer's passes are fixed once the output pass is in: rebuild them for an overlay added later
-      if (composer && outputAdded) { while (composer.passes.length > 2) composer.removePass(composer.passes[composer.passes.length - 1]); outputAdded = false; }
-    },
     setOccluder(r) { occ = r; },
     setInsets(p) { insets = p; resize(); },
     setPins,

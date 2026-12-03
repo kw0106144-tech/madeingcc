@@ -1,11 +1,12 @@
 // The 2D map (SVG from the same Natural Earth GeoJSON and the same projection): the fallback when WebGL is unavailable or the
-// device is low-end, and a choice in the top menu. It zooms to the selected country; a small gold marker stands for the guide.
+// device is low-end, and a choice in the top menu. It zooms to the selected country (a small gold marker on it); Zayed's hologram stands
+// beside it as in 3D (countryRect gives its screen rectangle once the zoom has finished).
 import { COUNTRIES, byIso3, project, type Code } from "./countries";
-import type { Geo, Eco } from "./map3d";
+import type { Geo, Eco, Rect } from "./map3d";
 import { t, getLang } from "./i18n";
 
 export interface Map2DApi { select(c: Code | null): void; setEco(e: Eco): void; onPick(f: (c: Code) => void): void; relabel(): void; guideTo(lon: number, lat: number): void;
-  setInsets(px: { left: number; right: number; bottom: number }): void; dispose(): void }
+  setInsets(px: { left: number; right: number; bottom: number }): void; countryRect(c: Code): Rect | null; dispose(): void }
 const NS = "http://www.w3.org/2000/svg";
 
 export function createMap2D(host: HTMLElement, geo: Geo, reducedMotion: boolean): Map2DApi {
@@ -101,6 +102,13 @@ export function createMap2D(host: HTMLElement, geo: Geo, reducedMotion: boolean)
     setEco(e) { svg.classList.toggle("eco-t", e === "tenders"); },
     onPick(f) { cbs.push(f); },
     relabel, guideTo,
+    countryRect(c) {
+      // where the country will be on screen once the map has zoomed to the current selection (preserveAspectRatio meet)
+      const bb = bboxes[c]; if (!bb) return null;
+      const b = sel ? target() : HOME, W = host.clientWidth || 1, H = host.clientHeight || 1, k = Math.min(W / b[2], H / b[3]);
+      const ox = (W - b[2] * k) / 2, oy = (H - b[3] * k) / 2;
+      return { x0: (bb[0] - b[0]) * k + ox, y0: (bb[1] - b[1]) * k + oy, x1: (bb[2] - b[0]) * k + ox, y1: (bb[3] - b[1]) * k + oy };
+    },
     dispose() { cancelAnimationFrame(anim); ro.disconnect(); svg.remove(); },
   };
 }
