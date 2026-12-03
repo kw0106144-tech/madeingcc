@@ -24,5 +24,13 @@ The owner created the persona in Anam on 2026-12-03:
 Rollback: send the owner's original prompt as systemPrompt with expectedUpdatedAt set to the "after" value. Its text is in the Anam session history of this change; it is the same as `system-prompt.md` minus the changes above.
 
 Open items:
-- The ZAYED Knowledge document still carries the draft placeholder names for Qatar, Oman, Kuwait and Bahrain. The prompt overrides them. Replacing the document needs the owner's OK, because adding knowledge documents counts against the upload allowance.
 - The voice is set by the owner in Anam (changed by him on 2026-12-03). Never change Zayed's voice or voice settings from here.
+
+## Knowledge document (replaced with the owner's «اه بدّل ملف زايد», 2026-12-03)
+
+| When | Change |
+|---|---|
+| 2026-12-03 14:09 UTC | Uploaded `knowledge-ar.md`, v2 with the real platforms, sites, assistants and fees, as `Zayed_Made_in_GCC_Knowledge_AR_v2.md` (document `3aeef098-827b-445e-9d23-30a17c091fa1`, READY) to the folder "ZAYED Knowledge" (`7b5e43f6-ddf6-4f08-ba2c-7c2a1dfc6953`) |
+| 2026-12-03 | Deleted the owner's draft `Zayed_Made_in_Gulf_Master_Knowledge_AR.docx` (document `5472633e-…`). The original is kept in `archive/` |
+
+Rollback: upload `archive/Zayed_Made_in_Gulf_Master_Knowledge_AR.v1.docx` to the same folder and delete the v2 document.
