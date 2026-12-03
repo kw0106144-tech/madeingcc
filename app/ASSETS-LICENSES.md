@@ -4,7 +4,9 @@ Every third-party file in this prototype, where it came from, and what we did to
 
 | Asset | Files | Source | Licence |
 |---|---|---|---|
-| The guide («المرشد / The Guide»): a man in a dark suit, his textures and his motion-capture clips | `public/models/guide/` (`guide.glb`, 7 WebP textures, `poster.webp`) | Microsoft Rocketbox Avatar Library, avatar `Business_Male_02` and 6 animations of the same library | MIT, «Copyright (c) 2020 Microsoft» |
+| Zayed's walking 3D figure («زايد / Zayed» beside the map): a man in a dark suit, his textures and his motion-capture clips | `public/models/guide/` (`guide.glb`, 7 WebP textures, `poster.webp`) | Microsoft Rocketbox Avatar Library, avatar `Business_Male_02` and 6 animations of the same library | MIT, «Copyright (c) 2020 Microsoft» |
+| Zayed's photo on the live call card (poster and avatar thumbnail) | `public/img/zayed.webp` | The owner's own Anam avatar of the persona «زايد / Zayed» (avatar `5e5a5f0b-9bba-47e6-b18f-0e4e9b478e4d`, persona `f1d379df-763d-413f-8cb3-656b81ea4d62`) | The owner's own asset, made by the owner in Anam Lab; used with the owner's instruction (2026-12-03) |
+| Anam JavaScript SDK (the live video call) | `node_modules/@anam-ai/js-sdk` 4.29.3, bundled at build time as a lazy chunk | Anam | MIT |
 | Land relief (normal map and tone) | `public/textures/relief-normal.jpg`, `relief-tone.jpg` | NOAA ETOPO1 global relief, through NOAA CoastWatch ERDDAP | Public domain (US government work) |
 | City lights at night | `public/textures/lights.jpg` | NASA Black Marble 2016 (VIIRS), through NASA GIBS | Public domain (NASA imagery) |
 | Country boundaries | `public/data/gcc-geo.json` | Natural Earth, `ne_10m_admin_0_countries` | Public domain |
@@ -13,10 +15,17 @@ Every third-party file in this prototype, where it came from, and what we did to
 
 There are no Mixamo files, no stock photos, no watermarked images and no logos of third parties.
 
-## The guide: Microsoft Rocketbox
+## Zayed's photo: the owner's own Anam avatar
+
+- Downloaded once on 2026-12-03 from `https://lab.anam.ai/api/avatars/5e5a5f0b-9bba-47e6-b18f-0e4e9b478e4d/image/landscape?v=8c559090021b23b6`
+  (WebP, 1152 × 768, 40,950 bytes, SHA-256 `86ce0076ae77d6518e8240136cba464c01115b299ba2ef74e907b9f04340afec`).
+- Resized to 960 × 640 and saved as WebP quality 78 with Pillow → `public/img/zayed.webp`, 22,546 bytes. Nothing else is changed.
+- It is the owner's avatar, not a stock photo. It is the poster of the live video and the round thumbnail in the card's header.
+
+## Zayed's 3D figure: Microsoft Rocketbox
 
 - Library: Microsoft Rocketbox Avatar Library, https://github.com/microsoft/Microsoft-Rocketbox (branch `master`), licence file
-  `LICENSE.md` of that repository (MIT; text below). We credit it in the page footer («المرشد: Microsoft Rocketbox (MIT)») and here.
+  `LICENSE.md` of that repository (MIT; text below). We credit it in the page footer («مجسّم زايد ثلاثي الأبعاد: Microsoft Rocketbox (MIT)») and here.
 - Downloaded on 2026-12-03, file by file from `https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/<path>` (no
   full clone; the library is several GB).
 

@@ -350,6 +350,11 @@ a { color: var(--accent-2); }
 .btn-live { background: linear-gradient(180deg, rgba(95, 224, 255, .28), rgba(31, 95, 174, .5)); border-color: var(--cyan-line); color: #eafcff; box-shadow: 0 0 22px -6px rgba(95, 224, 255, .75), inset 0 0 0 1px rgba(255, 255, 255, .06); }
 .btn-live:hover { background: linear-gradient(180deg, rgba(95, 224, 255, .4), rgba(31, 95, 174, .62)); border-color: var(--cyan); }
 .btn-live.soon { box-shadow: none; background: rgba(19, 48, 95, .45); color: var(--blue-2); }
+.stage-live { position: absolute; z-index: 13; top: 14px; inset-inline-start: 16px; min-height: 46px; padding: 0 18px; font-size: .95rem; animation: live-glow 2.4s ease-in-out infinite alternate; }
+@keyframes live-glow { from { box-shadow: 0 0 14px -6px rgba(95, 224, 255, .6); } to { box-shadow: 0 0 30px -4px rgba(95, 224, 255, .95); } }
+.stage-live.soon { animation: none; }
+@media (prefers-reduced-motion: reduce) { .stage-live { animation: none; } }
+.j-ctl .btn-live { display: none; }
 .p-live { margin-top: 10px; }
 .p-live .btn-live { width: 100%; min-height: 44px; }
 .links .btn-live { margin-inline-start: 8px; }
@@ -368,7 +373,7 @@ a { color: var(--accent-2); }
 .z-off i, .z-error i, .z-busy i { background: var(--gold); }
 .z-stage { position: relative; margin: 0 12px; aspect-ratio: 3 / 2; border-radius: 14px; overflow: hidden; border: 1px solid rgba(95, 224, 255, .28); background: #02060e; }
 .z-stage video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.zcard:not(.is-live) .z-stage video { filter: saturate(.75) brightness(.8) sepia(.15) hue-rotate(160deg); }
+.zcard:not(.is-live) .z-stage video { filter: saturate(.85) brightness(.88); }
 .z-scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(95, 224, 255, .05) 0 1px, transparent 1px 3px), radial-gradient(120% 90% at 50% 40%, transparent 60%, rgba(2, 6, 14, .55)); }
 .is-live .z-scan { opacity: .35; }
 .z-wait { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(2, 6, 14, .35); }
@@ -383,4 +388,6 @@ a { color: var(--accent-2); }
 @media (max-width: 760px) {
   .zcard { top: auto; bottom: 0; inset-inline: 0; width: 100%; max-height: 86svh; border-radius: 18px 18px 0 0; animation: sheetUp .4s cubic-bezier(.2, .8, .2, 1); }
   .links .btn-live { margin: 8px 0 0; }
+  .j-ctl .btn-live { display: inline-flex; }
+  .stage-live { display: none; }
 }
