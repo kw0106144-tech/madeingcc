@@ -50,6 +50,8 @@ export async function createGuide(map: MapApi, o: { reducedMotion: boolean; phon
     m.frustumCulled = false; m.castShadow = true;
     // FBX vertices with more than four influences keep their four largest weights, which no longer sum to 1 (a dent in the sleeve)
     if (m.isSkinnedMesh) m.normalizeSkinWeights();
+    // real tangents for the normal maps: the shader's screen-space fallback breaks at the sleeves' mirrored UV seams
+    const g = m.geometry; if (g.index && g.attributes.uv && g.attributes.normal && !g.attributes.tangent) g.computeTangents();
     const set = (mm: THREE.Material) => mats[mm.name] || mm;
     m.material = Array.isArray(m.material) ? m.material.map(set) : set(m.material);
   });

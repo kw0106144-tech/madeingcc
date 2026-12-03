@@ -314,6 +314,7 @@ a { color: var(--accent-2); }
   .burger { width: 38px; }
   .hero { height: auto; min-height: 0; }
   .journey { padding: 10px 12px 8px; flex-direction: column; align-items: stretch; }
+  .journey > * { min-width: 0; max-width: 100%; } .j-title { flex: none; }
   .j-title h1 { font-size: 1.1rem; }
   .chips-row { overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
   .chips-row ul { width: max-content; }
