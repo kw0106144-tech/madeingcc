@@ -1,10 +1,11 @@
 import "./style.css";
 import { COUNTRIES, TOUR, byCode, type Code } from "./countries";
 import { initialLang, setLang, getLang, onLang, t, tl, fmtNum } from "./i18n";
-import { loadJSON, isLive, type Snapshot } from "./data";
-import { canRun3D, createMap3D, type Eco, type Geo, type MapApi } from "./map3d";
+import { loadJSON, isLive, liveList, type Snapshot } from "./data";
+import { canRun3D, createMap3D, type Eco, type Geo, type MapApi, type Pin } from "./map3d";
 import { createMap2D, type Map2DApi } from "./map2d";
 import { renderPanel } from "./panel";
+import { renderCards, renderSections, renderHolo } from "./sections";
 import { Narrator, type Line } from "./narrator";
 import { Assistant } from "./chat";
 import type { GuideApi } from "./guide";
@@ -12,20 +13,22 @@ import type { GuideApi } from "./guide";
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const phoneMQ = matchMedia("(max-width: 760px)");
+const phone = () => phoneMQ.matches;
 
 const state = { selected: null as Code | null, eco: "made" as Eco, view: "3d" as "3d" | "2d", touring: false, tourId: 0 };
 let snap: Snapshot, geo: Geo;
 let map3: MapApi | null = null, map2: Map2DApi | null = null, guide: GuideApi | null = null, guideLoading: Promise<void> | null = null;
 const narrator = new Narrator($("#subs"), $("#bubble"));
+const stage = $("#stage"), hero = $("#hero"), panel = $("#panel"), holo = $("#holo"), bubble = $("#bubble"), subsEl = $("#subs"), tag = $("#guide-tag");
 
 setLang(initialLang());
 
-/* ---------- the countries list (keyboard: arrows, Home/End; Enter/Space selects) ---------- */
+/* ---------- the six country chips in the journey strip (keyboard: arrows, Home/End; Enter/Space selects) ---------- */
 const list = $("#country-list ul");
 function buildList() {
   list.innerHTML = COUNTRIES.map((c, i) => {
     const d = snap?.countries[c.code], ar = getLang() === "ar";
-    const sub = !d ? "" : isLive(d) ? `${fmtNum(d.counts.factories)} ${ar ? "منشأة" : "companies"}` : `<span class="soon">${t("comingSoon")}</span>`;
+    const sub = !d ? "" : isLive(d) ? fmtNum(d.counts.factories) : `<span class="soon">${t("comingSoon")}</span>`;
     return `<li><button type="button" class="cbtn" data-code="${c.code}" tabindex="${(state.selected ? c.code === state.selected : i === 0) ? 0 : -1}" aria-current="${c.code === state.selected}"><span>${c.short[ar ? 0 : 1]}</span><small>${sub}</small></button></li>`;
   }).join("");
 }
@@ -33,64 +36,73 @@ list.addEventListener("click", (e) => { const b = (e.target as HTMLElement).clos
 list.addEventListener("keydown", (e) => {
   const btns = [...list.querySelectorAll<HTMLButtonElement>(".cbtn")], i = btns.indexOf(document.activeElement as HTMLButtonElement);
   if (i < 0) return;
-  const cols = phoneMQ.matches ? 2 : 1, rtl = document.documentElement.dir === "rtl";
-  const k = e.key; let j = -1;
-  if (k === "ArrowDown") j = i + cols; else if (k === "ArrowUp") j = i - cols;
-  else if (k === "ArrowRight") j = cols > 1 ? i + (rtl ? -1 : 1) : i + (rtl ? -1 : 1);
-  else if (k === "ArrowLeft") j = i + (rtl ? 1 : -1);
-  else if (k === "Home") j = 0; else if (k === "End") j = btns.length - 1;
-  if (j < 0 && k !== "Home") { if (["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"].includes(k)) j = (j + btns.length) % btns.length; else return; }
-  j = Math.max(0, Math.min(btns.length - 1, j));
-  e.preventDefault();
-  btns.forEach((b, n) => (b.tabIndex = n === j ? 0 : -1)); btns[j].focus();
+  const rtl = document.documentElement.dir === "rtl", n = btns.length, k = e.key;
+  let j: number;
+  if (k === "ArrowRight") j = i + (rtl ? -1 : 1); else if (k === "ArrowLeft") j = i + (rtl ? 1 : -1);
+  else if (k === "ArrowDown") j = i + 1; else if (k === "ArrowUp") j = i - 1;
+  else if (k === "Home") j = 0; else if (k === "End") j = n - 1; else return;
+  j = (j + n) % n; e.preventDefault();
+  btns.forEach((b, m) => (b.tabIndex = m === j ? 0 : -1)); btns[j].focus();
 });
 
 /* ---------- what the guide says about a country ---------- */
+const t2 = (k: Parameters<typeof t>[0], l: "ar" | "en", vars?: Record<string, string>) => tl(l, k, vars);
 function lineFor(c: Code): Line {
   const d = snap.countries[c], m = byCode(c);
   if (!isLive(d)) return { ar: t2("guideBahrainSay", "ar"), en: t2("guideBahrainSay", "en") };
   const v = (l: "ar" | "en") => ({ n: m.official[l === "ar" ? 0 : 1], p: l === "ar" ? d.platform_ar : d.platform_en, f: fmtNum(d.counts.factories), t: fmtNum(d.counts.open_tenders) });
   return { ar: t2("guideStatsSay", "ar", v("ar")), en: t2("guideStatsSay", "en", v("en")) };
 }
-const t2 = (k: Parameters<typeof t>[0], l: "ar" | "en", vars?: Record<string, string>) => tl(l, k, vars);
 
-/* ---------- selecting a country ---------- */
-const panel = $("#panel");
+/* ---------- layout: what covers the map (the guide on the start side, the panel or the holo panels on the end side) ---------- */
+function guideLane() {
+  // the width the standing guide needs (guide.ts: 0.36 × his height; 66 % of the canvas on desktop, 42 % on a phone) + margins
+  const h = stage.clientHeight || 600;
+  return phone() ? Math.round(0.36 * 0.42 * h * 0.6) : Math.round(0.36 * 0.66 * h + 34 + 12);
+}
+function placePanel() {
+  // the phone shows the country window in the page flow, under the map; a laptop shows it over the map's end side
+  const want = phone() ? hero : stage;
+  if (panel.parentElement !== want) want.appendChild(panel);
+}
 function insets() {
-  const open = !panel.hidden && !phoneMQ.matches;
-  map3?.setInsets({ end: open ? panel.offsetWidth + 16 : 0, bottom: 0 });
+  placePanel();
+  const ph = phone(), open = !panel.hidden && !ph;
+  holo.hidden = ph || !!state.selected || !snap;
+  const end = open ? panel.offsetWidth : !holo.hidden ? (holo.querySelector(".holo") as HTMLElement | null)?.offsetWidth ?? 0 : 0;
+  map3?.setInsets({ start: state.view === "3d" ? guideLane() : 0, end: end ? end + 32 : 0, bottom: 0, top: 0 });
   if (map2) {
-    // physical left / right / bottom space taken by the panel and the countries rail (desktop) or the bottom sheet (phone)
     const host = $("#map2d").getBoundingClientRect(), ins = { left: 0, right: 0, bottom: 0 };
-    for (const el of phoneMQ.matches ? [panel] : [panel, $("#country-list")]) {
+    for (const el of ph ? [] : [panel, holo]) {
       if (el.hidden) continue;
       const r = el.getBoundingClientRect(); if (!r.width) continue;
-      if (phoneMQ.matches) { ins.bottom = Math.max(ins.bottom, host.bottom - r.top); continue; }
       if (r.left + r.width / 2 < host.left + host.width / 2) ins.left = Math.max(ins.left, r.right - host.left + 8);
       else ins.right = Math.max(ins.right, host.right - r.left + 8);
     }
     map2.setInsets(ins);
   }
 }
+
+/* ---------- selecting a country: the camera flies there, the guide walks over, points and introduces it ---------- */
 async function select(c: Code | null, opts: { speak?: boolean } = {}) {
   state.selected = c;
   map3?.select(c); map2?.select(c);
   buildList();
-  if (!c) { panel.hidden = true; insets(); map3?.flyTo(null); narrator.clear(); return; }
+  if (!c) { panel.hidden = true; insets(); map3?.flyTo(null); guide?.walkBeside(null); narrator.clear(); guide?.talking(false); return; }
   panel.hidden = false;
   renderPanel(panel, c, snap, state.eco, false);
   insets();
   const m = byCode(c);
   map2?.guideTo(m.stop[0], m.stop[1]);
   if (!state.touring) narrator.clear();
-  const fly = map3 ? map3.flyTo(c) : Promise.resolve();
-  const walk = guide ? guide.walkTo(m.stop[0], m.stop[1]) : Promise.resolve();
-  if (opts.speak === false) return Promise.all([fly, walk]).then(() => undefined);
-  await Promise.all([fly, walk]);
+  await (map3 ? map3.flyTo(c) : Promise.resolve());
   if (state.selected !== c) return;
-  await narrator.say(lineFor(c), 2200);
+  if (guide && map3) { await guide.walkBeside(map3.countryRect(c)); if (state.selected !== c) return; guide.gesture(); }
+  if (opts.speak === false) return;
+  await speak(lineFor(c), 2200);
   if (state.selected === c && !state.touring) narrator.clear();
 }
+async function speak(l: Line, hold: number) { guide?.talking(true); try { await narrator.say(l, hold); } finally { guide?.talking(false); } }
 panel.addEventListener("click", (e) => {
   const el = e.target as HTMLElement;
   if (el.closest("[data-act=close]")) { stopTour(); select(null); return; }
@@ -110,55 +122,58 @@ function stopTour() { if (!state.touring) return; state.touring = false; state.t
 async function tour() {
   if (state.touring) { stopTour(); return; }
   state.touring = true; const id = ++state.tourId; tourLabel();
+  hero.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
   if (map3 && !guide) await ensureGuide();
   for (const c of TOUR) {
     if (id !== state.tourId) return;
     await select(c, { speak: false });
     if (id !== state.tourId) return;
-    await narrator.say(lineFor(c), 1800);
+    await speak(lineFor(c), 1800);
   }
   if (id !== state.tourId) return;
-  await narrator.say({ ar: t2("guideTourEnd", "ar"), en: t2("guideTourEnd", "en") }, 2600);
+  await speak({ ar: t2("guideTourEnd", "ar"), en: t2("guideTourEnd", "en") }, 2600);
   if (id === state.tourId) { state.touring = false; narrator.clear(); tourLabel(); }
 }
 tourBtn.addEventListener("click", tour);
 
-/* ---------- the speech bubble follows the guide's head ---------- */
-const bubble = $("#bubble"), rail = $("#country-list");
-const subsEl = $("#subs");
+/* ---------- the speech bubble over the guide's head, his name plate at his feet ---------- */
 function placeBubble() {
+  if (!map3 || !guide) { bubble.hidden = true; tag.hidden = true; return; }
+  const r = guide.rect(), W = stage.clientWidth;
+  tag.hidden = false;
+  tag.style.transform = `translate(${((r.x0 + r.x1) / 2).toFixed(1)}px, ${(r.y1 - 2).toFixed(1)}px) translate(-50%, -100%)`;
   subsEl.classList.toggle("dup", !bubble.hidden);
-  if (!map3 || !guide || !narrator.speaking || !bubble.dataset.on) { bubble.hidden = true; return; }
-  const s = map3.toScreen(guide.head());
-  const host = $("#map3d");
-  bubble.hidden = !s.visible || s.y < 30 || s.x < 0 || s.x > host.clientWidth;
-  if (bubble.hidden) return;
-  // keep the bubble on the open map: between the panel / chat sheet and the countries rail, inside the stage
-  const hr = host.getBoundingClientRect(), bw = bubble.offsetWidth, bh = bubble.offsetHeight;
-  let lo = 8, hi = host.clientWidth - 8;
-  for (const el of [panel, chat, rail]) {
-    if (el.hidden) continue;
-    const r = el.getBoundingClientRect(), top = s.y - bh - 14, bottom = s.y;
-    if (r.width === 0 || r.bottom - hr.top < top || r.top - hr.top > bottom) continue;
-    const left = r.left - hr.left, right = r.right - hr.left;
-    if (right <= s.x) lo = Math.max(lo, right + 8); else if (left >= s.x) hi = Math.min(hi, left - 8);
+  if (!narrator.speaking || !bubble.dataset.on) { bubble.hidden = true; return; }
+  const s = guide.head();
+  bubble.hidden = false;
+  const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
+  let lo = 8, hi = W - 8;
+  if (!panel.hidden && panel.parentElement === stage) {
+    const pr = panel.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    if (pr.left - sr.left > s.x) hi = Math.min(hi, pr.left - sr.left - 8); else lo = Math.max(lo, pr.right - sr.left + 8);
   }
   const cx = hi - lo >= bw ? Math.min(Math.max(s.x, lo + bw / 2), hi - bw / 2) : s.x;
+  const y = Math.max(bh + 22, s.y);
   bubble.style.setProperty("--tail", `${Math.min(bw - 18, Math.max(18, bw / 2 + s.x - cx)).toFixed(1)}px`);
-  bubble.style.transform = `translate(${cx.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, calc(-100% - 14px))`;
+  bubble.style.transform = `translate(${cx.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, calc(-100% - 14px))`;
 }
 
 /* ---------- 3D / 2D ---------- */
 const viewBtn = $("#btn-view");
 function viewLabel() { viewBtn.textContent = state.view === "3d" ? t("view2d") : t("view3d"); viewBtn.setAttribute("aria-pressed", String(state.view === "2d")); }
+function pins(): Partial<Record<Code, Pin[]>> {
+  const p: Partial<Record<Code, Pin[]>> = {};
+  for (const [c, d] of liveList(snap)) p[c] = (d.zones || []).filter((z) => Number.isFinite(z.lat) && Number.isFinite(z.lon)).map((z) => ({ lat: z.lat, lon: z.lon }));
+  return p;
+}
 function ensureGuide(): Promise<void> {
   if (!map3) return Promise.resolve();
   if (!guideLoading) {
     const m = map3;
-    guideLoading = import("./guide").then(({ createGuide }) => createGuide(m, [46.7, 24.6], reducedMotion)).then((g) => {
+    guideLoading = import("./guide").then(({ createGuide }) => createGuide(m, { reducedMotion, phone })).then((g) => {
       if (map3 !== m) return;
       guide = g;
-      if (state.selected) { const s = byCode(state.selected).stop; g.walkTo(s[0], s[1]); }
+      if (state.selected) g.walkBeside(m.countryRect(state.selected));
       m.addTick(placeBubble);
     }).catch((e) => { console.warn("guide not loaded", e); });
   }
@@ -168,12 +183,13 @@ function show3d(): boolean {
   try {
     map2?.dispose(); map2 = null; $("#map2d").hidden = true;
     const host = $("#map3d"); host.hidden = false; $("#labels").hidden = false;
-    map3 = createMap3D(host, $("#labels"), geo, { reducedMotion, phone: phoneMQ.matches });
+    map3 = createMap3D(host, $("#labels"), geo, { reducedMotion, phone: phone() });
     map3.onPick((c) => { stopTour(); select(c); });
     map3.setEco(state.eco);
-    if (state.selected) { map3.select(state.selected); map3.flyTo(state.selected, { duration: 0 }); }
-    insets();
+    map3.setPins(pins());
     state.view = "3d"; viewLabel();
+    insets();
+    if (state.selected) { map3.select(state.selected); map3.flyTo(state.selected, { duration: 0 }); }
     // the guide is loaded after the map is on screen (lazy: its code and model are separate files)
     setTimeout(() => ensureGuide(), 300);
     return true;
@@ -184,14 +200,14 @@ function show3d(): boolean {
   }
 }
 function show2d() {
-  map3?.dispose(); map3 = null; guide = null; guideLoading = null; bubble.hidden = true; subsEl.classList.remove("dup");
+  map3?.dispose(); map3 = null; guide = null; guideLoading = null; bubble.hidden = true; tag.hidden = true; subsEl.classList.remove("dup");
   $("#map3d").hidden = true; $("#labels").hidden = true;
   const host = $("#map2d"); host.hidden = false; host.innerHTML = "";
   map2 = createMap2D(host, geo, reducedMotion);
   map2.onPick((c) => { stopTour(); select(c); });
+  state.view = "2d"; viewLabel();
   map2.setEco(state.eco); map2.select(state.selected); insets();
   if (state.selected) { const s = byCode(state.selected).stop; map2.guideTo(s[0], s[1]); }
-  state.view = "2d"; viewLabel();
 }
 viewBtn.addEventListener("click", () => {
   const want = state.view === "3d" ? "2d" : "3d";
@@ -199,20 +215,31 @@ viewBtn.addEventListener("click", () => {
   if (want === "3d") { if (!canRun3D() || !show3d()) { notice(t("fallback2d")); show2d(); } } else show2d();
 });
 
-/* ---------- voice, language, chat ---------- */
+/* ---------- voice, language, menu, chat ---------- */
 const voiceBtn = $("#btn-voice");
 function voiceLabel() { voiceBtn.textContent = (narrator.voice ? "🔊 " : "🔇 ") + t(narrator.voice ? "voiceOn" : "voiceOff"); voiceBtn.setAttribute("aria-pressed", String(narrator.voice)); }
 if (!("speechSynthesis" in window)) voiceBtn.hidden = true;
 voiceBtn.addEventListener("click", () => { narrator.voice = !narrator.voice; if (!narrator.voice) window.speechSynthesis?.cancel(); voiceLabel(); });
 $("#btn-lang").addEventListener("click", () => setLang(getLang() === "ar" ? "en" : "ar"));
+function renderPage() {
+  if (!snap) return;
+  renderCards($("#cards"), snap); renderSections($("#sections"), snap);
+  renderHolo(holo, snap, null);
+}
 onLang(() => {
   tourLabel(); viewLabel(); voiceLabel();
   if (!snap) return;
-  buildList(); map3?.relabel(); map2?.relabel(); narrator.clear();
+  buildList(); map3?.relabel(); map2?.relabel(); narrator.clear(); renderPage();
   if (state.selected) renderPanel(panel, state.selected, snap, state.eco, false);
   insets();
+  if (guide && map3) guide.walkBeside(state.selected ? map3.countryRect(state.selected) : null);
   const u = new URL(location.href); u.searchParams.set("lang", getLang()); history.replaceState(null, "", u);
 });
+
+const top = $(".top"), menuBtn = $("#btn-menu");
+function openMenu(o: boolean) { top.classList.toggle("open", o); menuBtn.setAttribute("aria-expanded", String(o)); }
+menuBtn.addEventListener("click", () => openMenu(!top.classList.contains("open")));
+$("#nav").addEventListener("click", (e) => { if ((e.target as HTMLElement).closest("a, button")) openMenu(false); });
 
 const chat = $("#chat"), chatBtn = $("#btn-chat");
 let assistant: Assistant | null = null;
@@ -220,7 +247,6 @@ function openChat(open: boolean) {
   chat.hidden = !open; chatBtn.setAttribute("aria-expanded", String(open));
   if (open) {
     if (!assistant) { assistant = new Assistant($("#chat-log"), snap); assistant.greet(); }
-    if (phoneMQ.matches && !panel.hidden) panel.hidden = true;
     $<HTMLInputElement>("#chat-input").focus();
   }
 }
@@ -233,11 +259,20 @@ $("#chat-form").addEventListener("submit", (e) => {
 });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
+  if (top.classList.contains("open")) { openMenu(false); menuBtn.focus(); return; }
   if (!chat.hidden) { openChat(false); chatBtn.focus(); return; }
   if (!panel.hidden) { stopTour(); const c = state.selected; select(null); if (c) (list.querySelector(`[data-code=${c}]`) as HTMLElement | null)?.focus(); }
 });
+// the cards and the sections: «on the map» buttons fly to the country; «open the assistant»
+document.addEventListener("click", (ev) => {
+  const el = ev.target as HTMLElement;
+  const p = el.closest<HTMLElement>("[data-pick]");
+  if (p) { stopTour(); hero.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" }); select(p.dataset.pick as Code); return; }
+  if (el.closest("[data-act=chat]")) openChat(true);
+});
 phoneMQ.addEventListener("change", insets);
-new ResizeObserver(insets).observe(panel);
+new ResizeObserver(() => insets()).observe(stage);
+new ResizeObserver(() => insets()).observe(panel);
 
 /* ---------- the plans (config/plans.json: the GCC copy of Made in UAE's plans, owner decision 2026-12-03) ---------- */
 const plansDlg = $<HTMLDialogElement>("#plans");
@@ -265,17 +300,16 @@ function notice(msg: string) { const n = $("#notice"); n.textContent = msg; n.hi
   } catch (e) {
     $("#loader").innerHTML = `<span>⚠ ${String((e as Error).message)}</span>`; return;
   }
-  buildList();
-  const q = new URLSearchParams(location.search).get("view");
+  buildList(); renderPage();
+  const q = new URLSearchParams(location.search);
   let saved: string | null = null; try { saved = localStorage.getItem("mgcc-view"); } catch { /* ignore */ }
-  const want = q === "2d" || q === "3d" ? q : saved === "2d" ? "2d" : "3d";
+  const want = q.get("view") === "2d" || q.get("view") === "3d" ? q.get("view") : saved === "2d" ? "2d" : "3d";
   if (want === "2d") show2d();
   else if (!canRun3D() || !show3d()) { show2d(); notice(t("fallback2d")); }
   $("#loader").classList.add("done");
-  const sel = new URLSearchParams(location.search).get("country")?.toUpperCase() as Code | undefined;
-  const eco = new URLSearchParams(location.search).get("eco");
-  if (eco === "tenders") { state.eco = "tenders"; (map3 as MapApi | null)?.setEco("tenders"); (map2 as Map2DApi | null)?.setEco("tenders"); }
-  if (sel && COUNTRIES.some((c) => c.code === sel)) select(sel, { speak: false });
-  else setTimeout(() => { if (!state.selected && !state.touring) narrator.say({ ar: t2("guideHello", "ar"), en: t2("guideHello", "en") }, 3500).then(() => { if (!state.selected && !state.touring) narrator.clear(); }); }, 1400);
-  (window as unknown as { __mgcc: unknown }).__mgcc = { state, select, tour, guide: () => guide, ensureGuide };
+  const sel = q.get("country")?.toUpperCase() as Code | undefined;
+  if (q.get("eco") === "tenders") { state.eco = "tenders"; (map3 as MapApi | null)?.setEco("tenders"); (map2 as Map2DApi | null)?.setEco("tenders"); }
+  if (sel && COUNTRIES.some((c) => c.code === sel)) { if (map3) await ensureGuide(); select(sel); }
+  else setTimeout(() => { if (!state.selected && !state.touring) speak({ ar: t2("guideHello", "ar"), en: t2("guideHello", "en") }, 3500).then(() => { if (!state.selected && !state.touring) narrator.clear(); }); }, 1600);
+  (window as unknown as { __mgcc: unknown }).__mgcc = { state, select, tour, guide: () => guide, ensureGuide, map: () => map3 };
 })();

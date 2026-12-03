@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>منصة صنع في الخليج · MADE IN GCC</title>
-  <meta name="description" content="منصة صنع في الخليج: خريطة تفاعلية لدول مجلس التعاون الخليجي الست، تربط صناعاتها ومصنّعيها ومورديها ومشتريها وفرصها. Connecting GCC Industries, Manufacturers, Suppliers, Buyers and Opportunities.">
+  <meta name="description" content="منصة صنع في الخليج: رحلة الأعمال الخليجية الذكية، خريطة تفاعلية لدول مجلس التعاون الست تربط منصاتها الوطنية ومصانعها ومورديها وفرصها. The AI GCC Business Journey: Connecting GCC Industries, Manufacturers, Suppliers, Buyers and Opportunities.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#060e20">
+  <meta name="theme-color" content="#03070f">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23081631'/%3E%3Cpath d='M32 10l18 10v24L32 54 14 44V20z' fill='none' stroke='%23d9b45f' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23d9b45f'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,43 +15,62 @@
 <body>
   <a class="skip" href="#country-list" data-i18n="skip">تخطَّ إلى قائمة الدول</a>
   <header class="top">
-    <div class="brand">
+    <a class="brand" href="#hero">
       <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6l22 12.5v27L32 58 10 45.5v-27z" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M32 18l12 7v14l-12 7-12-7V25z" fill="currentColor" opacity=".25"/><circle cx="32" cy="32" r="5" fill="currentColor"/></svg>
-      <div class="brand-txt"><b data-i18n="brand">منصة صنع في الخليج</b><small data-i18n="tagline"></small></div>
-    </div>
-    <nav class="menu" aria-label="Menu">
-      <button type="button" id="btn-tour" class="btn btn-gold"><span aria-hidden="true">▶</span> <span data-i18n="menuTour"></span></button>
-      <button type="button" id="btn-chat" class="btn" aria-expanded="false" aria-controls="chat"><span aria-hidden="true">✦</span> <span data-i18n="menuAssistant"></span></button>
-      <button type="button" id="btn-plans" class="btn" aria-haspopup="dialog"><span data-i18n="menuPlans"></span></button>
-      <button type="button" id="btn-view" class="btn" aria-pressed="false"></button>
-      <button type="button" id="btn-voice" class="btn btn-ghost" aria-pressed="false"></button>
+      <span class="brand-txt"><b data-i18n="brand">منصة صنع في الخليج</b><small data-i18n="tagline"></small></span>
+    </a>
+    <nav class="nav" id="nav" data-i18n-aria="menuOpen">
+      <a href="#sec-about" data-i18n="navAbout"></a>
+      <a href="#sec-countries" data-i18n="navCountries"></a>
+      <a href="#sec-industries" data-i18n="navIndustries"></a>
+      <a href="#sec-products" data-i18n="navProducts"></a>
+      <a href="#sec-tenders" data-i18n="navTenders"></a>
+      <a href="#sec-suppliers" data-i18n="navSuppliers"></a>
+      <button type="button" id="btn-chat" class="nav-ai" aria-expanded="false" aria-controls="chat"><span aria-hidden="true">✦</span> <span data-i18n="navAssistant"></span></button>
+    </nav>
+    <div class="tools">
+      <button type="button" id="btn-plans" class="btn btn-gold" aria-haspopup="dialog"><span data-i18n="menuPlans"></span></button>
       <button type="button" id="btn-lang" class="btn btn-ghost" data-i18n-aria="langToggleAria"><span data-i18n="langToggle"></span></button>
-    </nav>
+      <button type="button" id="btn-menu" class="btn btn-ghost burger" aria-expanded="false" aria-controls="nav" data-i18n-aria="menuOpen"><span aria-hidden="true">☰</span></button>
+    </div>
   </header>
-  <main id="stage">
-    <div id="map3d" class="map" role="img" data-i18n-aria="mapAria"></div>
-    <div id="map2d" class="map" hidden></div>
-    <div id="labels" aria-hidden="true"></div>
-    <div id="bubble" class="bubble" hidden><p></p></div>
-    <nav id="country-list" class="rail" data-i18n-aria="countriesList">
-      <h2 data-i18n="countriesList"></h2>
-      <ul role="list"></ul>
-    </nav>
-    <aside id="panel" class="sheet panel" hidden tabindex="-1"></aside>
-    <section id="chat" class="sheet chat" hidden aria-labelledby="chat-title">
-      <header class="chat-head"><h2 id="chat-title" data-i18n="chatTitle"></h2><button type="button" class="x" id="chat-close" data-i18n-aria="close">✕</button></header>
-      <div class="chat-log" id="chat-log" role="log" aria-live="polite"></div>
-      <form class="chat-form" id="chat-form" autocomplete="off">
-        <input id="chat-input" type="text" maxlength="300" data-i18n-ph="chatPlaceholder" data-i18n-aria="chatPlaceholder">
-        <button type="submit" class="btn btn-gold" data-i18n="chatSend"></button>
-      </form>
+  <main>
+    <section id="hero" class="hero" aria-labelledby="journey-title">
+      <div class="journey">
+        <div class="j-title"><h1 id="journey-title" data-i18n="journeyTitle"></h1><p data-i18n="journeySub"></p></div>
+        <nav id="country-list" class="chips-row" data-i18n-aria="countriesList"><ul role="list"></ul></nav>
+        <div class="j-ctl">
+          <button type="button" id="btn-tour" class="btn btn-gold"><span aria-hidden="true">▶</span> <span data-i18n="menuTour"></span></button>
+          <button type="button" id="btn-view" class="btn" aria-pressed="false"></button>
+          <button type="button" id="btn-voice" class="btn btn-ghost" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div id="stage" class="stage">
+        <div id="map3d" class="map" role="img" data-i18n-aria="mapAria"></div>
+        <div id="map2d" class="map" hidden></div>
+        <div id="labels" aria-hidden="true"></div>
+        <div id="holo" class="holo-wrap" aria-live="off"></div>
+        <div id="guide-tag" class="guide-tag" hidden><b data-i18n="guideName"></b></div>
+        <div id="bubble" class="bubble" hidden><p></p></div>
+        <div id="subs" class="subs" role="status" aria-live="polite" data-i18n-aria="subtitles"></div>
+        <div id="notice" class="notice" hidden></div>
+        <div id="loader" class="loader"><span class="spin" aria-hidden="true"></span><span data-i18n="loading">جارٍ تحميل الخريطة…</span></div>
+        <aside id="panel" class="sheet panel" hidden tabindex="-1"></aside>
+      </div>
     </section>
-    <div id="subs" class="subs" role="status" aria-live="polite" data-i18n-aria="subtitles"></div>
-    <div id="notice" class="notice" hidden></div>
-    <div id="loader" class="loader"><span class="spin" aria-hidden="true"></span><span data-i18n="loading">جارٍ تحميل الخريطة…</span></div>
+    <section id="cards" class="g-cards" aria-label="MADE IN GCC"></section>
+    <div id="sections"></div>
     <footer class="foot"><p class="ident"><span data-i18n="umbrella"></span> · <span data-i18n="operator"></span></p><p><span data-i18n="footerData"></span> · <span data-i18n="prototype"></span></p></footer>
-    <dialog id="plans" class="plans" aria-labelledby="plans-title"><div class="plans-in"><button type="button" class="x" data-act="close-plans" data-i18n-aria="close">✕</button><h2 id="plans-title" data-i18n="plansTitle"></h2><div id="plans-body"></div><p class="note" data-i18n="plansNote"></p></div></dialog>
   </main>
+  <section id="chat" class="sheet chat" hidden aria-labelledby="chat-title">
+    <header class="chat-head"><h2 id="chat-title" data-i18n="chatTitle"></h2><button type="button" class="x" id="chat-close" data-i18n-aria="close">✕</button></header>
+    <div class="chat-log" id="chat-log" role="log" aria-live="polite"></div>
+    <form class="chat-form" id="chat-form" autocomplete="off">
+      <input id="chat-input" type="text" maxlength="300" data-i18n-ph="chatPlaceholder" data-i18n-aria="chatPlaceholder">
+      <button type="submit" class="btn btn-gold" data-i18n="chatSend"></button>
+    </form>
+  </section>
+  <dialog id="plans" class="plans" aria-labelledby="plans-title"><div class="plans-in"><button type="button" class="x" data-act="close-plans" data-i18n-aria="close">✕</button><h2 id="plans-title" data-i18n="plansTitle"></h2><div id="plans-body"></div><p class="note" data-i18n="plansNote"></p></div></dialog>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

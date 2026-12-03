@@ -2,7 +2,7 @@
 // switches: «صنع في <الدولة>» (gold) and «المناقصات والموردون» (blue). Every figure and record comes from the snapshot, with its source.
 import { byCode, type Code } from "./countries";
 import { isLive, isOpen, type Snapshot, type LiveCountry } from "./data";
-import { t, tx, getLang, fmtNum, fmtDate } from "./i18n";
+import { t, tx, getLang, fmtNum, fmtDate, type Key } from "./i18n";
 import type { Eco } from "./map3d";
 
 export const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -28,10 +28,25 @@ export function renderPanel(el: HTMLElement, code: Code, snap: Snapshot, eco: Ec
   if (!isLive(d)) {
     body = ov + `<div class="soonbox"><b>${esc(t("comingSoon"))}</b>${esc(t("comingSoonText"))}</div>`;
   } else {
-    body = ov + (eco === "made" ? madeIn(d, m.inName[ar ? 0 : 1]) : tenders(d, code)) +
+    body = combo(d) + ov + (eco === "made" ? madeIn(d, m.inName[ar ? 0 : 1]) : tenders(d, code)) +
       `<p class="src">${esc(t("source", { p: platformName(d), d: fmtDate(d.source.data_updated) }))} · <a href="${esc(d.links.home)}" target="_blank" rel="noopener noreferrer">${esc(d.links.home.replace(/^https:\/\//, "").replace(/\/$/, ""))}</a></p>`;
   }
   el.innerHTML = head + `<div class="p-body${swap ? " swap" : ""}">${body}</div>`;
+}
+
+// the country window: its national manufacturing platform and its tenders & suppliers side, side by side
+function combo(d: LiveCountry) {
+  const c = d.counts;
+  return `<div class="combo">
+    <div class="cw cw-made"><small>${esc(t("comboMade"))}</small><b>${esc(platformName(d))}</b><span>${fmtNum(c.factories)} ${esc(t("factories"))}</span>${ext(d.links.home, t("visitPlatform", { p: d.links.home.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "") }), "btn btn-gold")}</div>
+    <div class="cw cw-tend"><small>${esc(t("tendersSuppliers"))}</small><b>${fmtNum(c.open_tenders)} · ${fmtNum(c.open_rfqs)}</b><span>${esc(t("openTenders"))} · ${esc(t("openRfqs"))}</span>${ext(d.links.tenders, t("linkTenders"), "btn")}${ext(GCC_TENDERS, t("gccTenders"), "btn btn-ghost")}</div>
+  </div>`;
+}
+export function zoneType(k: string) { const key = ("zt_" + k) as Key; try { return t(key); } catch { return k; } }
+export function zonesBlock(d: LiveCountry) {
+  if (!d.zones?.length) return "";
+  const by = new Map<string, number>(); d.zones.forEach((z) => by.set(z.type, (by.get(z.type) || 0) + 1));
+  return `<div class="sec"><h3>${esc(t("zonesTitle"))} · ${esc(t("zonesN", { n: fmtNum(d.zones.length) }))}</h3><div class="chips">${[...by].sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span class="chip">${esc(zoneType(k))}<i>${fmtNum(n)}</i></span>`).join("")}</div><p class="note">${esc(t("zonesPins"))}</p></div>`;
 }
 
 function stat(n: number, label: string) { return `<div class="stat"><b>${fmtNum(n)}</b><span>${esc(label)}</span></div>`; }
@@ -46,6 +61,7 @@ function madeIn(d: LiveCountry, inName: string) {
       <p class="desc">${esc(getLang() === "en" && f.products_en.length ? f.products_en.join(", ") : f.products_ar.join("، "))}</p>
       <span class="lbl">${esc(t("publicSource"))}</span><span class="go">${esc(t("openOn", { p: platformName(d) }))}</span></a>`).join("")}</div></div>`;
   } else h += `<p class="note">${esc(t("noSamplesText"))}</p>`;
+  h += zonesBlock(d);
   h += `<div class="sec"><div class="links">${ext(d.links.factories, t("linkFactories"))}${d.counts.products ? ext(d.links.market, t("linkMarket")) : ""}${ext(d.links.register, t("linkRegister"), "btn btn-gold")}</div></div>`;
   return h;
 }
