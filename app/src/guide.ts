@@ -48,6 +48,8 @@ export async function createGuide(map: MapApi, o: { reducedMotion: boolean; phon
     const m = x as THREE.SkinnedMesh;
     if (!m.isMesh) return;
     m.frustumCulled = false; m.castShadow = true;
+    // FBX vertices with more than four influences keep their four largest weights, which no longer sum to 1 (a dent in the sleeve)
+    if (m.isSkinnedMesh) m.normalizeSkinWeights();
     const set = (mm: THREE.Material) => mats[mm.name] || mm;
     m.material = Array.isArray(m.material) ? m.material.map(set) : set(m.material);
   });
