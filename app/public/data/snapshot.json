@@ -1,0 +1,747 @@
+{
+ "generated_at": "2026-12-03T11:07:25.068Z",
+ "method": "Counted with each national platform's own listing code (see scripts/snapshot.mjs). Open = closing date strictly after today's local date; a notice closing today is closed.",
+ "countries": {
+  "SA": {
+   "status": "live",
+   "platform_ar": "منصة صنع في السعودية",
+   "platform_en": "Made in Saudi Gate",
+   "pilot": true,
+   "today": "2026-12-03",
+   "counts": {
+    "factories": 713,
+    "products": 1147,
+    "open_tenders": 81,
+    "open_rfqs": 17,
+    "projects": 109,
+    "regions": 13
+   },
+   "published": {
+    "tenders": 1208,
+    "rfqs": 541
+   },
+   "top_sectors": [
+    {
+     "ar": "الصناعات الغذائية",
+     "en": "Food Industries",
+     "count": 99
+    },
+    {
+     "ar": "مواد البناء",
+     "en": "Building Materials",
+     "count": 58
+    },
+    {
+     "ar": "الكهرباء والكابلات",
+     "en": "Electrical & cables",
+     "count": 58
+    },
+    {
+     "ar": "الأغذية والمشروبات",
+     "en": "Food & Beverages",
+     "count": 56
+    },
+    {
+     "ar": "الأدوية",
+     "en": "Pharmaceuticals",
+     "count": 35
+    },
+    {
+     "ar": "البلاستيك والتغليف",
+     "en": "Plastics & Packaging",
+     "count": 30
+    }
+   ],
+   "links": {
+    "home": "https://madeinsaudigate.com/",
+    "factories": "https://madeinsaudigate.com/factories",
+    "tenders": "https://madeinsaudigate.com/tenders",
+    "rfqs": "https://madeinsaudigate.com/rfqs",
+    "projects": "https://madeinsaudigate.com/projects",
+    "market": "https://madeinsaudigate.com/market",
+    "register": "https://madeinsaudigate.com/register"
+   },
+   "source": {
+    "name_ar": "منصة صنع في السعودية",
+    "name_en": "Made in Saudi Gate",
+    "url": "https://madeinsaudigate.com/",
+    "data_updated": "2026-11-29",
+    "commit": "0893504"
+   },
+   "samples": {
+    "factories": [
+     {
+      "name_ar": "شركة أسمنت اليمامة - المصنع الجديد",
+      "name_en": "Yamama Cement Company (new plant)",
+      "sector_ar": "مواد البناء",
+      "sector_en": "Building Materials",
+      "city_ar": "الخرج",
+      "city_en": "Al-Kharj",
+      "products_ar": [
+       "أسمنت بورتلاندي",
+       "كلنكر"
+      ],
+      "products_en": [
+       "Portland Cement",
+       "Clinker"
+      ],
+      "label": "public_source",
+      "url": "https://madeinsaudigate.com/companies/yamama-cement-company-new-plant"
+     },
+     {
+      "name_ar": "شركة المراعي - مصنع المعالجة المركزي",
+      "name_en": "Almarai Central Processing Plant",
+      "sector_ar": "الصناعات الغذائية",
+      "sector_en": "Food Industries",
+      "city_ar": "الخرج",
+      "city_en": "Al-Kharj",
+      "products_ar": [
+       "حليب طازج",
+       "لبن",
+       "زبادي",
+       "أجبان"
+      ],
+      "products_en": [
+       "Fresh Milk",
+       "Laban",
+       "Yogurt",
+       "Cheese"
+      ],
+      "label": "public_source",
+      "url": "https://madeinsaudigate.com/companies/almarai-central-processing-plant"
+     },
+     {
+      "name_ar": "الفنار - المدينة الصناعية",
+      "name_en": "alfanar Industrial City",
+      "sector_ar": "الكهرباء",
+      "sector_en": "Electricity",
+      "city_ar": "الرياض",
+      "city_en": "Riyadh",
+      "products_ar": [
+       "لوحات توزيع كهربائية",
+       "كابلات",
+       "محولات",
+       "مفاتيح كهربائية"
+      ],
+      "products_en": [
+       "Electrical distribution boards",
+       "Cables",
+       "Transformers",
+       "Electrical switches"
+      ],
+      "label": "public_source",
+      "url": "https://madeinsaudigate.com/companies/alfanar-industrial-city"
+     },
+     {
+      "name_ar": "شركة سدير للأدوية",
+      "name_en": "Sudair Pharma",
+      "sector_ar": "الأدوية",
+      "sector_en": "Pharmaceuticals",
+      "city_ar": "سدير",
+      "city_en": "Sudair",
+      "products_ar": [
+       "أدوية الأورام",
+       "مستحضرات صيدلانية"
+      ],
+      "products_en": [
+       "Oncology Drugs",
+       "Pharmaceutical preparations"
+      ],
+      "label": "public_source",
+      "url": "https://madeinsaudigate.com/companies/sudair-pharma"
+     },
+     {
+      "name_ar": "شركة رابغ للتكرير والبتروكيماويات (بترو رابغ)",
+      "name_en": "Rabigh Refining and Petrochemical Company (Petro Rabigh)",
+      "sector_ar": "البتروكيماويات",
+      "sector_en": "Petrochemicals",
+      "city_ar": "رابغ",
+      "city_en": "Rabigh",
+      "products_ar": [
+       "بولي إيثيلين",
+       "بولي بروبيلين",
+       "وقود مكرر (ديزل وبنزين)"
+      ],
+      "products_en": [
+       "Polyethylene",
+       "Polypropylene",
+       "Refined Fuel (Diesel & Gasoline)"
+      ],
+      "label": "public_source",
+      "url": "https://madeinsaudigate.com/companies/rabigh-refining-and-petrochemical-company-petro-rabigh"
+     },
+     {
+      "name_ar": "لوسد موتورز - مصنع التصنيع المتقدم AMP-2",
+      "name_en": "Lucid Group AMP-2",
+      "sector_ar": "السيارات وقطع الغيار",
+      "sector_en": "Automotive & spare parts",
+      "city_ar": "مدينة الملك عبدالله الاقتصادية",
+      "city_en": "King Abdullah Economic City",
+      "products_ar": [
+       "سيارات كهربائية (لوسد إير)",
+       "تجميع مركبات"
+      ],
+      "products_en": [
+       "Electric Vehicles (Lucid Air)",
+       "Vehicle Assembly"
+      ],
+      "label": "public_source",
+      "url": "https://madeinsaudigate.com/companies/lucid-group-amp-2"
+     }
+    ],
+    "opportunities": [
+     {
+      "kind": "tender",
+      "title_ar": "إعلان عام عن منحة تمويل إسلامي لتقييم القطاع ووضع خارطة طريق استراتيجية لتمويل المشاركة",
+      "title_en": "General announcement of an Islamic financing grant for assessing the sector and developing a strategic roadmap for participation financing",
+      "sector_ar": "أنظمة الإدارة",
+      "sector_en": "Management systems",
+      "city_ar": "مكة المكرمة",
+      "city_en": "Makkah",
+      "published": "",
+      "closing": "2026-12-31",
+      "url": "https://madeinsaudigate.com/tenders#MAK"
+     },
+     {
+      "kind": "tender",
+      "title_ar": "تطوير مرافق مناولة الكبريت في ميناء رأس الخير (عقد BOOT)",
+      "title_en": "Development of sulfur handling facilities at Ras Al-Khair Port (BOOT contract)",
+      "sector_ar": "البتروكيماويات",
+      "sector_en": "Petrochemicals",
+      "city_ar": "المنطقة الشرقية – رأس الخير",
+      "city_en": "Eastern Province",
+      "published": "2026-10-22",
+      "closing": "2026-12-30",
+      "url": "https://madeinsaudigate.com/tenders#EAS"
+     },
+     {
+      "kind": "tender",
+      "title_ar": "انشاء وتأسيس وتجهيز مركز المحاكاة للكليات الصحية",
+      "title_en": "Construction, set-up and equipping of the simulation centre for the health colleges",
+      "sector_ar": "الأدوية والطبي",
+      "sector_en": "Pharmaceuticals & Medical",
+      "city_ar": "الجوف – سكاكا",
+      "city_en": "Al-Jouf",
+      "published": "2026-11-25",
+      "closing": "2026-12-28",
+      "url": "https://madeinsaudigate.com/tenders#JOU"
+     },
+     {
+      "kind": "tender",
+      "title_ar": "توريد قطع غيار للوسائط البحرية فئة (UB-OPS-HSI) التابعة لمناطق تبوك و مكة المكرمة و الشرقية و جازان",
+      "title_en": "Supply of spare parts for marine craft (UB-OPS-HSI class) in the Tabuk, Makkah, Eastern and Jazan regions",
+      "sector_ar": "المعدات والآلات",
+      "sector_en": "Equipment & Machinery",
+      "city_ar": "على مستوى الدولة",
+      "city_en": "Nationwide",
+      "published": "2026-11-25",
+      "closing": "2026-12-28",
+      "url": "https://madeinsaudigate.com/tenders"
+     },
+     {
+      "kind": "rfq",
+      "title_ar": "توريد قطع غيار ميكانيكية (Valve) لوحدة انتاج منظومة انتاج ضبا 60021596",
+      "title_en": "",
+      "sector_ar": "المعدات والآلات",
+      "sector_en": "Equipment & Machinery",
+      "city_ar": "تبوك – ضباء",
+      "city_en": "Tabuk",
+      "published": "2026-11-26",
+      "closing": "2026-12-11",
+      "url": "https://madeinsaudigate.com/rfqs#TAB"
+     },
+     {
+      "kind": "rfq",
+      "title_ar": "تامين حركة (صندوق تروس) ساق طويل لزوم صيانة محركات ياماها قدرة 350ح",
+      "title_en": "",
+      "sector_ar": "السيارات وقطع الغيار",
+      "sector_en": "Automotive & spare parts",
+      "city_ar": "المنطقة الشرقية – الدمام",
+      "city_en": "Eastern Province",
+      "published": "2026-11-28",
+      "closing": "2026-12-10",
+      "url": "https://madeinsaudigate.com/rfqs#EAS"
+     }
+    ]
+   }
+  },
+  "AE": {
+   "status": "live",
+   "platform_ar": "منصة صنع في الإمارات",
+   "platform_en": "Made in UAE Gate",
+   "pilot": true,
+   "today": "2026-12-03",
+   "counts": {
+    "factories": 677,
+    "products": 561,
+    "open_tenders": 36,
+    "open_rfqs": 21,
+    "projects": 50,
+    "regions": 7
+   },
+   "published": {
+    "tenders": 1107,
+    "rfqs": 291
+   },
+   "top_sectors": [
+    {
+     "ar": "المعادن المشكلة والإنشاءات المعدنية",
+     "en": "Fabricated Metals and Steel Structures",
+     "count": 47
+    },
+    {
+     "ar": "الأغذية والمشروبات",
+     "en": "Food & Beverages",
+     "count": 46
+    },
+    {
+     "ar": "مواد البناء",
+     "en": "Building Materials",
+     "count": 35
+    },
+    {
+     "ar": "البلاستيك والتغليف",
+     "en": "Plastics & Packaging",
+     "count": 32
+    },
+    {
+     "ar": "الكيماويات",
+     "en": "Chemicals",
+     "count": 25
+    },
+    {
+     "ar": "الصناعات الغذائية",
+     "en": "Food Industries",
+     "count": 25
+    }
+   ],
+   "links": {
+    "home": "https://madeinuaegate.ae/",
+    "factories": "https://madeinuaegate.ae/factories",
+    "tenders": "https://madeinuaegate.ae/tenders",
+    "rfqs": "https://madeinuaegate.ae/rfqs",
+    "projects": "https://madeinuaegate.ae/projects",
+    "market": "https://madeinuaegate.ae/market",
+    "register": "https://madeinuaegate.ae/register"
+   },
+   "source": {
+    "name_ar": "منصة صنع في الإمارات",
+    "name_en": "Made in UAE Gate",
+    "url": "https://madeinuaegate.ae/",
+    "data_updated": "2026-12-03",
+    "commit": "c78996c"
+   },
+   "samples": {
+    "factories": [
+     {
+      "name_ar": "الإمارات العالمية للألمنيوم",
+      "name_en": "Emirates Global Aluminium (EGA)",
+      "sector_ar": "الألمنيوم والمعادن",
+      "sector_en": "Aluminium and metals",
+      "city_ar": "الطويلة، أبوظبي",
+      "city_en": "Al Taweelah, Abu Dhabi",
+      "products_ar": [
+       "سبائك البثق (البيليت)",
+       "سبائك الصب",
+       "ألواح الدرفلة",
+       "الألمنيوم عالي النقاء"
+      ],
+      "products_en": [
+       "Extrusion Billets",
+       "Foundry Alloys",
+       "Rolled Sheets",
+       "High-purity aluminium"
+      ],
+      "label": "public_source",
+      "url": "https://madeinuaegate.ae/company-emirates-global-aluminium-ega"
+     },
+     {
+      "name_ar": "إمستيل (حديد الإمارات أركان سابقاً)",
+      "name_en": "EMSTEEL (formerly Emirates Steel Arkan)",
+      "sector_ar": "الحديد والصلب والأسمنت",
+      "sector_en": "Iron, steel and cement",
+      "city_ar": "مصفح، أبوظبي",
+      "city_en": "Musaffah, Abu Dhabi",
+      "products_ar": [
+       "حديد التسليح",
+       "المقاطع الفولاذية الثقيلة",
+       "لفائف الأسلاك",
+       "الأسمنت"
+      ],
+      "products_en": [
+       "Rebar",
+       "Heavy Steel Sections",
+       "Wire coils",
+       "Cement"
+      ],
+      "label": "public_source",
+      "url": "https://madeinuaegate.ae/company-emsteel-formerly-emirates-steel-arkan"
+     },
+     {
+      "name_ar": "مجموعة أغذية",
+      "name_en": "Agthia Group",
+      "sector_ar": "الأغذية والمشروبات",
+      "sector_en": "Food & Beverages",
+      "city_ar": "أبوظبي",
+      "city_en": "Abu Dhabi",
+      "products_ar": [
+       "الدقيق والأعلاف",
+       "مياه الشرب المعبأة",
+       "التمور",
+       "الأغذية المصنعة"
+      ],
+      "products_en": [
+       "Flour and animal feed",
+       "Bottled Drinking Water",
+       "Dates",
+       "Processed Food"
+      ],
+      "label": "public_source",
+      "url": "https://madeinuaegate.ae/company-agthia-group"
+     },
+     {
+      "name_ar": "مزارع العين",
+      "name_en": "Al Ain Farms",
+      "sector_ar": "الأغذية والمشروبات (الألبان)",
+      "sector_en": "Food and Beverages (Dairy)",
+      "city_ar": "العين",
+      "city_en": "Al Ain",
+      "products_ar": [
+       "الحليب الطازج",
+       "حليب الإبل",
+       "العصائر الطازجة",
+       "منتجات الألبان"
+      ],
+      "products_en": [
+       "Fresh milk",
+       "Camel Milk",
+       "Fresh Juices",
+       "Dairy Products"
+      ],
+      "label": "public_source",
+      "url": "https://madeinuaegate.ae/company-al-ain-farms"
+     },
+     {
+      "name_ar": "الفوعة",
+      "name_en": "Al Foah",
+      "sector_ar": "الأغذية (التمور)",
+      "sector_en": "Food (Dates)",
+      "city_ar": "العين",
+      "city_en": "Al Ain",
+      "products_ar": [
+       "التمور المعبأة",
+       "منتجات التمور المصنعة"
+      ],
+      "products_en": [
+       "Packaged dates",
+       "Processed Date Products"
+      ],
+      "label": "public_source",
+      "url": "https://madeinuaegate.ae/company-al-foah"
+     },
+     {
+      "name_ar": "بروج",
+      "name_en": "Borouge",
+      "sector_ar": "البتروكيماويات",
+      "sector_en": "Petrochemicals",
+      "city_ar": "الرويس، منطقة الظفرة",
+      "city_en": "Ruwais, Al Dhafra Region",
+      "products_ar": [
+       "البولي إيثيلين",
+       "البولي بروبيلين",
+       "حلول البوليمرات"
+      ],
+      "products_en": [
+       "Polyethylene",
+       "Polypropylene",
+       "Polymer Solutions"
+      ],
+      "label": "public_source",
+      "url": "https://madeinuaegate.ae/company-borouge"
+     }
+    ],
+    "opportunities": [
+     {
+      "kind": "tender",
+      "title_ar": "أجهزة كشف المواد المخدرة والمتفجرة",
+      "title_en": "Narcotics and explosives detection devices",
+      "sector_ar": "أجهزة الفحص الأمني",
+      "sector_en": "Security Screening Equipment",
+      "city_ar": "على مستوى الدولة",
+      "city_en": "Nationwide",
+      "published": "2026-11-26",
+      "closing": "2026-12-22",
+      "url": "https://madeinuaegate.ae/tenders"
+     },
+     {
+      "kind": "tender",
+      "title_ar": "تطوير طرق الراشدية - المرحلة الأولى - القسمان 2 و3",
+      "title_en": "",
+      "sector_ar": "الإنشاءات والمقاولات",
+      "sector_en": "Construction and contracting",
+      "city_ar": "عجمان",
+      "city_en": "Ajman",
+      "published": "2026-11-20",
+      "closing": "2026-12-21",
+      "url": "https://madeinuaegate.ae/tenders#AJM"
+     },
+     {
+      "kind": "tender",
+      "title_ar": "مستهلكات المختبر الحار (أطقم تحضير المواد المشعة) – عقد لمدة 5 سنوات",
+      "title_en": "HotLab Consumables/5 Years Contract/CSC/PR-126127918/T#22602802/RSP",
+      "sector_ar": "الأدوية والمستلزمات الطبية",
+      "sector_en": "Pharmaceuticals and Medical Supplies",
+      "city_ar": "دبي",
+      "city_en": "Dubai",
+      "published": "2026-11-17",
+      "closing": "2026-12-18",
+      "url": "https://madeinuaegate.ae/tenders#DXB"
+     },
+     {
+      "kind": "tender",
+      "title_ar": "تحديث جدران الحماية Fortinet – المرحلة الأولى لمركز البيانات (أجهزة وبرمجيات وتنفيذ)",
+      "title_en": "Fortinet Firewall Refresh Phase 1 -Data Center",
+      "sector_ar": "تقنية المعلومات ومعدات مراكز البيانات",
+      "sector_en": "IT and data centre equipment",
+      "city_ar": "دبي",
+      "city_en": "Dubai",
+      "published": "2026-11-19",
+      "closing": "2026-12-17",
+      "url": "https://madeinuaegate.ae/tenders#DXB"
+     },
+     {
+      "kind": "rfq",
+      "title_ar": "توريد مكمّل أوميغا (أكياس 4 غرامات) للتغذية العلاجية – 600 عبوة من 30 كيساً",
+      "title_en": "IPR# 126134267 / SOQ# 22602911 / ITEM FOR NUTRITION / AJCH / SKA — 1: KEY OMEGA 4 GRAMS SACHET (SPR).- - 600 Pack of 30",
+      "sector_ar": "الأدوية والطبي",
+      "sector_en": "Pharmaceuticals & Medical",
+      "city_ar": "دبي",
+      "city_en": "Dubai",
+      "published": "2026-11-30",
+      "closing": "2026-12-10",
+      "url": "https://madeinuaegate.ae/rfqs#DXB"
+     },
+     {
+      "kind": "rfq",
+      "title_ar": "توريد مستلزمات الاجتماعات لمدرسة التكنولوجيا التطبيقية في الظفرة (سبورات متنقلة وحوامل لافتات وحواجز تنظيم الحشود)",
+      "title_en": "RFQ-Provide Meeting requirements for ATS Al Dhafra",
+      "sector_ar": "الأثاث والتجهيزات المكتبية",
+      "sector_en": "Office Furniture and Equipment",
+      "city_ar": "أبوظبي – الظفرة",
+      "city_en": "Abu Dhabi",
+      "published": "2026-11-29",
+      "closing": "2026-12-09",
+      "url": "https://madeinuaegate.ae/rfqs#AUH"
+     }
+    ]
+   }
+  },
+  "QA": {
+   "status": "live",
+   "platform_ar": "منصة صنع في قطر",
+   "platform_en": "Made in Qatar Gate",
+   "pilot": false,
+   "today": "2026-12-03",
+   "counts": {
+    "factories": 551,
+    "products": 300,
+    "open_tenders": 17,
+    "open_rfqs": 0,
+    "projects": 14,
+    "regions": 8
+   },
+   "published": {
+    "tenders": 1051,
+    "rfqs": 345
+   },
+   "top_sectors": [
+    {
+     "ar": "الخرسانة الجاهزة والمنتجات الخرسانية",
+     "en": "Ready-mix concrete and concrete products",
+     "count": 70
+    },
+    {
+     "ar": "المعادن والتصنيع الهندسي",
+     "en": "Metals and engineering fabrication",
+     "count": 38
+    },
+    {
+     "ar": "البلاستيك والتغليف",
+     "en": "Plastics & Packaging",
+     "count": 28
+    },
+    {
+     "ar": "الألمنيوم والمعادن",
+     "en": "Aluminium and metals",
+     "count": 22
+    },
+    {
+     "ar": "الصناعات الغذائية",
+     "en": "Food Industries",
+     "count": 19
+    },
+    {
+     "ar": "الملابس والمنسوجات",
+     "en": "Garments and textiles",
+     "count": 18
+    }
+   ],
+   "links": {
+    "home": "https://madeinqatargate.pages.dev/",
+    "factories": "https://madeinqatargate.pages.dev/factories",
+    "tenders": "https://madeinqatargate.pages.dev/tenders",
+    "rfqs": "https://madeinqatargate.pages.dev/rfqs",
+    "projects": "https://madeinqatargate.pages.dev/projects",
+    "market": "https://madeinqatargate.pages.dev/market",
+    "register": "https://madeinqatargate.pages.dev/register"
+   },
+   "source": {
+    "name_ar": "منصة صنع في قطر",
+    "name_en": "Made in Qatar Gate",
+    "url": "https://madeinqatargate.pages.dev/",
+    "data_updated": "2026-12-03",
+    "commit": "e56d3e0"
+   }
+  },
+  "KW": {
+   "status": "live",
+   "platform_ar": "منصة صنع في الكويت",
+   "platform_en": "Made in Kuwait Gate",
+   "pilot": false,
+   "today": "2026-12-03",
+   "counts": {
+    "factories": 696,
+    "products": 0,
+    "open_tenders": 168,
+    "open_rfqs": 188,
+    "projects": 19,
+    "regions": 6
+   },
+   "published": {
+    "tenders": 285,
+    "rfqs": 228
+   },
+   "top_sectors": [
+    {
+     "ar": "الحديد والصلب والمنتجات المعدنية",
+     "en": "Iron, steel and metal products",
+     "count": 120
+    },
+    {
+     "ar": "الأسمنت والخرسانة والطابوق",
+     "en": "Cement, concrete and blocks",
+     "count": 93
+    },
+    {
+     "ar": "الأغذية والمشروبات",
+     "en": "Food and beverages",
+     "count": 70
+    },
+    {
+     "ar": "الأخشاب والأثاث",
+     "en": "Wood and furniture",
+     "count": 62
+    },
+    {
+     "ar": "الكيماويات والدهانات والمنظفات",
+     "en": "Chemicals, paints and detergents",
+     "count": 62
+    },
+    {
+     "ar": "البلاستيك والتغليف والعزل",
+     "en": "Plastics, packaging and insulation",
+     "count": 54
+    }
+   ],
+   "links": {
+    "home": "https://www.madeinkuwaitgate.com/",
+    "factories": "https://www.madeinkuwaitgate.com/factories",
+    "tenders": "https://www.madeinkuwaitgate.com/tenders",
+    "rfqs": "https://www.madeinkuwaitgate.com/rfqs",
+    "projects": "https://www.madeinkuwaitgate.com/projects",
+    "market": "https://www.madeinkuwaitgate.com/market",
+    "register": "https://www.madeinkuwaitgate.com/register"
+   },
+   "source": {
+    "name_ar": "منصة صنع في الكويت",
+    "name_en": "Made in Kuwait Gate",
+    "url": "https://www.madeinkuwaitgate.com/",
+    "data_updated": "2026-12-03",
+    "commit": "0ffe617"
+   }
+  },
+  "OM": {
+   "status": "live",
+   "platform_ar": "منصة صنع في عمان",
+   "platform_en": "Made in Oman Gate",
+   "pilot": false,
+   "today": "2026-12-03",
+   "counts": {
+    "factories": 711,
+    "products": 0,
+    "open_tenders": 158,
+    "open_rfqs": 0,
+    "projects": 28,
+    "regions": 11
+   },
+   "published": {
+    "tenders": 254,
+    "rfqs": 0
+   },
+   "top_sectors": [
+    {
+     "ar": "المعادن والتصنيع الهندسي",
+     "en": "Metals and engineering fabrication",
+     "count": 73
+    },
+    {
+     "ar": "الأنابيب والعزل",
+     "en": "Pipes and insulation",
+     "count": 69
+    },
+    {
+     "ar": "الرخام والحجر والسيراميك",
+     "en": "Marble, stone and ceramics",
+     "count": 60
+    },
+    {
+     "ar": "الأثاث والأخشاب",
+     "en": "Furniture and wood",
+     "count": 50
+    },
+    {
+     "ar": "البلاستيك والتغليف",
+     "en": "Plastics & Packaging",
+     "count": 41
+    },
+    {
+     "ar": "الخرسانة الجاهزة والمنتجات الخرسانية",
+     "en": "Ready-mix concrete and concrete products",
+     "count": 34
+    }
+   ],
+   "links": {
+    "home": "https://www.madeinomangate.com/",
+    "factories": "https://www.madeinomangate.com/factories",
+    "tenders": "https://www.madeinomangate.com/tenders",
+    "rfqs": "https://www.madeinomangate.com/rfqs",
+    "projects": "https://www.madeinomangate.com/projects",
+    "market": "https://www.madeinomangate.com/market",
+    "register": "https://www.madeinomangate.com/register"
+   },
+   "source": {
+    "name_ar": "منصة صنع في عمان",
+    "name_en": "Made in Oman Gate",
+    "url": "https://www.madeinomangate.com/",
+    "data_updated": "2026-11-29",
+    "commit": "4ca08f5"
+   }
+  },
+  "BH": {
+   "status": "coming_soon",
+   "platform_ar": "منصة صنع في البحرين",
+   "platform_en": "Made in Bahrain Gate",
+   "source": null
+  }
+ }
+}
