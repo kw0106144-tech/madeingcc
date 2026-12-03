@@ -25,4 +25,4 @@ Rollback: send the owner's original prompt as systemPrompt with expectedUpdatedA
 
 Open items:
 - The ZAYED Knowledge document still carries the draft placeholder names for Qatar, Oman, Kuwait and Bahrain. The prompt overrides them. Replacing the document needs the owner's OK, because adding knowledge documents counts against the upload allowance.
-- The voice Gabriel has a US accent: the owner's choice, unchanged.
+- The voice is set by the owner in Anam (changed by him on 2026-12-03). Never change Zayed's voice or voice settings from here.
