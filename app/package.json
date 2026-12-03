@@ -1,0 +1,24 @@
+{
+  "name": "madeingcc-prototype",
+  "private": true,
+  "version": "0.1.0",
+  "description": "MADE IN GCC (www.madeingcc.org): first working prototype — immersive 3D GCC map, AI guide, real data from the national Made-in platforms.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "snapshot": "node scripts/snapshot.mjs",
+    "geo": "node scripts/extract-geo.mjs",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "typescript": "6.0.3",
+    "vite": "8.3.8"
+  }
+}
