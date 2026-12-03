@@ -67,7 +67,7 @@ a { color: var(--accent-2); }
 [dir="rtl"] .panel { --slide: -24px; }
 .panel.eco-tenders { --accent: var(--blue); --accent-2: var(--blue-2); --accent-soft: rgba(78, 164, 255, .14); --line: rgba(78, 164, 255, .32); }
 .panel, .panel * { transition: border-color .6s, background-color .6s, color .6s; }
-.p-head { position: sticky; top: 0; z-index: 2; padding: 18px 20px 14px; background: linear-gradient(180deg, rgba(8, 20, 46, .98), rgba(8, 20, 46, .9)); border-bottom: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; }
+.p-head { position: sticky; top: 0; z-index: 2; padding: 18px 20px 14px; background: #08142e; border-bottom: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; }
 .p-head h2 { margin: 0; font-size: 1.45rem; font-weight: 800; }
 .p-head .sub { color: var(--muted); font-size: .85rem; margin-top: 2px; }
 .x { position: absolute; top: 14px; inset-inline-end: 14px; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, .04); cursor: pointer; }
