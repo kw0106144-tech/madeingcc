@@ -115,8 +115,4 @@ Pilot first: **Saudi Arabia + UAE** (the owner's advice). Then the same pattern 
 
 ## الأسئلة المفتوحة — Open questions for the owner
 
-1. **Members-only on GCC:** keep the national rule, so tenders, RFQs, projects and awards show a teaser plus the national link? (Recommended.) Or allow full details to some GCC members?
-2. **Membership:** is there a Made in GCC plan, or does every company register on its own national platform (recommended for v1)?
-3. **Identity text:** the owner/operator lines and the description of Made in GCC, word for word in AR + EN. The national platforms say they work "under the umbrella of the Federation of GCC Industries". Should Made in GCC say the same?
-4. **GCC Tenders Gate:** who operates it? Its contact line matches the UAE platform's business number. If it is yours, an export makes it a first-party source.
-5. **Map and guide:** approval of the boundary rendering (disputed islands), the guide's look and name, and the Anam cost.
+All five were answered by the owner on 2026-12-03: see `OWNER-DECISIONS.md` (members only; GCC plans = the Made in UAE plans with GCC in place of UAE; the UAE identity lines with GCC; GCC Tenders Gate is the owner's first-party source; map, guide and Anam cost approved).
