@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-03T11:07:25.068Z",
+ "generated_at": "2026-12-03T11:57:33.593Z",
  "method": "Counted with each national platform's own listing code (see scripts/snapshot.mjs). Open = closing date strictly after today's local date; a notice closing today is closed.",
  "countries": {
   "SA": {
@@ -14,7 +14,8 @@
     "open_tenders": 81,
     "open_rfqs": 17,
     "projects": 109,
-    "regions": 13
+    "regions": 13,
+    "zones": 48
    },
    "published": {
     "tenders": 1208,
@@ -263,7 +264,537 @@
       "url": "https://madeinsaudigate.com/rfqs#EAS"
      }
     ]
-   }
+   },
+   "zones": [
+    {
+     "id": "modon-riyadh-1",
+     "name_ar": "المدينة الصناعية الأولى بالرياض",
+     "name_en": "Riyadh First Industrial City",
+     "type": "modon",
+     "city": "الرياض",
+     "lat": 24.645,
+     "lon": 46.739,
+     "approx": false,
+     "source": "https://saudipedia.com/en/article/2697/economy-and-business/economic-affairs/what-are-the-industrial-cities-in-saudi-arabia"
+    },
+    {
+     "id": "modon-riyadh-2",
+     "name_ar": "المدينة الصناعية الثانية بالرياض",
+     "name_en": "Riyadh Second Industrial City",
+     "type": "modon",
+     "city": "الرياض",
+     "lat": 24.544,
+     "lon": 46.898,
+     "approx": false,
+     "source": "https://saudipedia.com/en/article/2697/economy-and-business/economic-affairs/what-are-the-industrial-cities-in-saudi-arabia"
+    },
+    {
+     "id": "modon-riyadh-3",
+     "name_ar": "المدينة الصناعية الثالثة بالرياض",
+     "name_en": "Riyadh Third Industrial City",
+     "type": "modon",
+     "city": "الرياض",
+     "lat": 24.38,
+     "lon": 46.83,
+     "approx": true,
+     "source": "https://www.al-jazirah.com/2014/20141029/ec15.htm"
+    },
+    {
+     "id": "modon-sudair",
+     "name_ar": "مدينة سدير للصناعة والأعمال",
+     "name_en": "Sudair City for Industry and Business",
+     "type": "modon",
+     "city": "المجمعة (سدير)",
+     "lat": 25.737,
+     "lon": 45.733,
+     "approx": false,
+     "source": "https://en.wikipedia.org/wiki/Sudair_Industrial_City"
+    },
+    {
+     "id": "modon-kharj",
+     "name_ar": "المدينة الصناعية بالخرج",
+     "name_en": "Al-Kharj Industrial City",
+     "type": "modon",
+     "city": "الخرج",
+     "lat": 23.931,
+     "lon": 47.271,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/2697/economy-and-business/economic-affairs/what-are-the-industrial-cities-in-saudi-arabia"
+    },
+    {
+     "id": "modon-durma",
+     "name_ar": "المدينة الصناعية بضرماء",
+     "name_en": "Dhurma Industrial City",
+     "type": "modon",
+     "city": "ضرماء",
+     "lat": 24.617,
+     "lon": 46.226,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/2697/economy-and-business/economic-affairs/what-are-the-industrial-cities-in-saudi-arabia"
+    },
+    {
+     "id": "modon-shaqra",
+     "name_ar": "المدينة الصناعية بشقراء",
+     "name_en": "Shaqra Industrial City",
+     "type": "modon",
+     "city": "شقراء",
+     "lat": 25.248,
+     "lon": 45.253,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/2697/economy-and-business/economic-affairs/what-are-the-industrial-cities-in-saudi-arabia"
+    },
+    {
+     "id": "modon-zulfi",
+     "name_ar": "المدينة الصناعية بالزلفي",
+     "name_en": "Al-Zulfi Industrial City",
+     "type": "modon",
+     "city": "الزلفي",
+     "lat": 26.29,
+     "lon": 44.88,
+     "approx": true,
+     "source": "https://my.gov.sa/en/content/industry"
+    },
+    {
+     "id": "modon-jeddah-1",
+     "name_ar": "المدينة الصناعية الأولى بجدة",
+     "name_en": "Jeddah First Industrial City",
+     "type": "modon",
+     "city": "جدة",
+     "lat": 21.43,
+     "lon": 39.23,
+     "approx": true,
+     "source": "https://saudipedia.com/en/list-of-industrial-cities-in-jeddah"
+    },
+    {
+     "id": "modon-jeddah-2",
+     "name_ar": "المدينة الصناعية الثانية بجدة",
+     "name_en": "Jeddah Second Industrial City",
+     "type": "modon",
+     "city": "جدة",
+     "lat": 21.17,
+     "lon": 39.2,
+     "approx": true,
+     "source": "https://saudipedia.com/en/list-of-industrial-cities-in-jeddah"
+    },
+    {
+     "id": "modon-jeddah-3",
+     "name_ar": "المدينة الصناعية الثالثة بجدة",
+     "name_en": "Jeddah Third Industrial City",
+     "type": "modon",
+     "city": "جدة",
+     "lat": 21.106,
+     "lon": 39.334,
+     "approx": true,
+     "source": "https://saudipedia.com/en/list-of-industrial-cities-in-jeddah"
+    },
+    {
+     "id": "modon-makkah",
+     "name_ar": "المدينة الصناعية بمكة المكرمة",
+     "name_en": "Makkah Industrial City",
+     "type": "modon",
+     "city": "مكة المكرمة",
+     "lat": 21.422,
+     "lon": 39.826,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/2697/economy-and-business/economic-affairs/what-are-the-industrial-cities-in-saudi-arabia"
+    },
+    {
+     "id": "modon-rabigh",
+     "name_ar": "المدينة الصناعية برابغ",
+     "name_en": "Rabigh Industrial City",
+     "type": "modon",
+     "city": "رابغ",
+     "lat": 22.786,
+     "lon": 39.044,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/2697/economy-and-business/economic-affairs/what-are-the-industrial-cities-in-saudi-arabia"
+    },
+    {
+     "id": "modon-taif",
+     "name_ar": "المدينة الصناعية بالطائف",
+     "name_en": "Taif Industrial City",
+     "type": "modon",
+     "city": "الطائف",
+     "lat": 21.267,
+     "lon": 40.417,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/2697/economy-and-business/economic-affairs/what-are-the-industrial-cities-in-saudi-arabia"
+    },
+    {
+     "id": "modon-madinah",
+     "name_ar": "المدينة الصناعية بالمدينة المنورة",
+     "name_en": "Madinah Industrial City",
+     "type": "modon",
+     "city": "المدينة المنورة",
+     "lat": 24.47,
+     "lon": 39.61,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/2697/economy-and-business/economic-affairs/what-are-the-industrial-cities-in-saudi-arabia"
+    },
+    {
+     "id": "modon-dammam-1",
+     "name_ar": "المدينة الصناعية الأولى بالدمام",
+     "name_en": "Dammam First Industrial City",
+     "type": "modon",
+     "city": "الدمام",
+     "lat": 26.4,
+     "lon": 50.13,
+     "approx": true,
+     "source": "https://saudipedia.com/en/list-of-industrial-cities-in-dammam"
+    },
+    {
+     "id": "modon-dammam-2",
+     "name_ar": "المدينة الصناعية الثانية بالدمام",
+     "name_en": "Dammam Second Industrial City",
+     "type": "modon",
+     "city": "الدمام",
+     "lat": 26.235,
+     "lon": 49.978,
+     "approx": false,
+     "source": "https://saudipedia.com/en/list-of-industrial-cities-in-dammam"
+    },
+    {
+     "id": "modon-dammam-3",
+     "name_ar": "المدينة الصناعية الثالثة بالدمام",
+     "name_en": "Dammam Third Industrial City",
+     "type": "modon",
+     "city": "الدمام",
+     "lat": 26.05,
+     "lon": 50,
+     "approx": true,
+     "source": "https://saudipedia.com/en/list-of-industrial-cities-in-dammam"
+    },
+    {
+     "id": "modon-ahsa-1",
+     "name_ar": "المدينة الصناعية الأولى بالأحساء",
+     "name_en": "Al-Ahsa First Industrial City",
+     "type": "modon",
+     "city": "الأحساء (الهفوف)",
+     "lat": 25.361,
+     "lon": 49.6,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/2697/economy-and-business/economic-affairs/what-are-the-industrial-cities-in-saudi-arabia"
+    },
+    {
+     "id": "modon-ahsa-2",
+     "name_ar": "المدينة الصناعية الثانية بالأحساء",
+     "name_en": "Al-Ahsa Second Industrial City",
+     "type": "modon",
+     "city": "الأحساء",
+     "lat": 24.9,
+     "lon": 50.4,
+     "approx": true,
+     "source": "https://www.okaz.com.sa/ampArticle/892300"
+    },
+    {
+     "id": "modon-hafr",
+     "name_ar": "المدينة الصناعية بحفر الباطن",
+     "name_en": "Hafr Al-Batin Industrial City",
+     "type": "modon",
+     "city": "حفر الباطن",
+     "lat": 28.434,
+     "lon": 45.964,
+     "approx": true,
+     "source": "https://my.gov.sa/en/content/industry"
+    },
+    {
+     "id": "modon-qassim-1",
+     "name_ar": "المدينة الصناعية الأولى بالقصيم",
+     "name_en": "Qassim First Industrial City",
+     "type": "modon",
+     "city": "بريدة",
+     "lat": 26.222,
+     "lon": 44.035,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/2697/economy-and-business/economic-affairs/what-are-the-industrial-cities-in-saudi-arabia"
+    },
+    {
+     "id": "modon-qassim-2",
+     "name_ar": "المدينة الصناعية الثانية بالقصيم",
+     "name_en": "Qassim Second Industrial City",
+     "type": "modon",
+     "city": "بريدة",
+     "lat": 26.25,
+     "lon": 44.1,
+     "approx": true,
+     "source": "https://directorsdirectory.com/?p=2954"
+    },
+    {
+     "id": "modon-hail",
+     "name_ar": "المدينة الصناعية بحائل",
+     "name_en": "Hail Industrial City",
+     "type": "modon",
+     "city": "حائل",
+     "lat": 27.517,
+     "lon": 41.683,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/2697/economy-and-business/economic-affairs/what-are-the-industrial-cities-in-saudi-arabia"
+    },
+    {
+     "id": "modon-tabuk",
+     "name_ar": "المدينة الصناعية بتبوك",
+     "name_en": "Tabuk Industrial City",
+     "type": "modon",
+     "city": "تبوك",
+     "lat": 28.397,
+     "lon": 36.579,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/2697/economy-and-business/economic-affairs/what-are-the-industrial-cities-in-saudi-arabia"
+    },
+    {
+     "id": "modon-jouf",
+     "name_ar": "المدينة الصناعية بالجوف",
+     "name_en": "Al-Jouf Industrial City",
+     "type": "modon",
+     "city": "سكاكا",
+     "lat": 29.97,
+     "lon": 40.2,
+     "approx": true,
+     "source": "https://modon.gov.sa/en/Cost-of-Industry"
+    },
+    {
+     "id": "modon-arar",
+     "name_ar": "المدينة الصناعية بعرعر",
+     "name_en": "Arar Industrial City",
+     "type": "modon",
+     "city": "عرعر",
+     "lat": 30.983,
+     "lon": 41.017,
+     "approx": true,
+     "source": "https://my.gov.sa/en/content/industry"
+    },
+    {
+     "id": "modon-waad-shamal",
+     "name_ar": "مدينة وعد الشمال الصناعية",
+     "name_en": "Waad Al-Shamal Industrial City",
+     "type": "modon",
+     "city": "طريف",
+     "lat": 31.667,
+     "lon": 38.664,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/2697/economy-and-business/economic-affairs/what-are-the-industrial-cities-in-saudi-arabia"
+    },
+    {
+     "id": "modon-najran",
+     "name_ar": "المدينة الصناعية بنجران",
+     "name_en": "Najran Industrial City",
+     "type": "modon",
+     "city": "نجران",
+     "lat": 17.492,
+     "lon": 44.132,
+     "approx": true,
+     "source": "https://my.gov.sa/en/content/industry"
+    },
+    {
+     "id": "modon-jazan",
+     "name_ar": "المدينة الصناعية بجازان",
+     "name_en": "Jazan Industrial City (MODON)",
+     "type": "modon",
+     "city": "جازان",
+     "lat": 16.889,
+     "lon": 42.561,
+     "approx": true,
+     "source": "https://modon.gov.sa/en/Cost-of-Industry"
+    },
+    {
+     "id": "modon-asir",
+     "name_ar": "المدينة الصناعية بعسير",
+     "name_en": "Asir Industrial City",
+     "type": "modon",
+     "city": "أبها / خميس مشيط",
+     "lat": 18.3,
+     "lon": 42.733,
+     "approx": true,
+     "source": "https://modon.gov.sa/en/Cost-of-Industry"
+    },
+    {
+     "id": "modon-baha",
+     "name_ar": "المدينة الصناعية بالباحة",
+     "name_en": "Al-Baha Industrial City",
+     "type": "modon",
+     "city": "الباحة",
+     "lat": 20.013,
+     "lon": 41.468,
+     "approx": true,
+     "source": "https://modon.gov.sa/en/Cost-of-Industry"
+    },
+    {
+     "id": "modon-oasis-jeddah",
+     "name_ar": "واحة مدن بجدة",
+     "name_en": "MODON Oasis Jeddah",
+     "type": "modon",
+     "city": "جدة",
+     "lat": 21.529,
+     "lon": 39.161,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/607/economy-and-business/industry/industrial-cities-in-the-kingdom"
+    },
+    {
+     "id": "modon-oasis-ahsa",
+     "name_ar": "واحة مدن بالأحساء",
+     "name_en": "MODON Oasis Al-Ahsa",
+     "type": "modon",
+     "city": "الأحساء",
+     "lat": 25.41,
+     "lon": 49.581,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/607/economy-and-business/industry/industrial-cities-in-the-kingdom"
+    },
+    {
+     "id": "modon-oasis-qassim",
+     "name_ar": "واحة مدن بالقصيم",
+     "name_en": "MODON Oasis Qassim",
+     "type": "modon",
+     "city": "بريدة",
+     "lat": 26.359,
+     "lon": 43.982,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/607/economy-and-business/industry/industrial-cities-in-the-kingdom"
+    },
+    {
+     "id": "modon-oasis-jouf",
+     "name_ar": "واحة مدن بالجوف",
+     "name_en": "MODON Oasis Al-Jouf",
+     "type": "modon",
+     "city": "سكاكا",
+     "lat": 29.97,
+     "lon": 40.2,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/607/economy-and-business/industry/industrial-cities-in-the-kingdom"
+    },
+    {
+     "id": "modon-oasis-yanbu",
+     "name_ar": "واحة مدن بينبع",
+     "name_en": "MODON Oasis Yanbu",
+     "type": "modon",
+     "city": "ينبع",
+     "lat": 24.089,
+     "lon": 38.062,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/607/economy-and-business/industry/industrial-cities-in-the-kingdom"
+    },
+    {
+     "id": "rcjy-jubail",
+     "name_ar": "مدينة الجبيل الصناعية",
+     "name_en": "Jubail Industrial City",
+     "type": "royal_commission",
+     "city": "الجبيل",
+     "lat": 27.067,
+     "lon": 49.55,
+     "approx": false,
+     "source": "https://en.wikipedia.org/wiki/Jubail_Industrial_City"
+    },
+    {
+     "id": "rcjy-yanbu",
+     "name_ar": "مدينة ينبع الصناعية",
+     "name_en": "Yanbu Industrial City",
+     "type": "royal_commission",
+     "city": "ينبع",
+     "lat": 24,
+     "lon": 38.233,
+     "approx": false,
+     "source": "https://www.meed.com/yanbu-industrial-city/"
+    },
+    {
+     "id": "rcjy-ras-alkhair",
+     "name_ar": "مدينة رأس الخير الصناعية",
+     "name_en": "Ras Al-Khair Industrial City",
+     "type": "royal_commission",
+     "city": "رأس الخير",
+     "lat": 27.456,
+     "lon": 49.3,
+     "approx": false,
+     "source": "https://en.wikipedia.org/wiki/Ras_Al-Khair"
+    },
+    {
+     "id": "rcjy-jazan",
+     "name_ar": "مدينة جازان للصناعات الأساسية والتحويلية",
+     "name_en": "Jazan City for Primary and Downstream Industries",
+     "type": "royal_commission",
+     "city": "جازان",
+     "lat": 17.294,
+     "lon": 42.394,
+     "approx": false,
+     "source": "https://en.wikipedia.org/wiki/Jazan_City_for_Primary_and_Downstream_Industries"
+    },
+    {
+     "id": "sez-cloud",
+     "name_ar": "المنطقة الاقتصادية الخاصة للحوسبة السحابية",
+     "name_en": "Cloud Computing Special Economic Zone",
+     "type": "sez",
+     "city": "الرياض",
+     "lat": 24.72,
+     "lon": 46.647,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/2755/economy-and-business/economic-affairs/special-economic-zones-in-saudi-arabia"
+    },
+    {
+     "id": "sez-kaec",
+     "name_ar": "المنطقة الاقتصادية الخاصة بمدينة الملك عبدالله الاقتصادية",
+     "name_en": "King Abdullah Economic City SEZ",
+     "type": "sez",
+     "city": "رابغ / مدينة الملك عبدالله الاقتصادية",
+     "lat": 22.4,
+     "lon": 39.083,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/2755/economy-and-business/economic-affairs/special-economic-zones-in-saudi-arabia"
+    },
+    {
+     "id": "sez-jazan",
+     "name_ar": "المنطقة الاقتصادية الخاصة بجازان",
+     "name_en": "Jazan Special Economic Zone",
+     "type": "sez",
+     "city": "جازان",
+     "lat": 17.29,
+     "lon": 42.39,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/2755/economy-and-business/economic-affairs/special-economic-zones-in-saudi-arabia"
+    },
+    {
+     "id": "sez-ras-alkhair",
+     "name_ar": "المنطقة الاقتصادية الخاصة برأس الخير",
+     "name_en": "Ras Al-Khair Special Economic Zone",
+     "type": "sez",
+     "city": "رأس الخير",
+     "lat": 27.45,
+     "lon": 49.3,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/2755/economy-and-business/economic-affairs/special-economic-zones-in-saudi-arabia"
+    },
+    {
+     "id": "ilbz-riyadh",
+     "name_ar": "المنطقة اللوجستية المتكاملة الخاصة بالرياض",
+     "name_en": "Riyadh Integrated Logistics Bonded Zone (Special Integrated Logistics Zone)",
+     "type": "bonded_logistics",
+     "city": "الرياض",
+     "lat": 24.958,
+     "lon": 46.699,
+     "approx": true,
+     "source": "https://saudipedia.com/en/article/2755/economy-and-business/economic-affairs/special-economic-zones-in-saudi-arabia"
+    },
+    {
+     "id": "spark",
+     "name_ar": "مدينة الملك سلمان للطاقة (سبارك)",
+     "name_en": "King Salman Energy Park (SPARK)",
+     "type": "other",
+     "city": "بقيق",
+     "lat": 25.935,
+     "lon": 49.666,
+     "approx": true,
+     "source": "https://saudipedia.com/en/king-salman-energy-park-spark"
+    },
+    {
+     "id": "neom-oxagon",
+     "name_ar": "أوكساجون (مدينة نيوم الصناعية)",
+     "name_en": "Oxagon (NEOM Industrial City)",
+     "type": "other",
+     "city": "نيوم",
+     "lat": 28.131,
+     "lon": 34.921,
+     "approx": false,
+     "source": "https://en.wikipedia.org/wiki/Oxagon"
+    }
+   ]
   },
   "AE": {
    "status": "live",
@@ -277,7 +808,8 @@
     "open_tenders": 36,
     "open_rfqs": 21,
     "projects": 50,
-    "regions": 7
+    "regions": 7,
+    "zones": 46
    },
    "published": {
     "tenders": 1107,
@@ -534,7 +1066,515 @@
       "url": "https://madeinuaegate.ae/rfqs#AUH"
      }
     ]
-   }
+   },
+   "zones": [
+    {
+     "id": "kezad-al-mamourah",
+     "name_ar": "كيزاد المعمورة (منطقة خليفة الصناعية سابقاً - كيزاد)",
+     "name_en": "KEZAD Al Ma'mourah (formerly Khalifa Industrial Zone Abu Dhabi - KIZAD)",
+     "type": "industrial_city",
+     "city": "أبوظبي (الطويلة/المعمورة)",
+     "lat": 24.775,
+     "lon": 54.724,
+     "approx": true,
+     "source": "https://www.thenationalnews.com/business/2022/09/19/ad-ports-group-launches-kezad-group-as-integrated-ecosystem-for-key-industries"
+    },
+    {
+     "id": "kezad-polymers-park",
+     "name_ar": "حديقة البوليمرات في كيزاد",
+     "name_en": "KEZAD (KIZAD) Polymers Park",
+     "type": "industrial_area",
+     "city": "أبوظبي (منطقة كيزاد)",
+     "lat": 24.775,
+     "lon": 54.724,
+     "approx": true,
+     "source": "https://www.adportsgroup.com/en/news-and-media/2022/01/04/ad-ports-groups-economic-cities--free-zones-attracts-over-95-polymer-factories"
+    },
+    {
+     "id": "icad-kezad-musaffah",
+     "name_ar": "مدينة أبوظبي الصناعية (آيكاد) - كيزاد مصفح",
+     "name_en": "Industrial City of Abu Dhabi (ICAD) - KEZAD Musaffah",
+     "type": "industrial_city",
+     "city": "أبوظبي (مصفح)",
+     "lat": 24.285,
+     "lon": 54.45,
+     "approx": true,
+     "source": "https://www.cushwake.ae/en/guides/areas/icad-industrial-city-of-abu-dhabi"
+    },
+    {
+     "id": "mussafah-industrial-area",
+     "name_ar": "منطقة مصفح الصناعية",
+     "name_en": "Mussafah (Musaffah) Industrial Area",
+     "type": "industrial_area",
+     "city": "أبوظبي",
+     "lat": 24.366,
+     "lon": 54.52,
+     "approx": true,
+     "source": "https://gulfnews.com/uae/musaffah-area-abu-dhabis-industry-hub-1.1460362"
+    },
+    {
+     "id": "kezad-al-ain",
+     "name_ar": "كيزاد العين (مدينة العين الصناعية 1 و2)",
+     "name_en": "KEZAD Al Ain (Al Ain Industrial City AAIC 1 & 2)",
+     "type": "industrial_city",
+     "city": "العين",
+     "lat": 0,
+     "lon": 0,
+     "approx": true,
+     "source": "https://www.adportsgroup.com/en/news-and-media/2026/04/06/kezad-group-attracts-aed-147-million-in-new-projects-across-al-ain-and-abu-dhabi"
+    },
+    {
+     "id": "al-ain-industrial-area",
+     "name_ar": "المنطقة الصناعية في العين (الصناعية)",
+     "name_en": "Al Ain Industrial Area (Sanaiya)",
+     "type": "industrial_area",
+     "city": "العين",
+     "lat": 24.19,
+     "lon": 55.761,
+     "approx": true,
+     "source": "https://www.openstreetmap.org/way/1362826985"
+    },
+    {
+     "id": "khalifa-port",
+     "name_ar": "ميناء خليفة",
+     "name_en": "Khalifa Port",
+     "type": "port_zone",
+     "city": "أبوظبي (الطويلة)",
+     "lat": 24.814,
+     "lon": 54.653,
+     "approx": false,
+     "source": "https://www.adports.ae/khalifa-port-abu-dhabis-gateway-to-the-future/"
+    },
+    {
+     "id": "ruwais-industrial-complex",
+     "name_ar": "مجمع الرويس الصناعي (مدينة الرويس الصناعية)",
+     "name_en": "Ruwais Industrial Complex (Al Ruways Industrial City)",
+     "type": "industrial_city",
+     "city": "الظفرة (الرويس)",
+     "lat": 24.136,
+     "lon": 52.828,
+     "approx": true,
+     "source": "https://www.thenationalnews.com/business/energy/2021/11/15/adnoc-and-borealis-sign-62bn-partnership-to-expand-borouges-chemical-output"
+    },
+    {
+     "id": "taziz-ruwais",
+     "name_ar": "منطقة تعزيز للكيماويات الصناعية - الرويس",
+     "name_en": "TA'ZIZ Industrial Chemicals Zone, Ruwais",
+     "type": "industrial_city",
+     "city": "الظفرة (الرويس)",
+     "lat": 24.136,
+     "lon": 52.828,
+     "approx": true,
+     "source": "https://www.wam.ae/en/article/b3ew7n1-ta’ziz-signs-land-reservation-agreements-with-uae"
+    },
+    {
+     "id": "masdar-city-free-zone",
+     "name_ar": "المنطقة الحرة لمدينة مصدر",
+     "name_en": "Masdar City Free Zone",
+     "type": "tech_park",
+     "city": "أبوظبي",
+     "lat": 24.427,
+     "lon": 54.623,
+     "approx": true,
+     "source": "https://www.investinabudhabi.ae/Infrastructure-Partnerships/Free-zone/MFZ"
+    },
+    {
+     "id": "tawazun-industrial-park",
+     "name_ar": "مجمع توازن الصناعي",
+     "name_en": "Tawazun Industrial Park",
+     "type": "industrial_city",
+     "city": "أبوظبي (العجبان)",
+     "lat": 24.536,
+     "lon": 55.257,
+     "approx": true,
+     "source": "https://www.mediaoffice.abudhabi/en/security/tawazun-council-establishes-free-zone-for-military-and-security-sector-in-tawazun-industrial-park"
+    },
+    {
+     "id": "al-selmiyyah-defence-fz",
+     "name_ar": "منطقة السلمية الحرة للصناعات الدفاعية",
+     "name_en": "Al Selmiyyah Defence Industrial Free Zone",
+     "type": "free_zone",
+     "city": "أبوظبي (السلمية)",
+     "lat": 24.219,
+     "lon": 54.346,
+     "approx": true,
+     "source": "https://www.wam.ae/en/article/177h4p3-tawazun-council-for-defence-enablement-ports-group"
+    },
+    {
+     "id": "abu-dhabi-airports-free-zone",
+     "name_ar": "المنطقة الحرة لمطارات أبوظبي",
+     "name_en": "Abu Dhabi Airports Free Zone",
+     "type": "free_zone",
+     "city": "أبوظبي",
+     "lat": 24.441,
+     "lon": 54.638,
+     "approx": true,
+     "source": "https://adairports.ae/english/what-we-do/companies/abu-dhabi-airport-freezone"
+    },
+    {
+     "id": "jafza",
+     "name_ar": "المنطقة الحرة لجبل علي (جافزا)",
+     "name_en": "Jebel Ali Free Zone (Jafza)",
+     "type": "free_zone",
+     "city": "دبي (جبل علي)",
+     "lat": 25.01,
+     "lon": 55.088,
+     "approx": true,
+     "source": "https://www.mediaoffice.ae/en/news/2023/march/08-03/jafza-records"
+    },
+    {
+     "id": "dubai-industrial-city",
+     "name_ar": "مدينة دبي الصناعية",
+     "name_en": "Dubai Industrial City",
+     "type": "industrial_city",
+     "city": "دبي (صيح شعيب)",
+     "lat": 24.847,
+     "lon": 55.079,
+     "approx": true,
+     "source": "https://dubaiindustrialcity.ae/media/press-release/dubai-industrial-city-launches-13-9-million-sq-ft-expansion-to-strengthen-uae-manufacturing-sector"
+    },
+    {
+     "id": "dubai-science-park",
+     "name_ar": "مجمع دبي للعلوم",
+     "name_en": "Dubai Science Park",
+     "type": "tech_park",
+     "city": "دبي (البرشاء جنوب)",
+     "lat": 25.075,
+     "lon": 55.24,
+     "approx": false,
+     "source": "https://www.wam.ae/en/article/byl6b1r-dubai-science-park-celebrates-two-decades"
+    },
+    {
+     "id": "dubai-silicon-oasis",
+     "name_ar": "واحة دبي للسيليكون",
+     "name_en": "Dubai Silicon Oasis",
+     "type": "tech_park",
+     "city": "دبي (ند الحمر/ند حصة)",
+     "lat": 25.122,
+     "lon": 55.386,
+     "approx": true,
+     "source": "https://www.thenationalnews.com/business/new-strategy-for-dubai-silicon-oasis-free-zone-1.140183"
+    },
+    {
+     "id": "dmcc",
+     "name_ar": "مركز دبي للسلع المتعددة",
+     "name_en": "Dubai Multi Commodities Centre (DMCC)",
+     "type": "free_zone",
+     "city": "دبي (أبراج بحيرات جميرا)",
+     "lat": 25.072,
+     "lon": 55.144,
+     "approx": true,
+     "source": "https://www.dmcc.ae/news/dmcc-becomes-uae-s-largest-free-zone"
+    },
+    {
+     "id": "dubai-south",
+     "name_ar": "دبي الجنوب",
+     "name_en": "Dubai South",
+     "type": "free_zone",
+     "city": "دبي (مطار آل مكتوم الدولي)",
+     "lat": 24.914,
+     "lon": 55.161,
+     "approx": true,
+     "source": "https://aviationweek.com/air-transport/airports-networks/dubai-south-unveils-details-mohammed-bin-rashid-aerospace-hub"
+    },
+    {
+     "id": "national-industries-park",
+     "name_ar": "مجمع الصناعات الوطنية",
+     "name_en": "National Industries Park",
+     "type": "industrial_city",
+     "city": "دبي (جبل علي)",
+     "lat": 24.916,
+     "lon": 55.055,
+     "approx": false,
+     "source": "https://www.dpworld.com/uae/parks-and-economic-zones/national-industries-park"
+    },
+    {
+     "id": "dubai-investments-park",
+     "name_ar": "مجمع دبي للاستثمار",
+     "name_en": "Dubai Investments Park (DIP)",
+     "type": "industrial_city",
+     "city": "دبي",
+     "lat": 24.986,
+     "lon": 55.185,
+     "approx": true,
+     "source": "https://en.wikipedia.org/wiki/Dubai_Investments_Park"
+    },
+    {
+     "id": "dubai-airport-free-zone",
+     "name_ar": "المنطقة الحرة لمطار دبي",
+     "name_en": "Dubai Airport Free Zone (DAFZ)",
+     "type": "free_zone",
+     "city": "دبي (القصيص)",
+     "lat": 25.261,
+     "lon": 55.373,
+     "approx": true,
+     "source": "https://en.wikipedia.org/wiki/Dubai_Airport_Freezone"
+    },
+    {
+     "id": "al-quoz-industrial",
+     "name_ar": "منطقة القوز الصناعية",
+     "name_en": "Al Quoz Industrial Area",
+     "type": "industrial_area",
+     "city": "دبي (القوز)",
+     "lat": 25.131,
+     "lon": 55.234,
+     "approx": true,
+     "source": "https://en.wikipedia.org/wiki/List_of_Industrial_areas_in_Dubai"
+    },
+    {
+     "id": "jebel-ali-industrial",
+     "name_ar": "منطقة جبل علي الصناعية",
+     "name_en": "Jebel Ali Industrial Area",
+     "type": "industrial_area",
+     "city": "دبي (جبل علي)",
+     "lat": 24.999,
+     "lon": 55.123,
+     "approx": true,
+     "source": "https://www.meraas.com/ru/real-estate/lands-and-plots/jebel-ali-industrial"
+    },
+    {
+     "id": "ras-al-khor-industrial",
+     "name_ar": "منطقة رأس الخور الصناعية",
+     "name_en": "Ras Al Khor Industrial Area",
+     "type": "industrial_area",
+     "city": "دبي (رأس الخور)",
+     "lat": 25.176,
+     "lon": 55.363,
+     "approx": true,
+     "source": "https://en.wikipedia.org/wiki/List_of_Industrial_areas_in_Dubai"
+    },
+    {
+     "id": "al-qusais-industrial",
+     "name_ar": "منطقة القصيص الصناعية",
+     "name_en": "Al Qusais Industrial Area",
+     "type": "industrial_area",
+     "city": "دبي (القصيص)",
+     "lat": 25.29,
+     "lon": 55.395,
+     "approx": true,
+     "source": "https://en.wikipedia.org/wiki/List_of_Industrial_areas_in_Dubai"
+    },
+    {
+     "id": "dubai-maritime-city",
+     "name_ar": "مدينة دبي البحرية",
+     "name_en": "Dubai Maritime City",
+     "type": "port_zone",
+     "city": "دبي (ميناء راشد)",
+     "lat": 25.267,
+     "lon": 55.266,
+     "approx": false,
+     "source": "https://en.wikipedia.org/wiki/Dubai_Maritime_City"
+    },
+    {
+     "id": "saif-zone",
+     "name_ar": "المنطقة الحرة لمطار الشارقة الدولي (سيف زون)",
+     "name_en": "Sharjah Airport International Free Zone (SAIF Zone)",
+     "type": "free_zone",
+     "city": "الشارقة",
+     "lat": 25.337,
+     "lon": 55.485,
+     "approx": true,
+     "source": "https://saif-zone.com/en/media/news/sharjah-s-free-zones-mark-significant-achievements-in-2024-attracting-over-1-600-international-companies"
+    },
+    {
+     "id": "hamriyah-free-zone",
+     "name_ar": "المنطقة الحرة بالحمرية",
+     "name_en": "Hamriyah Free Zone",
+     "type": "free_zone",
+     "city": "الشارقة (الحمرية)",
+     "lat": 25.457,
+     "lon": 55.5,
+     "approx": true,
+     "source": "https://hfza.ae/wp-content/uploads/2026/08/HFZA-Corporate-Brochure_A4_Eng_June2025.pdf"
+    },
+    {
+     "id": "sharjah-industrial-area",
+     "name_ar": "المنطقة الصناعية بالشارقة",
+     "name_en": "Sharjah Industrial Area",
+     "type": "industrial_area",
+     "city": "الشارقة",
+     "lat": 25.311,
+     "lon": 55.413,
+     "approx": true,
+     "source": "https://gulfnews.com/uae/make-it-in-the-emirates-2026-sharjah-attracts-dh35-billion-in-industrial-investment-over-five-years-1.500530291"
+    },
+    {
+     "id": "al-sajaa-industrial",
+     "name_ar": "منطقة الصجعة الصناعية",
+     "name_en": "Al Sajaa Industrial Area",
+     "type": "industrial_area",
+     "city": "الشارقة (الصجعة)",
+     "lat": 25.323,
+     "lon": 55.642,
+     "approx": true,
+     "source": "https://www.wam.ae/en/article/hszi2mup-sharjah-asset-management-launches-the-largest"
+    },
+    {
+     "id": "srtip",
+     "name_ar": "مجمع الشارقة للبحوث والتكنولوجيا والابتكار",
+     "name_en": "Sharjah Research, Technology and Innovation Park (SRTIP)",
+     "type": "tech_park",
+     "city": "الشارقة (المدينة الجامعية)",
+     "lat": 25.322,
+     "lon": 55.488,
+     "approx": false,
+     "source": "https://universitycity.gov.ae/en/sharjah-research-technology-and-innovation-park"
+    },
+    {
+     "id": "khorfakkan-port",
+     "name_ar": "ميناء خورفكان",
+     "name_en": "Khorfakkan Port",
+     "type": "port_zone",
+     "city": "خورفكان",
+     "lat": 25.354,
+     "lon": 56.368,
+     "approx": false,
+     "source": "https://thenationalnews.com/news/uae/2026/10/30/khor-fakkan-port-expansion-to-strengthen-sharjahs-role-in-regional-trade"
+    },
+    {
+     "id": "ajman-free-zone",
+     "name_ar": "المنطقة الحرة بعجمان",
+     "name_en": "Ajman Free Zone (AFZA)",
+     "type": "free_zone",
+     "city": "عجمان",
+     "lat": 25.407,
+     "lon": 55.453,
+     "approx": true,
+     "source": "https://oxfordbusinessgroup.com/reports/uae-ajman/2025-report/industry/future-forward-the-sector-is-benefitting-from-strong-growth-with-a-focus-on-sustainability-technology-and-global-trade-overview/"
+    },
+    {
+     "id": "ajman-industrial-al-jurf",
+     "name_ar": "المناطق الصناعية في عجمان (الجرف الصناعية والصناعية الجديدة)",
+     "name_en": "Ajman Industrial Areas (Al Jurf Industrial & New Industrial Area)",
+     "type": "industrial_area",
+     "city": "عجمان",
+     "lat": 25.376,
+     "lon": 55.471,
+     "approx": true,
+     "source": "https://www.bayut.com/area-guides/al-jurf-industrial-area/"
+    },
+    {
+     "id": "ajman-port",
+     "name_ar": "ميناء عجمان",
+     "name_en": "Ajman Port",
+     "type": "port_zone",
+     "city": "عجمان",
+     "lat": 25.421,
+     "lon": 55.454,
+     "approx": true,
+     "source": "https://www.gccbusinessnews.com/?p=118324"
+    },
+    {
+     "id": "uaq-ftz",
+     "name_ar": "المنطقة الحرة بأم القيوين (ميناء أحمد بن راشد)",
+     "name_en": "Umm Al Quwain Free Trade Zone (UAQ FTZ) / Ahmed Bin Rashid Port",
+     "type": "free_zone",
+     "city": "أم القيوين",
+     "lat": 25.592,
+     "lon": 55.579,
+     "approx": true,
+     "source": "https://www.arabianbusiness.com/business/uaq-free-trade-zone-drives-umm-al-quwains-industrial-and-commercial-expansion"
+    },
+    {
+     "id": "umm-al-thuoob-industrial",
+     "name_ar": "منطقة أم الثعوب الصناعية",
+     "name_en": "Umm Al Thuoob Industrial Area",
+     "type": "industrial_area",
+     "city": "أم القيوين (أم الثعوب)",
+     "lat": 25.558,
+     "lon": 55.695,
+     "approx": true,
+     "source": "https://www.thenationalnews.com/uae/two-more-factories-gutted-in-uaq-1.273691"
+    },
+    {
+     "id": "rakez-al-hamra",
+     "name_ar": "منطقة الحمرا الصناعية - راكز",
+     "name_en": "RAKEZ Al Hamra Industrial Zone",
+     "type": "industrial_city",
+     "city": "رأس الخيمة (الحمرا)",
+     "lat": 25.654,
+     "lon": 55.789,
+     "approx": true,
+     "source": "https://www.rakez.com/portals/0/download/company-brouchure/rakez-industrial-zone-brochure-english.pdf"
+    },
+    {
+     "id": "rakez-al-ghail",
+     "name_ar": "منطقة الغيل الصناعية - راكز",
+     "name_en": "RAKEZ Al Ghail Industrial Zone",
+     "type": "industrial_city",
+     "city": "رأس الخيمة (الغيل)",
+     "lat": 25.396,
+     "lon": 55.985,
+     "approx": true,
+     "source": "https://www.rakez.com/portals/0/download/company-brouchure/rakez-industrial-zone-brochure-english.pdf"
+    },
+    {
+     "id": "rakez-al-hulaila",
+     "name_ar": "منطقة الحليلة الصناعية - راكز",
+     "name_en": "RAKEZ Al Hulaila Industrial Zone",
+     "type": "industrial_city",
+     "city": "رأس الخيمة (الحليلة)",
+     "lat": 0,
+     "lon": 0,
+     "approx": true,
+     "source": "https://rakez.com/en/About/Zones/Zone-Detail/al-hulaila-industrial-zone"
+    },
+    {
+     "id": "rak-maritime-city",
+     "name_ar": "مدينة رأس الخيمة البحرية",
+     "name_en": "RAK Maritime City Free Zone",
+     "type": "port_zone",
+     "city": "رأس الخيمة (قرب ميناء صقر)",
+     "lat": 25.98,
+     "lon": 56.067,
+     "approx": true,
+     "source": "https://www.khaleejtimes.com/uae/uae-new-port-free-zone-to-open-in-ras-al-khaimah-in-2027"
+    },
+    {
+     "id": "saqr-port",
+     "name_ar": "ميناء صقر",
+     "name_en": "Saqr Port",
+     "type": "port_zone",
+     "city": "رأس الخيمة (خور خوير)",
+     "lat": 25.98,
+     "lon": 56.067,
+     "approx": false,
+     "source": "https://gulfnews.com/gn-focus/saqr20-transforming-ras-al-khaimah-into-menas-deepest-project-cargo-hub-1.500361023"
+    },
+    {
+     "id": "fujairah-free-zone",
+     "name_ar": "المنطقة الحرة بالفجيرة",
+     "name_en": "Fujairah Free Zone",
+     "type": "free_zone",
+     "city": "الفجيرة",
+     "lat": 25.172,
+     "lon": 56.346,
+     "approx": false,
+     "source": "https://oxfordbusinessgroup.com/articles-interviews/crucial-free-zones"
+    },
+    {
+     "id": "port-of-fujairah",
+     "name_ar": "ميناء الفجيرة",
+     "name_en": "Port of Fujairah",
+     "type": "port_zone",
+     "city": "الفجيرة",
+     "lat": 25.188,
+     "lon": 56.36,
+     "approx": false,
+     "source": "https://en.wikipedia.org/wiki/Fujairah_Port"
+    },
+    {
+     "id": "foiz",
+     "name_ar": "منطقة الفجيرة لصناعات النفط (فويز)",
+     "name_en": "Fujairah Oil Industry Zone (FOIZ)",
+     "type": "port_zone",
+     "city": "الفجيرة",
+     "lat": 25.191,
+     "lon": 56.362,
+     "approx": true,
+     "source": "https://www.hellenicshippingnews.com/fujairah-crude-storage-set-to-reach-10-mil-cu-m-more-projects-being-discussed-foiz/"
+    }
+   ]
   },
   "QA": {
    "status": "live",
@@ -548,7 +1588,8 @@
     "open_tenders": 17,
     "open_rfqs": 0,
     "projects": 14,
-    "regions": 8
+    "regions": 8,
+    "zones": 18
    },
    "published": {
     "tenders": 1051,
@@ -601,7 +1642,373 @@
     "url": "https://madeinqatargate.pages.dev/",
     "data_updated": "2026-12-03",
     "commit": "e56d3e0"
-   }
+   },
+   "samples": {
+    "factories": [
+     {
+      "name_ar": "قطر للأسمدة الكيماوية (قافكو)",
+      "name_en": "Qatar Fertiliser Company (QAFCO)",
+      "sector_ar": "الأسمدة والكيماويات",
+      "sector_en": "Fertilisers and Chemicals",
+      "city_ar": "مدينة مسيعيد الصناعية، الوكرة",
+      "city_en": "Mesaieed Industrial City, Al Wakrah",
+      "products_ar": [
+       "اليوريا",
+       "الأمونيا",
+       "الميلامين",
+       "اليوريا فورمالديهايد"
+      ],
+      "products_en": [
+       "Urea",
+       "Ammonia",
+       "Melamine",
+       "Urea formaldehyde"
+      ],
+      "label": "public_source",
+      "url": "https://madeinqatargate.pages.dev/company-qafco"
+     },
+     {
+      "name_ar": "قطر للبتروكيماويات (قابكو)",
+      "name_en": "Qatar Petrochemical Company (QAPCO)",
+      "sector_ar": "البتروكيماويات والبلاستيك",
+      "sector_en": "Petrochemicals and plastics",
+      "city_ar": "مدينة مسيعيد الصناعية، الوكرة",
+      "city_en": "Mesaieed Industrial City, Al Wakrah",
+      "products_ar": [
+       "البولي إيثيلين منخفض الكثافة (LDPE)",
+       "الإيثيلين"
+      ],
+      "products_en": [
+       "Low-density polyethylene (LDPE)",
+       "Ethylene"
+      ],
+      "label": "public_source",
+      "url": "https://madeinqatargate.pages.dev/company-qapco"
+     },
+     {
+      "name_ar": "قطر للصلب",
+      "name_en": "Qatar Steel",
+      "sector_ar": "الحديد والصلب",
+      "sector_en": "Iron & Steel",
+      "city_ar": "مدينة مسيعيد الصناعية، الوكرة",
+      "city_en": "Mesaieed Industrial City, Al Wakrah",
+      "products_ar": [
+       "الحديد المختزل مباشرة والمكورات الحديدية (DRI/HBI)",
+       "منتجات الصلب المدرفلة"
+      ],
+      "products_en": [
+       "Direct reduced and hot briquetted iron (DRI/HBI)",
+       "Rolled steel products"
+      ],
+      "label": "public_source",
+      "url": "https://madeinqatargate.pages.dev/company-qatar-steel"
+     },
+     {
+      "name_ar": "شركة قطر الوطنية لصناعة الأسمنت",
+      "name_en": "Qatar National Cement Company",
+      "sector_ar": "مواد البناء والأسمنت",
+      "sector_en": "Building Materials and Cement",
+      "city_ar": "أم باب، الشحانية",
+      "city_en": "Umm Bab, Al Shahaniya",
+      "products_ar": [
+       "الأسمنت البورتلاندي العادي",
+       "الأسمنت البورتلاندي المقاوم للكبريتات",
+       "الجير",
+       "الرمل المغسول"
+      ],
+      "products_en": [
+       "Ordinary Portland cement",
+       "Sulphate-resistant Portland cement",
+       "Lime",
+       "Washed sand"
+      ],
+      "label": "public_source",
+      "url": "https://madeinqatargate.pages.dev/company-qatar-national-cement-company"
+     },
+     {
+      "name_ar": "قطر للألمنيوم (قطلوم)",
+      "name_en": "Qatar Aluminium (Qatalum)",
+      "sector_ar": "الألمنيوم والمعادن",
+      "sector_en": "Aluminium and metals",
+      "city_ar": "مدينة مسيعيد الصناعية، الوكرة",
+      "city_en": "Mesaieed Industrial City, Al Wakrah",
+      "products_ar": [
+       "الألمنيوم الأولي"
+      ],
+      "products_en": [
+       "Primary aluminium"
+      ],
+      "label": "public_source",
+      "url": "https://madeinqatargate.pages.dev/company-qatalum"
+     },
+     {
+      "name_ar": "أوريكس جي تي إل",
+      "name_en": "ORYX GTL",
+      "sector_ar": "النفط والغاز والوقود",
+      "sector_en": "Oil, gas and fuels",
+      "city_ar": "مدينة رأس لفان الصناعية، الخور والذخيرة",
+      "city_en": "Ras Laffan Industrial City, Al Khor and Al Thakhira",
+      "products_ar": [
+       "الوقود والمنتجات البترولية السائلة المحولة من الغاز (GTL)"
+      ],
+      "products_en": [
+       "Gas-to-liquids fuels and liquid petroleum products"
+      ],
+      "label": "public_source",
+      "url": "https://madeinqatargate.pages.dev/company-oryx-gtl"
+     }
+    ],
+    "opportunities": [
+     {
+      "kind": "tender",
+      "title_ar": "إنشاء الطرق والبنية التحتية في وادي البنات- المنطقة رقم- 70",
+      "title_en": "Construction of Roads and Infrastructure in Wadi Al-Banat - Zone 70",
+      "sector_ar": "الطرق والبنية التحتية",
+      "sector_en": "Roads and infrastructure",
+      "city_ar": "على مستوى الدولة",
+      "city_en": "Nationwide",
+      "published": "2026-03-16",
+      "closing": "2026-12-29",
+      "url": "https://madeinqatargate.pages.dev/tenders"
+     },
+     {
+      "kind": "tender",
+      "title_ar": "تصميم وتنفيذ خط صرف صحي رئيسي لمدينة كروه، والمدينة الآسيوية، والمناطق المحيطة",
+      "title_en": "D AND CONST OF FOUL TRUNK SEWER FOR KARWA CITY, ASIAN CITY AND SURRNDG. AREAS",
+      "sector_ar": "الصرف الصحي ومياه الأمطار",
+      "sector_en": "Sewerage and stormwater",
+      "city_ar": "على مستوى الدولة",
+      "city_en": "Nationwide",
+      "published": "2026-11-15",
+      "closing": "2026-12-29",
+      "url": "https://madeinqatargate.pages.dev/tenders"
+     },
+     {
+      "kind": "tender",
+      "title_ar": "تنفيذ التعديلات والأعمال الإضافية لعدد (16) مدرسة قائمة - الحزمة الثانية (8) مدارس",
+      "title_en": "Construction of Modification and Additional Works for the Ex. (16) Schools - P02",
+      "sector_ar": "المباني والإنشاءات",
+      "sector_en": "Buildings and construction",
+      "city_ar": "على مستوى الدولة",
+      "city_en": "Nationwide",
+      "published": "2026-01-27",
+      "closing": "2026-12-20",
+      "url": "https://madeinqatargate.pages.dev/tenders"
+     },
+     {
+      "kind": "tender",
+      "title_ar": "اتفاقية استدعاء لعمليات وصيانة أمن تكنولوجيا المعلومات",
+      "title_en": "Call Off Agreement for IT Security Operations & Maintenance",
+      "sector_ar": "تقنية المعلومات",
+      "sector_en": "Information technology",
+      "city_ar": "على مستوى الدولة",
+      "city_en": "Nationwide",
+      "published": "2026-08-13",
+      "closing": "2026-12-13",
+      "url": "https://madeinqatargate.pages.dev/tenders"
+     }
+    ]
+   },
+   "zones": [
+    {
+     "id": "ras-laffan-industrial-city",
+     "name_ar": "مدينة رأس لفان الصناعية",
+     "name_en": "Ras Laffan Industrial City",
+     "type": "industrial_city",
+     "city": "رأس لفان، الخور والذخيرة",
+     "lat": 25.898,
+     "lon": 51.533,
+     "approx": false,
+     "source": "https://en.wikipedia.org/wiki/Ras_Laffan"
+    },
+    {
+     "id": "mesaieed-industrial-city",
+     "name_ar": "مدينة مسيعيد الصناعية",
+     "name_en": "Mesaieed Industrial City",
+     "type": "industrial_city",
+     "city": "مسيعيد، الوكرة",
+     "lat": 24.924,
+     "lon": 51.556,
+     "approx": false,
+     "source": "https://www.qatarenergy.qa/en/WhatWeDo/IndustrialCities/Pages/default.aspx"
+    },
+    {
+     "id": "dukhan-concession-area",
+     "name_ar": "منطقة امتياز دخان",
+     "name_en": "Dukhan Concession Area",
+     "type": "industrial_area",
+     "city": "دخان، الشحانية",
+     "lat": 25.419,
+     "lon": 50.788,
+     "approx": false,
+     "source": "https://www.qatarenergy.qa/en/WhatWeDo/IndustrialCities/Pages/default.aspx"
+    },
+    {
+     "id": "ras-bufontas-free-zone",
+     "name_ar": "منطقة رأس بوفنطاس الحرة",
+     "name_en": "Ras Bufontas Free Zone",
+     "type": "free_zone",
+     "city": "رأس بوفنطاس، الوكرة",
+     "lat": 25.182,
+     "lon": 51.566,
+     "approx": false,
+     "source": "https://qfz.gov.qa/why_qfz/free-zones/"
+    },
+    {
+     "id": "umm-alhoul-free-zone",
+     "name_ar": "منطقة أم الحول الحرة",
+     "name_en": "Umm Alhoul Free Zone",
+     "type": "free_zone",
+     "city": "بجوار ميناء حمد، الوكرة",
+     "lat": 25.022,
+     "lon": 51.59,
+     "approx": true,
+     "source": "https://qfz.gov.qa/why_qfz/free-zones/"
+    },
+    {
+     "id": "hamad-port",
+     "name_ar": "ميناء حمد",
+     "name_en": "Hamad Port",
+     "type": "port_zone",
+     "city": "أم الحول، الوكرة",
+     "lat": 25.022,
+     "lon": 51.59,
+     "approx": false,
+     "source": "https://qfz.gov.qa/why_qfz/free-zones/"
+    },
+    {
+     "id": "mesaieed-industrial-zone",
+     "name_ar": "منطقة مسيعيد الصناعية",
+     "name_en": "Mesaieed Industrial Zone",
+     "type": "industrial_area",
+     "city": "مسيعيد، الوكرة",
+     "lat": 24.99,
+     "lon": 51.56,
+     "approx": true,
+     "source": "https://manateq.qa/locations/mesaieed-industrial-zone/"
+    },
+    {
+     "id": "small-and-medium-industries-zone",
+     "name_ar": "منطقة الصناعات الصغيرة والمتوسطة",
+     "name_en": "Small and Medium Industries Zone",
+     "type": "industrial_area",
+     "city": "على بعد 23 كم من الدوحة",
+     "lat": 0,
+     "lon": 0,
+     "approx": true,
+     "source": "https://manateq.qa/locations/small-and-medium-industries-zone/"
+    },
+    {
+     "id": "al-karaana-industrial-zone",
+     "name_ar": "منطقة الكرعانة الصناعية",
+     "name_en": "Al Karaana Industrial Zone",
+     "type": "industrial_area",
+     "city": "على بعد 57 كم من الدوحة",
+     "lat": 0,
+     "lon": 0,
+     "approx": true,
+     "source": "https://manateq.qa/locations/al-karaana-industrial-zone/"
+    },
+    {
+     "id": "al-khor-industrial-zone",
+     "name_ar": "منطقة الخور الصناعية",
+     "name_en": "Al Khor Industrial Zone",
+     "type": "industrial_area",
+     "city": "الخور، الخور والذخيرة",
+     "lat": 0,
+     "lon": 0,
+     "approx": true,
+     "source": "https://manateq.qa/locations/al-khor-industrial-zone/"
+    },
+    {
+     "id": "birkat-al-awamer-logistics-park",
+     "name_ar": "منطقة بركة العوامر اللوجستية",
+     "name_en": "Birkat Al Awamer Logistics Park",
+     "type": "port_zone",
+     "city": "بركة العوامر، الوكرة",
+     "lat": 25.076,
+     "lon": 51.452,
+     "approx": true,
+     "source": "https://manateq.qa/locations/birkat-al-awamer-logistics-park/"
+    },
+    {
+     "id": "al-wakra-logistics-park",
+     "name_ar": "منطقة الوكرة اللوجستية",
+     "name_en": "Al Wakra Logistics Park",
+     "type": "port_zone",
+     "city": "الوكرة",
+     "lat": 0,
+     "lon": 0,
+     "approx": true,
+     "source": "https://manateq.qa/locations/al-wakra-logistics-park/"
+    },
+    {
+     "id": "aba-saleel-logistics-area",
+     "name_ar": "منطقة أبا الصليل اللوجستية",
+     "name_en": "Aba Saleel Logistics Area",
+     "type": "port_zone",
+     "city": "أبا الصليل، الوكرة",
+     "lat": 25.129,
+     "lon": 51.416,
+     "approx": false,
+     "source": "https://manateq.qa/locations/aba-saleel-logistics-area/"
+    },
+    {
+     "id": "al-wukair-logistics-park",
+     "name_ar": "منطقة الوكير اللوجستية",
+     "name_en": "Al Wukair Logistics Park",
+     "type": "port_zone",
+     "city": "الوكير، الوكرة",
+     "lat": 25.15,
+     "lon": 51.544,
+     "approx": false,
+     "source": "https://manateq.qa/locations/al-wukair-logistics-park/"
+    },
+    {
+     "id": "bu-sulba-logistics-park",
+     "name_ar": "منطقة بوصلبة اللوجستية",
+     "name_en": "Bu Sulba Logistics Park",
+     "type": "port_zone",
+     "city": "بوصلبة، الوكرة",
+     "lat": 25.086,
+     "lon": 51.492,
+     "approx": false,
+     "source": "https://manateq.qa/locations/bu-sulba-logistics-park/"
+    },
+    {
+     "id": "bu-fesseela-logistics-park",
+     "name_ar": "منطقة بو فسيلة اللوجستية",
+     "name_en": "Bu Fesseela Logistics Park",
+     "type": "port_zone",
+     "city": "بو فسيلة، أم صلال",
+     "lat": 25.426,
+     "lon": 51.391,
+     "approx": false,
+     "source": "https://manateq.qa/locations/bu-fesseela-logistics-park/"
+    },
+    {
+     "id": "umm-shaharaine-1-logistics-park",
+     "name_ar": "منطقة أم شهرين الصناعية 1",
+     "name_en": "Umm Shaharaine 1 Logistics Park",
+     "type": "port_zone",
+     "city": "أم شهرين، أم صلال",
+     "lat": 25.396,
+     "lon": 51.357,
+     "approx": false,
+     "source": "https://manateq.qa/locations/umm-shaharaine-1-logistics-park/"
+    },
+    {
+     "id": "umm-shaharaine-2",
+     "name_ar": "منطقة أم شهرين الصناعية 2",
+     "name_en": "Umm Shaharaine 2 Logistics Park",
+     "type": "port_zone",
+     "city": "أم شهرين، أم صلال",
+     "lat": 25.396,
+     "lon": 51.357,
+     "approx": true,
+     "source": "https://manateq.qa/locations/umm-shaharaine-2/"
+    }
+   ]
   },
   "KW": {
    "status": "live",
@@ -615,7 +2022,8 @@
     "open_tenders": 168,
     "open_rfqs": 188,
     "projects": 19,
-    "regions": 6
+    "regions": 6,
+    "zones": 16
    },
    "published": {
     "tenders": 285,
@@ -668,7 +2076,365 @@
     "url": "https://www.madeinkuwaitgate.com/",
     "data_updated": "2026-12-03",
     "commit": "0ffe617"
-   }
+   },
+   "samples": {
+    "factories": [
+     {
+      "name_ar": "شركة نقل وتجارة المواشي (ش.م.ك)",
+      "name_en": "Livestock Transport & Trading Company K.S.C",
+      "sector_ar": "الأغذية والمشروبات",
+      "sector_en": "Food and beverages",
+      "city_ar": "الصليبية الصناعية، الفروانية",
+      "city_en": "Sulaibiya Industrial Area, Farwaniya",
+      "products_ar": [
+       "المواشي"
+      ],
+      "products_en": [
+       "Livestock"
+      ],
+      "label": "public_source",
+      "url": "https://www.madeinkuwaitgate.com/company-livestock-transport-trading-company-k-s-c"
+     },
+     {
+      "name_ar": "شركة المنتجات القطنية الكويتية",
+      "name_en": "Kuwaitiya Cotton Products Company",
+      "sector_ar": "المنسوجات والملابس والجلود",
+      "sector_en": "Textiles, Garments and Leather",
+      "city_ar": "صبحان الصناعية، مبارك الكبير",
+      "city_en": "Sabhan Industrial Area, Mubarak Al-Kabeer",
+      "products_ar": [
+       "المنتجات القطنية"
+      ],
+      "products_en": [
+       "Cotton products"
+      ],
+      "label": "public_source",
+      "url": "https://www.madeinkuwaitgate.com/company-kuwaitiya-cotton-products-company"
+     },
+     {
+      "name_ar": "مصنع بنيدر للأعمال الخشبية والحديد",
+      "name_en": "Bnaider Carpentry Works And Steel Factory",
+      "sector_ar": "الأخشاب والأثاث",
+      "sector_en": "Wood and furniture",
+      "city_ar": "أمغرة الصناعية، الجهراء",
+      "city_en": "Amghara Industrial Area, Jahra",
+      "products_ar": [
+       "الأعمال الخشبية",
+       "منتجات الحديد والصلب"
+      ],
+      "products_en": [
+       "Woodwork",
+       "Iron and steel products"
+      ],
+      "label": "public_source",
+      "url": "https://www.madeinkuwaitgate.com/company-bnaider-carpentry-works-and-steel-factory"
+     },
+     {
+      "name_ar": "المرئية للدعاية والإعلام",
+      "name_en": "Visual for Publicity & Media",
+      "sector_ar": "الورق والطباعة",
+      "sector_en": "Paper and printing",
+      "city_ar": "صبحان الصناعية، مبارك الكبير",
+      "city_en": "Sabhan Industrial Area, Mubarak Al-Kabeer",
+      "products_ar": [
+       "اللوحات الإعلانية"
+      ],
+      "products_en": [
+       "Advertising signs"
+      ],
+      "label": "public_source",
+      "url": "https://www.madeinkuwaitgate.com/company-visual-for-publicity-media"
+     },
+     {
+      "name_ar": "سليمان القديبي لأنابيب البلاستيك (بوليغلاس)",
+      "name_en": "Sulaiman Al Qudibi Plastic Pipes (Poliglass)",
+      "sector_ar": "البلاستيك والتغليف والعزل",
+      "sector_en": "Plastics, packaging and insulation",
+      "city_ar": "صبحان الصناعية، مبارك الكبير",
+      "city_en": "Sabhan Industrial Area, Mubarak Al-Kabeer",
+      "products_ar": [
+       "الأنابيب البلاستيكية",
+       "المنتجات البلاستيكية",
+       "الزجاج"
+      ],
+      "products_en": [
+       "Plastic pipes",
+       "Plastic products",
+       "Glass"
+      ],
+      "label": "public_source",
+      "url": "https://www.madeinkuwaitgate.com/company-sulaiman-al-qudibi-plastic-pipes-poliglass"
+     },
+     {
+      "name_ar": "مصنع تعبئة اسطوانات الغاز",
+      "name_en": "Bottling Plant Gas Cylinders Factory",
+      "sector_ar": "البتروكيماويات والنفط والغاز",
+      "sector_en": "Petrochemicals, oil and gas",
+      "city_ar": "الشعيبة الصناعية الغربية، الأحمدي",
+      "city_en": "West Shuaiba Industrial Area, Ahmadi",
+      "products_ar": [
+       "تعبئة اسطوانات الغاز"
+      ],
+      "products_en": [
+       "Gas cylinder filling"
+      ],
+      "label": "public_source",
+      "url": "https://www.madeinkuwaitgate.com/company-bottling-plant-gas-cylinders-factory"
+     }
+    ],
+    "opportunities": [
+     {
+      "kind": "tender",
+      "title_ar": "توريد أنابيب (المناقصة 1064511)",
+      "title_en": "1064511 - SUPPLY OF PIPES",
+      "sector_ar": "الأنابيب",
+      "sector_en": "Pipes",
+      "city_ar": "على مستوى الدولة",
+      "city_en": "Nationwide",
+      "published": "2026-11-29",
+      "closing": "2027-03-04",
+      "url": "https://www.madeinkuwaitgate.com/tenders"
+     },
+     {
+      "kind": "tender",
+      "title_ar": "محرك حثي ذو قفص سنجابي – مصفاة ميناء الأحمدي",
+      "title_en": "1065176 - MAA D/C SQUIRREL CAGE INDUCTION MOTOR",
+      "sector_ar": "المعدات الصناعية",
+      "sector_en": "Industrial equipment",
+      "city_ar": "الأحمدي – ميناء الأحمدي، الأحمدي",
+      "city_en": "Ahmadi",
+      "published": "2026-11-30",
+      "closing": "2027-03-04",
+      "url": "https://www.madeinkuwaitgate.com/tenders#AHM"
+     },
+     {
+      "kind": "tender",
+      "title_ar": "الدعم الفني للأصول البرية والبحرية",
+      "title_en": "TECHINICAL SUPPORT FOR ONSHORE AND OFFSHORE ASSETS",
+      "sector_ar": "الصيانة والخدمات",
+      "sector_en": "Maintenance and services",
+      "city_ar": "على مستوى الدولة",
+      "city_en": "Nationwide",
+      "published": "2026-11-22",
+      "closing": "2027-02-23",
+      "url": "https://www.madeinkuwaitgate.com/tenders"
+     },
+     {
+      "kind": "tender",
+      "title_ar": "خدمات الفحص الداخلي للأنابيب بتقنية تسرب الفيض المغناطيسي (MFL)",
+      "title_en": "MFL IN-LINE INSPECTION SERVICES FOR PIPELINES",
+      "sector_ar": "النفط والغاز",
+      "sector_en": "Oil and gas",
+      "city_ar": "على مستوى الدولة",
+      "city_en": "Nationwide",
+      "published": "2026-11-22",
+      "closing": "2027-02-22",
+      "url": "https://www.madeinkuwaitgate.com/tenders"
+     },
+     {
+      "kind": "rfq",
+      "title_ar": "توريد رأس بئر تقليدي 5M ومعلّق بمِغزل مخدد ومسامير قفل (مع الخدمات)",
+      "title_en": "Procurement of 5M Conventional Wellhead, Fluted Mandrel Hanger with Lock Screws (With Services)",
+      "sector_ar": "النفط والغاز",
+      "sector_en": "Oil and gas",
+      "city_ar": "على مستوى الدولة",
+      "city_en": "Nationwide",
+      "published": "2026-11-24",
+      "closing": "2027-02-22",
+      "url": "https://www.madeinkuwaitgate.com/rfqs"
+     },
+     {
+      "kind": "rfq",
+      "title_ar": "أنابيب كربونية غير ملحومة وفق المواصفة API 5L الملحق H",
+      "title_en": "API 5L Annx H CS seamless pipes.",
+      "sector_ar": "الأنابيب",
+      "sector_en": "Pipes",
+      "city_ar": "على مستوى الدولة",
+      "city_en": "Nationwide",
+      "published": "2026-11-16",
+      "closing": "2027-02-15",
+      "url": "https://www.madeinkuwaitgate.com/rfqs"
+     }
+    ]
+   },
+   "zones": [
+    {
+     "id": "shuwaikh-industrial",
+     "name_ar": "الشويخ الصناعية",
+     "name_en": "Shuwaikh Industrial Area",
+     "type": "industrial_area",
+     "city": "الشويخ الصناعية، العاصمة",
+     "lat": 29.323,
+     "lon": 47.936,
+     "approx": true,
+     "source": "https://www.pai.gov.kw/documents/d/guest/industerial_statistical_report"
+    },
+    {
+     "id": "shuwaikh-port",
+     "name_ar": "ميناء الشويخ",
+     "name_en": "Shuwaikh Port",
+     "type": "port_zone",
+     "city": "ميناء الشويخ، العاصمة",
+     "lat": 29.351,
+     "lon": 47.916,
+     "approx": true,
+     "source": "https://www.pai.gov.kw/documents/d/guest/industerial_statistical_report"
+    },
+    {
+     "id": "doha-industrial",
+     "name_ar": "الدوحة الصناعية",
+     "name_en": "Doha Industrial Area",
+     "type": "industrial_area",
+     "city": "الدوحة الصناعية، العاصمة",
+     "lat": 29.324,
+     "lon": 47.793,
+     "approx": true,
+     "source": "https://www.pai.gov.kw/documents/d/guest/industerial_statistical_report"
+    },
+    {
+     "id": "doha-port",
+     "name_ar": "ميناء الدوحة",
+     "name_en": "Doha Port",
+     "type": "port_zone",
+     "city": "ميناء الدوحة، العاصمة",
+     "lat": 29.365,
+     "lon": 47.79,
+     "approx": true,
+     "source": "https://www.pai.gov.kw/documents/d/guest/industerial_statistical_report"
+    },
+    {
+     "id": "sabhan-industrial",
+     "name_ar": "صبحان الصناعية",
+     "name_en": "Sabhan Industrial Area",
+     "type": "industrial_area",
+     "city": "صبحان الصناعية، مبارك الكبير",
+     "lat": 29.234,
+     "lon": 48.001,
+     "approx": true,
+     "source": "https://www.pai.gov.kw/documents/d/guest/industerial_statistical_report"
+    },
+    {
+     "id": "al-rai-industrial",
+     "name_ar": "الري الصناعية",
+     "name_en": "Al-Rai Industrial Area",
+     "type": "industrial_area",
+     "city": "الري الصناعية، الفروانية",
+     "lat": 29.309,
+     "lon": 47.944,
+     "approx": true,
+     "source": "https://www.pai.gov.kw/documents/d/guest/industerial_statistical_report"
+    },
+    {
+     "id": "sulaibiya-industrial",
+     "name_ar": "الصليبية الصناعية",
+     "name_en": "Sulaibiya Industrial Area",
+     "type": "industrial_area",
+     "city": "الصليبية الصناعية، الفروانية",
+     "lat": 29.287,
+     "lon": 47.847,
+     "approx": true,
+     "source": "https://www.pai.gov.kw/documents/d/guest/industerial_statistical_report"
+    },
+    {
+     "id": "amghara-industrial",
+     "name_ar": "أمغرة الصناعية",
+     "name_en": "Amghara Industrial Area",
+     "type": "industrial_area",
+     "city": "أمغرة الصناعية، الجهراء",
+     "lat": 29.312,
+     "lon": 47.749,
+     "approx": true,
+     "source": "https://www.pai.gov.kw/documents/d/guest/industerial_statistical_report"
+    },
+    {
+     "id": "south-amghara-industrial",
+     "name_ar": "جنوب أمغرة الصناعية",
+     "name_en": "South Amghara Industrial Area",
+     "type": "industrial_area",
+     "city": "جنوب أمغرة الصناعية، الجهراء",
+     "lat": 29.279,
+     "lon": 47.729,
+     "approx": true,
+     "source": "https://www.pai.gov.kw/documents/d/guest/industerial_statistical_report"
+    },
+    {
+     "id": "kabd",
+     "name_ar": "كبد",
+     "name_en": "Kabd",
+     "type": "industrial_area",
+     "city": "كبد، الجهراء",
+     "lat": 29.103,
+     "lon": 47.744,
+     "approx": true,
+     "source": "https://www.pai.gov.kw/documents/d/guest/industerial_statistical_report"
+    },
+    {
+     "id": "west-shuaiba-industrial",
+     "name_ar": "الشعيبة الصناعية الغربية",
+     "name_en": "West Shuaiba Industrial Area",
+     "type": "industrial_area",
+     "city": "الشعيبة الصناعية الغربية، الأحمدي",
+     "lat": 29.037,
+     "lon": 48.106,
+     "approx": true,
+     "source": "https://www.pai.gov.kw/documents/d/guest/industerial_statistical_report"
+    },
+    {
+     "id": "east-shuaiba-industrial",
+     "name_ar": "الشعيبة الصناعية الشرقية",
+     "name_en": "East Shuaiba Industrial Area",
+     "type": "industrial_area",
+     "city": "الشعيبة الصناعية الشرقية، الأحمدي",
+     "lat": 29.037,
+     "lon": 48.153,
+     "approx": true,
+     "source": "https://www.pai.gov.kw/documents/d/guest/industerial_statistical_report"
+    },
+    {
+     "id": "mina-abdullah",
+     "name_ar": "ميناء عبدالله",
+     "name_en": "Mina Abdullah",
+     "type": "industrial_area",
+     "city": "ميناء عبدالله، الأحمدي",
+     "lat": 28.979,
+     "lon": 48.091,
+     "approx": true,
+     "source": "https://www.pai.gov.kw/documents/d/guest/industerial_statistical_report"
+    },
+    {
+     "id": "east-ahmadi",
+     "name_ar": "شرق الأحمدي",
+     "name_en": "East Ahmadi",
+     "type": "industrial_area",
+     "city": "شرق الأحمدي، الأحمدي",
+     "lat": 29.078,
+     "lon": 48.072,
+     "approx": true,
+     "source": "https://www.pai.gov.kw/documents/d/guest/industerial_statistical_report"
+    },
+    {
+     "id": "fahaheel",
+     "name_ar": "الفحيحيل",
+     "name_en": "Fahaheel",
+     "type": "other",
+     "city": "الفحيحيل، الأحمدي",
+     "lat": 29.083,
+     "lon": 48.127,
+     "approx": true,
+     "source": "https://www.pai.gov.kw/documents/d/guest/industerial_statistical_report"
+    },
+    {
+     "id": "wafra",
+     "name_ar": "الوفرة",
+     "name_en": "Wafra",
+     "type": "other",
+     "city": "الوفرة، الأحمدي",
+     "lat": 28.798,
+     "lon": 47.918,
+     "approx": true,
+     "source": "https://www.pai.gov.kw/documents/d/guest/industerial_statistical_report"
+    }
+   ]
   },
   "OM": {
    "status": "live",
@@ -682,7 +2448,8 @@
     "open_tenders": 158,
     "open_rfqs": 0,
     "projects": 28,
-    "regions": 11
+    "regions": 11,
+    "zones": 21
    },
    "published": {
     "tenders": 254,
@@ -735,7 +2502,392 @@
     "url": "https://www.madeinomangate.com/",
     "data_updated": "2026-11-29",
     "commit": "4ca08f5"
-   }
+   },
+   "samples": {
+    "factories": [
+     {
+      "name_ar": "صحار للألمنيوم",
+      "name_en": "Sohar Aluminium",
+      "sector_ar": "الألمنيوم والمعادن غير الحديدية",
+      "sector_en": "Aluminium and non-ferrous metals",
+      "city_ar": "صحار، شمال الباطنة",
+      "city_en": "Sohar, North Al Batinah",
+      "products_ar": [
+       "الألمنيوم الأولي (مصهر الألمنيوم)"
+      ],
+      "products_en": [
+       "Primary aluminium (aluminium smelter)"
+      ],
+      "label": "public_source",
+      "url": "https://www.madeinomangate.com/company-sohar-aluminium"
+     },
+     {
+      "name_ar": "جندال للصلب عُمان",
+      "name_en": "Jindal Steel Oman",
+      "sector_ar": "الحديد والصلب",
+      "sector_en": "Iron & Steel",
+      "city_ar": "فلج القبائل، صحار، شمال الباطنة",
+      "city_en": "Falaj Al Qabail, Sohar, North Al Batinah",
+      "products_ar": [
+       "منتجات الصلب"
+      ],
+      "products_en": [
+       "Steel Products"
+      ],
+      "label": "public_source",
+      "url": "https://www.madeinomangate.com/company-jindal-steel-oman"
+     },
+     {
+      "name_ar": "الشركة العمانية الهندية للسماد (أوميفكو)",
+      "name_en": "Oman India Fertiliser Company (OMIFCO)",
+      "sector_ar": "الأسمدة والكيماويات الزراعية",
+      "sector_en": "Fertilisers and agricultural chemicals",
+      "city_ar": "صور، جنوب الشرقية",
+      "city_en": "Sur, South Ash Sharqiyah",
+      "products_ar": [
+       "الأمونيا",
+       "اليوريا"
+      ],
+      "products_en": [
+       "Ammonia",
+       "Urea"
+      ],
+      "label": "public_source",
+      "url": "https://www.madeinomangate.com/company-omifco"
+     },
+     {
+      "name_ar": "عُمان للكابلات",
+      "name_en": "Oman Cables",
+      "sector_ar": "الكابلات والمعدات الكهربائية",
+      "sector_en": "Cables and Electrical Equipment",
+      "city_ar": "سلطنة عُمان",
+      "city_en": "Sultanate of Oman",
+      "products_ar": [
+       "الكابلات"
+      ],
+      "products_en": [
+       "Cables"
+      ],
+      "label": "public_source",
+      "url": "https://www.madeinomangate.com/company-oman-cables"
+     },
+     {
+      "name_ar": "ابناء عبدالله درويش للتجارة والمقاولات",
+      "name_en": "Abna Abdullah Darwish Trading & Contracting",
+      "sector_ar": "الرخام والحجر والسيراميك",
+      "sector_en": "Marble, stone and ceramics",
+      "city_ar": "مدينة محاس الصناعية، مسندم",
+      "city_en": "Mahas Industrial City, Musandam",
+      "products_ar": [
+       "تشغيل مناجم الرمال أو الحصباء"
+      ],
+      "products_en": [
+       "Operation of sand and pebble mines"
+      ],
+      "label": "public_source",
+      "url": "https://www.madeinomangate.com/company-abna-abdullah-darwish-trading-contracting"
+     },
+     {
+      "name_ar": "التسنيم للمنتجات الإسمنتية ش م م",
+      "name_en": "Al Tasnim Cement Project L.L.C",
+      "sector_ar": "الخرسانة الجاهزة والمنتجات الخرسانية",
+      "sector_en": "Ready-mix concrete and concrete products",
+      "city_ar": "مدينة محاس الصناعية، مسندم",
+      "city_en": "Mahas Industrial City, Musandam",
+      "products_ar": [
+       "خرسانة جاهزة الخلط"
+      ],
+      "products_en": [
+       "Ready-mix concrete"
+      ],
+      "label": "public_source",
+      "url": "https://www.madeinomangate.com/company-al-tasnim-cement-project-l-l-c"
+     }
+    ],
+    "opportunities": [
+     {
+      "kind": "tender",
+      "title_ar": "توريد مواد جراحية استهلاكية",
+      "title_en": "Supply of consumable surgical materials",
+      "sector_ar": "الأدوية والطبي",
+      "sector_en": "Pharmaceuticals & Medical",
+      "city_ar": "على مستوى الدولة",
+      "city_en": "Nationwide",
+      "published": "",
+      "closing": "2027-01-06",
+      "url": "https://www.madeinomangate.com/tenders"
+     },
+     {
+      "kind": "tender",
+      "title_ar": "توريد وتركيب طاولات معلقة لإجهزة الحاسب الالي بمسشفى خولة",
+      "title_en": "Supply and installation of wall-mounted computer desks at Khoula Hospital",
+      "sector_ar": "الأثاث والتجهيزات",
+      "sector_en": "Furniture & Fixtures",
+      "city_ar": "على مستوى الدولة",
+      "city_en": "Nationwide",
+      "published": "",
+      "closing": "2027-01-06",
+      "url": "https://www.madeinomangate.com/tenders"
+     },
+     {
+      "kind": "tender",
+      "title_ar": "مواصفات الصيانة بمدارس فاطمة بنت حزام أم البنين ومدرسة الزاهية ومدرسة أدم بولاية أدم",
+      "title_en": "Maintenance specifications for Fatima bint Hizam Umm Al Banin, Al Zahiya and Adam schools in the Wilayat of Adam",
+      "sector_ar": "المباني والإنشاءات",
+      "sector_en": "Buildings and construction",
+      "city_ar": "الداخلية",
+      "city_en": "Ad Dakhiliyah",
+      "published": "",
+      "closing": "2027-01-05",
+      "url": "https://www.madeinomangate.com/tenders#DAK"
+     },
+     {
+      "kind": "tender",
+      "title_ar": "مناقصة توريد وتركيب وتهيئة وتشغيل محولات شبكات الوصول",
+      "title_en": "Tender for the supply, installation, configuration and operation of access network switches",
+      "sector_ar": "تقنية المعلومات",
+      "sector_en": "Information technology",
+      "city_ar": "مسقط",
+      "city_en": "Muscat",
+      "published": "",
+      "closing": "2026-12-29",
+      "url": "https://www.madeinomangate.com/tenders#MCT"
+     }
+    ]
+   },
+   "zones": [
+    {
+     "id": "rusayl-industrial-city",
+     "name_ar": "مدينة الرسيل الصناعية",
+     "name_en": "Al Rusayl Industrial City",
+     "type": "industrial_city",
+     "city": "الرسيل، السيب، مسقط",
+     "lat": 23.557,
+     "lon": 58.193,
+     "approx": true,
+     "source": "https://madayn.om/al-rusayl-industrial-city/"
+    },
+    {
+     "id": "sohar-industrial-city",
+     "name_ar": "مدينة صحار الصناعية",
+     "name_en": "Sohar Industrial City",
+     "type": "industrial_city",
+     "city": "صحار، شمال الباطنة",
+     "lat": 24.342,
+     "lon": 56.73,
+     "approx": true,
+     "source": "https://madayn.om/suhar-industrial-city/"
+    },
+    {
+     "id": "raysut-industrial-city",
+     "name_ar": "مدينة ريسوت الصناعية",
+     "name_en": "Raysut Industrial City",
+     "type": "industrial_city",
+     "city": "ريسوت، صلالة، ظفار",
+     "lat": 16.979,
+     "lon": 53.99,
+     "approx": true,
+     "source": "https://madayn.om/raysut-industrial-city/"
+    },
+    {
+     "id": "wadi-al-kabir-industrial-city",
+     "name_ar": "مدينة الوادي الكبير الصناعية",
+     "name_en": "Al Wadi Al Kabir Industrial City",
+     "type": "industrial_area",
+     "city": "الوادي الكبير، مطرح، مسقط",
+     "lat": 23.571,
+     "lon": 58.571,
+     "approx": true,
+     "source": "https://madayn.om/al-wadi-al-kabir-industrial-city/"
+    },
+    {
+     "id": "nizwa-industrial-city",
+     "name_ar": "مدينة نزوى الصناعية",
+     "name_en": "Nizwa Industrial City",
+     "type": "industrial_city",
+     "city": "نزوى، الداخلية",
+     "lat": 22.932,
+     "lon": 57.531,
+     "approx": true,
+     "source": "https://madayn.om/nizwa-industrial-city/"
+    },
+    {
+     "id": "buraimi-industrial-city",
+     "name_ar": "مدينة البريمي الصناعية",
+     "name_en": "Al Buraimi Industrial City",
+     "type": "industrial_city",
+     "city": "خضراء السيح، البريمي",
+     "lat": 24.289,
+     "lon": 55.819,
+     "approx": false,
+     "source": "https://madayn.om/al-buraimi/"
+    },
+    {
+     "id": "sur-industrial-city",
+     "name_ar": "مدينة صور الصناعية",
+     "name_en": "Sur Industrial City",
+     "type": "industrial_city",
+     "city": "صور، جنوب الشرقية",
+     "lat": 22.569,
+     "lon": 59.53,
+     "approx": true,
+     "source": "https://madayn.om/sur-industrial-city/"
+    },
+    {
+     "id": "samail-industrial-city",
+     "name_ar": "مدينة سمائل الصناعية",
+     "name_en": "Samail Industrial City",
+     "type": "industrial_city",
+     "city": "سمائل، الداخلية",
+     "lat": 23.296,
+     "lon": 57.957,
+     "approx": true,
+     "source": "https://madayn.om/samail-industrial-city/"
+    },
+    {
+     "id": "mahas-industrial-city",
+     "name_ar": "مدينة محاس الصناعية",
+     "name_en": "Mahas Industrial City",
+     "type": "industrial_area",
+     "city": "مسندم",
+     "lat": 26.184,
+     "lon": 56.247,
+     "approx": true,
+     "source": "https://madayn.om/mahas-industrial-city/"
+    },
+    {
+     "id": "ibri-industrial-city",
+     "name_ar": "مدينة عبري الصناعية",
+     "name_en": "Ibri Industrial City",
+     "type": "industrial_city",
+     "city": "عبري، الظاهرة",
+     "lat": 23.103,
+     "lon": 56.357,
+     "approx": false,
+     "source": "https://madayn.om/ibri-industrial-city/"
+    },
+    {
+     "id": "mudhaibi-industrial-city",
+     "name_ar": "مدينة المضيبي الصناعية",
+     "name_en": "Al Mudhaibi Industrial City",
+     "type": "industrial_city",
+     "city": "المضيبي، شمال الشرقية",
+     "lat": 22.57,
+     "lon": 58.115,
+     "approx": true,
+     "source": "https://madayn.om/al-mudhaibi-industrial-city/"
+    },
+    {
+     "id": "suwaiq-industrial-city",
+     "name_ar": "مدينة السويق الصناعية",
+     "name_en": "Al Suwaiq Industrial City",
+     "type": "industrial_city",
+     "city": "السويق، شمال الباطنة",
+     "lat": 23.824,
+     "lon": 57.424,
+     "approx": true,
+     "source": "https://madayn.om/al-suwaiq-industrial-city/"
+    },
+    {
+     "id": "madha-industrial-city",
+     "name_ar": "مدينة مدحاء الصناعية",
+     "name_en": "Madha Industrial City",
+     "type": "industrial_area",
+     "city": "مدحاء، مسندم",
+     "lat": 25.286,
+     "lon": 56.334,
+     "approx": true,
+     "source": "https://madayn.om/madha-industrial-city/"
+    },
+    {
+     "id": "thumrait-industrial-city",
+     "name_ar": "مدينة ثمريت الصناعية",
+     "name_en": "Thumrait Industrial City",
+     "type": "industrial_city",
+     "city": "ثمريت، ظفار",
+     "lat": 17.617,
+     "lon": 54.046,
+     "approx": true,
+     "source": "https://madayn.om/thumrait-industrial-city/"
+    },
+    {
+     "id": "knowledge-oasis-muscat",
+     "name_ar": "واحة المعرفة مسقط",
+     "name_en": "Knowledge Oasis Muscat",
+     "type": "tech_park",
+     "city": "الرسيل، السيب، مسقط",
+     "lat": 23.566,
+     "lon": 58.169,
+     "approx": false,
+     "source": "https://madayn.om/kom/"
+    },
+    {
+     "id": "al-mazunah-free-zone",
+     "name_ar": "المنطقة الحرة بالمزيونة",
+     "name_en": "Al Mazunah Free Zone",
+     "type": "free_zone",
+     "city": "المزيونة، ظفار",
+     "lat": 17.841,
+     "lon": 52.662,
+     "approx": true,
+     "source": "https://madayn.om/al-mazunah-free-zone/"
+    },
+    {
+     "id": "duqm-special-economic-zone",
+     "name_ar": "المنطقة الاقتصادية الخاصة بالدقم",
+     "name_en": "Special Economic Zone at Duqm",
+     "type": "free_zone",
+     "city": "الدقم، الوسطى",
+     "lat": 19.623,
+     "lon": 57.634,
+     "approx": true,
+     "source": "https://opaz.gov.om/zones/%D8%A7%D9%84%D9%85%D9%86%D8%B7%D9%82%D8%A9-%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%D9%8A%D8%A9-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5%D8%A9-%D8%A8%D8%A7%D9%84%D8%AF%D9%82%D9%85"
+    },
+    {
+     "id": "sohar-free-zone",
+     "name_ar": "المنطقة الحرة بصحار",
+     "name_en": "Sohar Free Zone",
+     "type": "free_zone",
+     "city": "صحار، شمال الباطنة",
+     "lat": 24.491,
+     "lon": 56.614,
+     "approx": true,
+     "source": "https://opaz.gov.om/zones/%D8%A7%D9%84%D9%85%D9%86%D8%B7%D9%82%D8%A9-%D8%A7%D9%84%D8%AD%D8%B1%D8%A9-%D8%A8%D8%B5%D8%AD%D8%A7%D8%B1"
+    },
+    {
+     "id": "salalah-free-zone",
+     "name_ar": "المنطقة الحرة بصلالة",
+     "name_en": "Salalah Free Zone",
+     "type": "free_zone",
+     "city": "صلالة، ظفار",
+     "lat": 16.95,
+     "lon": 53.998,
+     "approx": true,
+     "source": "https://opaz.gov.om/zones/%D8%A7%D9%84%D9%85%D9%86%D8%B7%D9%82%D8%A9-%D8%A7%D9%84%D8%AD%D8%B1%D8%A9-%D8%A8%D8%B5%D9%84%D8%A7%D9%84%D8%A9"
+    },
+    {
+     "id": "muscat-airport-free-zone",
+     "name_ar": "المنطقة الحرة بمطار مسقط",
+     "name_en": "Muscat Airport Free Zone",
+     "type": "free_zone",
+     "city": "مطار مسقط الدولي، السيب، مسقط",
+     "lat": 23.599,
+     "lon": 58.274,
+     "approx": true,
+     "source": "https://opaz.gov.om/zones/%D8%A7%D9%84%D9%85%D9%86%D8%B7%D9%82%D8%A9-%D8%A7%D9%84%D8%AD%D8%B1%D8%A9-%D8%A8%D9%85%D8%B7%D8%A7%D8%B1-%D9%85%D8%B3%D9%82%D8%B7"
+    },
+    {
+     "id": "khazaen-economic-city",
+     "name_ar": "مدينة خزائن الاقتصادية",
+     "name_en": "Khazaen Economic City",
+     "type": "industrial_area",
+     "city": "بركاء، جنوب الباطنة",
+     "lat": 23.572,
+     "lon": 57.813,
+     "approx": false,
+     "source": "https://opaz.gov.om/zones/%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D8%AE%D8%B2%D8%A7%D8%A6%D9%86-%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%D9%8A%D8%A9"
+    }
+   ]
   },
   "BH": {
    "status": "coming_soon",

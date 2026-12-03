@@ -242,9 +242,16 @@ for (const c of COUNTRIES) {
     companies: (b.MIGFAC || []).map((f, i) => [f, i]).filter(([f, i]) => f && f.name_ar && urlOf(f, i)).map(([f, i]) => rel(companyRecord(b, D, f, urlOf(f, i)))),
     opportunities: ["t", "r"].flatMap((K) => openItems(L, K, today).map((o) => rel(oppRecord(c, L, D, K, o)))),
   };
-  if (c.pilot) {
-    entry.samples = { factories: sampleFactories(c, b, D, urlOf), opportunities: sampleOpen(c, L, D, today) };
-  }
+  // real samples for every live country (the panel and the cards below the map show them); Saudi Arabia and the UAE stay the pilots
+  entry.samples = { factories: sampleFactories(c, b, D, urlOf), opportunities: sampleOpen(c, L, D, today) };
+  // industrial cities, industrial areas, free / economic / port zones: each platform's own researched list (data/zones.js) with
+  // its public source; only the name, type, place and source leave here
+  const zb = box(); load(zb, c.repo, ["zones"]);
+  entry.zones = (zb.MIGZONES || []).filter((z) => z && z.name_ar && Number.isFinite(+z.lat) && Number.isFinite(+z.lon)).map((z) => ({
+    id: String(z.id), name_ar: String(z.name_ar), name_en: String(z.name_en || ""), type: String(z.type || "other"), city: String(z.city || ""),
+    lat: +(+z.lat).toFixed(3), lon: +(+z.lon).toFixed(3), approx: !!z.approx, source: /^https?:\/\//.test(z.source_url || "") ? String(z.source_url) : "",
+  }));
+  entry.counts.zones = entry.zones.length;
   snapshot.countries[c.code] = entry;
   console.log(c.code, JSON.stringify(entry.counts), "sectors:", entry.top_sectors.map((s) => s.ar + " " + s.count).join(" · "), entry.samples ? `samples: ${entry.samples.factories.length} factories, ${entry.samples.opportunities.length} opportunities` : "");
 }
