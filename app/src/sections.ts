@@ -2,6 +2,7 @@
 // Projects, Suppliers, Investment). Everything is computed from the snapshot of the national platforms; what has no data shows an
 // honest «قريباً» with no number. Tender details stay members-only (only the title, sector, city and closing date, as the national
 // platforms show them to visitors).
+import { liveButton } from "./zayed";
 import { COUNTRIES, byCode, type Code } from "./countries";
 import { isLive, isOpen, liveList, type Snapshot, type LiveCountry } from "./data";
 import { t, tx, getLang, fmtNum, fmtDate } from "./i18n";
@@ -68,7 +69,7 @@ export function renderSections(el: HTMLElement, s: Snapshot) {
     }) + `<div class="links center"><button type="button" class="btn btn-gold" data-act="plans">${esc(t("menuPlans"))}</button>${ext(GCC_TENDERS, t("gccTenders"), "btn btn-ghost")}</div><p class="note center">🔒 ${esc(t("membersNote"))}</p>`),
     sec("sec-suppliers", t("navSuppliers"), t("suppliersP"), per((_c, d) => `<div class="cards">${(d.samples?.factories || []).slice(0, 2).map((f) => `<a class="card" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer"><h4>${esc(tx(f.name_ar, f.name_en))}</h4><div class="meta"><span>🏷️ ${esc(tx(f.sector_ar, f.sector_en))}</span><span>📍 ${esc(tx(f.city_ar, f.city_en))}</span></div><span class="lbl">${esc(t("publicSource"))}</span></a>`).join("")}</div><div class="links">${ext(d.links.factories, t("linkFactories"))}${ext(d.links.register, t("linkRegister"), "btn btn-gold")}</div>`)),
     sec("sec-invest", t("navInvest"), t("investP"), per((_c, d) => d.zones?.length ? `<details><summary>${esc(t("zonesN", { n: fmtNum(d.zones.length) }))}</summary><ul class="zlist">${d.zones.map((z) => `<li><b>${esc(tx(z.name_ar, z.name_en))}</b><small>${esc(zoneType(z.type))}${z.city ? " · " + esc(z.city) : ""}${z.approx ? " · " + esc(t("zoneApprox")) : ""}</small>${/^https?:\/\//.test(z.source) ? `<a href="${esc(z.source)}" target="_blank" rel="noopener noreferrer">${esc(t("zoneSource"))}</a>` : ""}</li>`).join("")}</ul></details>` : `<p class="soonline">${esc(t("comingSoon"))}</p>`)),
-    `<section class="g-sec" id="sec-assistant" aria-labelledby="sec-assistant-h"><h2 id="sec-assistant-h">${esc(t("navAssistant"))}</h2><p class="lead">${esc(t("assistantP"))}</p><div class="links center"><button type="button" class="btn btn-gold" data-act="chat">✦ ${esc(t("openAssistant"))}</button></div></section>`,
+    `<section class="g-sec" id="sec-assistant" aria-labelledby="sec-assistant-h"><h2 id="sec-assistant-h">${esc(t("navAssistant"))}</h2><p class="lead">${esc(t("assistantP"))}</p><div class="links center"><button type="button" class="btn btn-gold" data-act="chat">✦ ${esc(t("openAssistant"))}</button>${liveButton()}</div></section>`,
   ].join("");
 }
 

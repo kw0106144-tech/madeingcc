@@ -9,6 +9,7 @@ import { renderCards, renderSections, renderHolo } from "./sections";
 import { Narrator, type Line } from "./narrator";
 import { Assistant } from "./chat";
 import type { GuideApi } from "./guide";
+import { initZayed, isOpen as zayedOpen } from "./zayed";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -97,8 +98,8 @@ async function select(c: Code | null, opts: { speak?: boolean } = {}) {
   if (!state.touring) narrator.clear();
   await (map3 ? map3.flyTo(c) : Promise.resolve());
   if (state.selected !== c) return;
-  if (guide && map3) { await guide.walkBeside(map3.countryRect(c)); if (state.selected !== c) return; guide.gesture(); }
-  if (opts.speak === false) return;
+  if (guide && map3) { await guide.walkBeside(map3.countryRect(c)); if (state.selected !== c) return; if (!zayedOpen()) guide.gesture(); }
+  if (opts.speak === false || zayedOpen()) return;
   await speak(lineFor(c), 2200);
   if (state.selected === c && !state.touring) narrator.clear();
 }
@@ -175,6 +176,7 @@ function ensureGuide(): Promise<void> {
       if (map3 !== m) return;
       guide = g;
       if (state.selected) g.walkBeside(m.countryRect(state.selected));
+      if (zayedOpen()) g.attend(zayedX());
       m.addTick(placeBubble);
     }).catch((e) => { console.warn("guide not loaded", e); }).finally(() => { poster.hidden = true; });
   }
@@ -290,6 +292,16 @@ $("#btn-plans").addEventListener("click", openPlans);
 plansDlg.addEventListener("click", (ev) => { if (ev.target === plansDlg || (ev.target as HTMLElement).closest("[data-act=close-plans]")) plansDlg.close(); });
 document.addEventListener("click", (ev) => { if ((ev.target as HTMLElement).closest("[data-act=plans]")) openPlans(); });
 onLang(() => { if (plansDlg.open) openPlans(); });
+
+/* ---------- live Zayed (Anam): while his call card is open the 3D figure stops, idles and turns toward it ---------- */
+const zcard = $("#zayed");
+function zayedX() { const r = zcard.getBoundingClientRect(), s = stage.getBoundingClientRect(); return r.left + r.width / 2 - s.left; }
+initZayed(zcard, {
+  onOpen() { stopTour(); narrator.clear(); guide?.attend(zayedX()); },
+  onClose() { guide?.attend(null); },
+  openChat() { openChat(true); },
+});
+window.addEventListener("resize", () => { if (zayedOpen()) guide?.attend(zayedX()); });
 
 function notice(msg: string) { const n = $("#notice"); n.textContent = msg; n.hidden = false; setTimeout(() => (n.hidden = true), 7000); }
 

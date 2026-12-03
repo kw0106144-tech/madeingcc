@@ -40,6 +40,7 @@
         <div class="j-title"><h1 id="journey-title" data-i18n="journeyTitle"></h1><p data-i18n="journeySub"></p></div>
         <nav id="country-list" class="chips-row" data-i18n-aria="countriesList"><ul role="list"></ul></nav>
         <div class="j-ctl">
+          <button type="button" class="btn btn-live" data-act="zayed" aria-haspopup="dialog"><span aria-hidden="true">🎥</span> <span class="zl-txt">كلّم زايد مباشرة</span></button>
           <button type="button" id="btn-tour" class="btn btn-gold"><span aria-hidden="true">▶</span> <span data-i18n="menuTour"></span></button>
           <button type="button" id="btn-view" class="btn" aria-pressed="false"></button>
           <button type="button" id="btn-voice" class="btn btn-ghost" aria-pressed="false"></button>
@@ -71,6 +72,7 @@
       <button type="submit" class="btn btn-gold" data-i18n="chatSend"></button>
     </form>
   </section>
+  <section id="zayed" class="zcard" hidden aria-labelledby="z-title" role="dialog"></section>
   <dialog id="plans" class="plans" aria-labelledby="plans-title"><div class="plans-in"><button type="button" class="x" data-act="close-plans" data-i18n-aria="close">✕</button><h2 id="plans-title" data-i18n="plansTitle"></h2><div id="plans-body"></div><p class="note" data-i18n="plansNote"></p></div></dialog>
   <script type="module" src="/src/main.ts"></script>
 </body>

@@ -4,6 +4,7 @@ import { byCode, type Code } from "./countries";
 import { isLive, isOpen, type Snapshot, type LiveCountry } from "./data";
 import { t, tx, getLang, fmtNum, fmtDate, type Key } from "./i18n";
 import type { Eco } from "./map3d";
+import { liveButton } from "./zayed";
 
 export const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const ext = (href: string, label: string, cls = "btn") => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
@@ -22,7 +23,7 @@ export function renderPanel(el: HTMLElement, code: Code, snap: Snapshot, eco: Ec
     <div class="eco" role="group" aria-label="${esc(t("ecosystems"))}">
       <button type="button" class="e-made" data-eco="made" aria-pressed="${eco === "made"}">${esc(t("madeIn", { c: m.inName[ar ? 0 : 1] }))}<small>${esc(ar ? "المصانع والمنتجات والقطاعات" : "Factories, products, sectors")}</small></button>
       <button type="button" class="e-tend" data-eco="tenders" aria-pressed="${eco === "tenders"}">${esc(t("tendersSuppliers"))}<small>${esc(ar ? "المناقصات وطلبات الأسعار والمشاريع" : "Tenders, RFQs, projects")}</small></button>
-    </div></div>`;
+    </div><div class="p-live">${liveButton()}</div></div>`;
   const ov = `<div class="sec"><h3>${esc(t("overview"))}</h3><p class="ov">${esc(m.overview[ar ? 0 : 1])}</p></div>`;
   let body: string;
   if (!isLive(d)) {

@@ -20,6 +20,7 @@ export interface GuideApi {
   isWalking(): boolean;
   clip(n: string): void;                        // play one clip (debugging, screenshots)
   stop(): void;
+  attend(px: number | null): void;              // idle and turn toward a canvas x (the live call card); null = face the visitor
 }
 
 const DIR = "models/guide/";
@@ -128,6 +129,7 @@ export async function createGuide(map: MapApi, o: { reducedMotion: boolean; phon
 
   /* ---------- motion ---------- */
   let path: { to: number; done: () => void; speed: number } | null = null;
+  let attendPx: number | null = null;
   let gestureId = 0, yaw = 0, yawTo = 0, talkOn = false, talk = 0, homeLock = true, time = 0, blinkAt = 2, presenting = false;
   const tableSide = () => (rtl() ? -1 : 1);     // +1: the table is on the visitor's right of him (+x)
 
@@ -138,6 +140,7 @@ export async function createGuide(map: MapApi, o: { reducedMotion: boolean; phon
       if (Math.abs(dx) <= step) { root.position.x = path.to; const f = path; path = null; yawTo = 0; play(talkOn ? "Talk" : "Idle", 0.5); f.done(); }
       else { root.position.x += Math.sign(dx) * step; yawTo = Math.sign(dx) * Math.PI / 2; }
     } else if (homeLock) root.position.x = pxToX(homePx());
+    if (!path && attendPx !== null) yawTo = Math.sign(attendPx - xToPx(root.position.x)) * 0.85;
     yaw += (yawTo - yaw) * Math.min(1, dt * (path ? 8 : 3.2));
     root.rotation.y = yaw;
     if (cur === act.Walk && path) act.Walk.setEffectiveTimeScale(Math.min(1.9, path.speed / WALK_SPEED));
@@ -193,8 +196,8 @@ export async function createGuide(map: MapApi, o: { reducedMotion: boolean; phon
       return new Promise((resolve) => setTimeout(resolve, o.reducedMotion ? 300 : 2600));
     },
     talking(on) {
-      talkOn = on;
-      if (!path && !presenting) play(on ? "Talk" : "Idle", 0.7);
+      talkOn = on && attendPx === null;
+      if (!path && !presenting) play(talkOn ? "Talk" : "Idle", 0.7);
     },
     head() {
       const h = (head || root).getWorldPosition(new THREE.Vector3()); h.y += 0.24;
@@ -204,6 +207,10 @@ export async function createGuide(map: MapApi, o: { reducedMotion: boolean; phon
     rect: rectNow,
     clip(n: string) { play(n, 0.4); },
     isWalking() { return !!path; },
+    attend(px) {
+      attendPx = px; presenting = false; gestureId++; talkOn = false;
+      if (!path) { yawTo = px === null ? 0 : yawTo; play("Idle", 0.6); }
+    },
     stop() { talkOn = false; presenting = false; if (path) { const f = path; path = null; f.done(); } yawTo = 0; play("Idle", 0.5); },
   };
 }

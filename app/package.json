@@ -5,15 +5,19 @@
   "description": "MADE IN GCC (www.madeingcc.org): first working prototype — immersive 3D GCC map, AI guide, real data from the national Made-in platforms.",
   "type": "module",
   "license": "UNLICENSED",
-  "engines": { "node": ">=22.12" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "snapshot": "node scripts/snapshot.mjs",
     "geo": "node scripts/extract-geo.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --port 4173"
+    "preview": "vite preview --port 4173",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
+    "@anam-ai/js-sdk": "4.29.3",
     "three": "0.187.0"
   },
   "devDependencies": {
