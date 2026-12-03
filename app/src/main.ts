@@ -9,7 +9,8 @@ import { renderCards, renderSections, renderHolo } from "./sections";
 import { Narrator, type Line } from "./narrator";
 import { Assistant } from "./chat";
 import { createGuide } from "./guide";
-import { initZayed, isOpen as zayedOpen } from "./zayed";
+import { initZayed, isOpen as zayedOpen, refreshCtl, hearButton } from "./zayed";
+import { createFigure } from "./figure";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -23,6 +24,9 @@ const narrator = new Narrator($("#subs"), $("#bubble"));
 const stage = $("#stage"), hero = $("#hero"), panel = $("#panel"), holo = $("#holo"), bubble = $("#bubble"), subsEl = $("#subs");
 // Zayed, the one guide: his hologram beside the map table (guide.ts), the same in the 3D view and the 2D fallback
 const guide = createGuide(stage, $("#zayed"), { reducedMotion, phone });
+// his moving figure (figure.ts): his avatar's idle loop always, his welcome with his own voice at the first tap (Arabic pages) or
+// with «▶ اسمع زايد»; reduced motion → his still picture
+const figure = createFigure($("#zayed .zh-body"), { reducedMotion, autoWelcome: () => getLang() === "ar" && !state.touring && !zayedOpen() });
 
 setLang(initialLang());
 
@@ -88,23 +92,24 @@ async function select(c: Code | null, opts: { speak?: boolean } = {}) {
   state.selected = c;
   map3?.select(c); map2?.select(c);
   buildList();
-  if (!c) { panel.hidden = true; insets(); map3?.flyTo(null); guide.walkBeside(null); narrator.clear(); guide.talking(false); return; }
+  if (!c) { panel.hidden = true; insets(); map3?.flyTo(null); guide.walkBeside(null); if (!figure.welcoming()) { narrator.clear(); guide.talking(false); } return; }
   panel.hidden = false;
   renderPanel(panel, c, snap, state.eco, false);
   insets();
   const m = byCode(c);
   map2?.guideTo(m.stop[0], m.stop[1]);
-  if (!state.touring) narrator.clear();
+  if (!state.touring && !figure.welcoming()) narrator.clear();
   await (map3 ? map3.flyTo(c) : Promise.resolve());
   if (state.selected !== c) return;
   await guide.walkBeside(countryRect(c)); if (state.selected !== c) return;
   if (!zayedOpen()) guide.gesture();
-  if (opts.speak === false || zayedOpen()) return;
+  // while his welcome plays he keeps talking as he walks over (the panel shows the country); no second voice over it
+  if (opts.speak === false || zayedOpen() || figure.welcoming()) return;
   await speak(lineFor(c), 2200);
-  if (state.selected === c && !state.touring) narrator.clear();
+  if (state.selected === c && !state.touring && !figure.welcoming()) narrator.clear();
 }
 const countryRect = (c: Code) => (map3 ? map3.countryRect(c) : map2 ? map2.countryRect(c) : null);
-async function speak(l: Line, hold: number) { guide.talking(true); try { await narrator.say(l, hold); } finally { guide.talking(false); } }
+async function speak(l: Line, hold: number) { guide.talking(true); try { await narrator.say(l, hold); } finally { if (!figure.welcoming()) guide.talking(false); } }
 panel.addEventListener("click", (e) => {
   const el = e.target as HTMLElement;
   if (el.closest("[data-act=close]")) { stopTour(); select(null); return; }
@@ -123,6 +128,7 @@ function tourLabel() { tourBtn.innerHTML = `<span aria-hidden="true">${state.tou
 function stopTour() { if (!state.touring) return; state.touring = false; state.tourId++; narrator.clear(); guide.stop(); tourLabel(); }
 async function tour() {
   if (state.touring) { stopTour(); return; }
+  figure.stopWelcome();
   state.touring = true; const id = ++state.tourId; tourLabel();
   hero.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
   for (const c of TOUR) {
@@ -142,6 +148,8 @@ function placeBubble() {
   if (map3) { const r = guide.rect(); map3.setOccluder({ ...r, y1: stage.clientHeight }); }   // his frame and the ring and buttons under it
   const W = stage.clientWidth;
   subsEl.classList.toggle("dup", !bubble.hidden);
+  // he walked in under the subtitle bar: the bubble over his head already shows the line, so the bar fades (it stays for screen readers)
+  { const g = guide.rect(), sr = stage.getBoundingClientRect(), b = subsEl.getBoundingClientRect(); subsEl.classList.toggle("over", b.width > 0 && b.right - sr.left > g.x0 && b.left - sr.left < g.x1); }
   if (!narrator.speaking || !bubble.dataset.on) { bubble.hidden = true; return; }
   const s = guide.head();
   bubble.hidden = false;
@@ -217,6 +225,7 @@ onLang(() => {
   if (state.selected) renderPanel(panel, state.selected, snap, state.eco, false);
   insets();
   guide.relayout(); guide.walkBeside(state.selected ? countryRect(state.selected) : null);
+  paintHear(); if (figure.welcoming()) followWelcome();
   const u = new URL(location.href); u.searchParams.set("lang", getLang()); history.replaceState(null, "", u);
 });
 
@@ -277,13 +286,45 @@ onLang(() => { if (plansDlg.open) openPlans(); });
 /* ---------- live Zayed (Anam): the call plays inside his hologram frame; the tour and the narration stop meanwhile ---------- */
 initZayed($("#zayed"), {
   onOpen() {
-    stopTour(); narrator.clear(); guide.stop();
+    figure.stopWelcome(); stopTour(); narrator.clear(); guide.stop();
     const r = hero.getBoundingClientRect();
     if (!phone() && (r.bottom < 120 || r.top > innerHeight - 120)) hero.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
   },
   onClose() { /* he stays where he stands */ },
+  onLive(on) { figure.hold(on); },   // the stream shows him; his clips rest meanwhile
   openChat() { openChat(true); },
+  hear: () => (!figure.moving ? "off" : figure.welcoming() ? "playing" : "ready"),
 });
+
+/* ---------- his welcome: the clip speaks, the bubble and the subtitles follow its clock (paragraph by paragraph) ---------- */
+// the paragraphs' times in media/zayed/zayed-cut-home.mp4 (seconds; measured on its pauses with ffmpeg silencedetect, -32 dB)
+// (the third paragraph in two, at its pause after «الخليجي،»)
+const WELCOME_T: Array<[number, number]> = [[0.3, 3.5], [3.8, 8.0], [8.5, 14.3], [14.75, 21.95], [22.5, 30.6]];
+const WELCOME = (["zW1", "zW2", "zW3a", "zW3b", "zW4"] as const).map((k, i) => ({ ar: t2(k, "ar"), en: t2(k, "en"), t0: WELCOME_T[i][0], t1: WELCOME_T[i][1] }));
+function followWelcome() { guide.talking(true); narrator.follow(WELCOME, figure.clock).then(() => { if (!figure.welcoming()) guide.talking(false); }); }
+figure.onWelcome((on) => {
+  if (on) { stopTour(); followWelcome(); } else { if (narrator.speaking && !state.touring) narrator.clear(); guide.talking(false); }
+  paintHear();
+});
+const hearStrip = $(".j-ctl .btn-hear");
+function paintHear() {
+  refreshCtl();
+  const h = hearButton();
+  hearStrip.hidden = !h;
+  if (h) { const on = figure.welcoming(); hearStrip.setAttribute("aria-pressed", String(on)); hearStrip.title = t("zHearTitle"); hearStrip.innerHTML = `<span aria-hidden="true">${on ? "■" : "▶"}</span> <span class="zw-txt">${t(on ? "zHearStop" : "zHear")}</span>`; }
+}
+document.addEventListener("click", (ev) => {
+  const el = ev.target as HTMLElement;
+  if (!el.closest("[data-act=hear], #zayed .zh-body")) return;
+  if (el.closest("#zayed .zh-body") && (zayedOpen() || !figure.moving)) return;
+  if (el.closest("#zayed .zh-body") && figure.tapStarted()) return;   // this very tap already started it (the first tap anywhere)
+  if (figure.welcoming()) { figure.stopWelcome(); return; }
+  stopTour(); figure.welcome();
+});
+// the first tap or key anywhere (the browser's autoplay rule): his idle loop is unlocked inside it and, once per tab on an
+// Arabic page, his welcome starts
+["pointerdown", "touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, (e) => figure.firstTap(e), true));
+paintHear();
 guide.onFrame(placeBubble);
 
 function notice(msg: string) { const n = $("#notice"); n.textContent = msg; n.hidden = false; setTimeout(() => (n.hidden = true), 7000); }
@@ -306,6 +347,6 @@ function notice(msg: string) { const n = $("#notice"); n.textContent = msg; n.hi
   const sel = q.get("country")?.toUpperCase() as Code | undefined;
   if (q.get("eco") === "tenders") { state.eco = "tenders"; (map3 as MapApi | null)?.setEco("tenders"); (map2 as Map2DApi | null)?.setEco("tenders"); }
   if (sel && COUNTRIES.some((c) => c.code === sel)) select(sel);
-  else setTimeout(() => { if (!state.selected && !state.touring) speak({ ar: t2("guideHello", "ar"), en: t2("guideHello", "en") }, 3500).then(() => { if (!state.selected && !state.touring) narrator.clear(); }); }, 1600);
-  (window as unknown as { __mgcc: unknown }).__mgcc = { state, select, tour, guide: () => guide, map: () => map3 };
+  else setTimeout(() => { if (!state.selected && !state.touring && !figure.welcoming()) speak({ ar: t2("guideHello", "ar"), en: t2("guideHello", "en") }, 3500).then(() => { if (!state.selected && !state.touring && !figure.welcoming()) narrator.clear(); }); }, 1600);
+  (window as unknown as { __mgcc: unknown }).__mgcc = { state, select, tour, guide: () => guide, map: () => map3, figure: () => figure };
 })();

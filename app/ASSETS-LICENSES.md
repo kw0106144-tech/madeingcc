@@ -4,7 +4,7 @@ Every third-party file in this prototype, where it came from, and what we did to
 
 | Asset | Files | Source | Licence |
 |---|---|---|---|
-| Zayed's photo: the guide's hologram beside the map (and his frame before a call) | `public/img/zayed.webp`; its silhouette mask `public/img/zayed-mask.webp` (made by us from the photo, `scripts/zayed-mask.py`) | The owner's own Anam avatar of the persona «زايد / Zayed» (avatar `5e5a5f0b-9bba-47e6-b18f-0e4e9b478e4d`, persona `f1d379df-763d-413f-8cb3-656b81ea4d62`) | The owner's own asset, made by the owner in Anam Lab; used with the owner's instruction (2026-12-03) |
+| Zayed's moving figure: the guide beside the map (his idle loop, his welcome with his own voice, his still picture) and the live call's mask | `public/media/zayed/zayed-cut-idle.mp4`, `public/media/zayed/zayed-cut-home.mp4`, `public/img/zayed-cut.webp`, `public/img/zayed-mask.webp` (cut out and packed by us, `scripts/zayed-clips.py`) | The platform's own renders of the owner's Anam avatar «ZAYED» (avatar `5e5a5f0b-9bba-47e6-b18f-0e4e9b478e4d`, persona `f1d379df-763d-413f-8cb3-656b81ea4d62`): the avatar's idle video and the avatar video `avv_eb1d5f7d-1920-4801-ba32-4019a731543d` | The owner's own asset, rendered in the owner's Anam organisation with the owner's approval (2026-12-03, «زايد لازم يتكلم زي باقي المساعدين ويتحرك ويمشي على الصفحة»), like Reem's and Sheikha's clips on the national platforms |
 | Anam JavaScript SDK (the live video call) | `node_modules/@anam-ai/js-sdk` 4.29.3, bundled at build time as a lazy chunk | Anam | MIT |
 | Land relief (normal map and tone) | `public/textures/relief-normal.jpg`, `relief-tone.jpg` | NOAA ETOPO1 global relief, through NOAA CoastWatch ERDDAP | Public domain (US government work) |
 | City lights at night | `public/textures/lights.jpg` | NASA Black Marble 2016 (VIIRS), through NASA GIBS | Public domain (NASA imagery) |
@@ -14,17 +14,37 @@ Every third-party file in this prototype, where it came from, and what we did to
 
 There are no Mixamo files, no stock photos, no watermarked images and no logos of third parties.
 
-## Zayed's photo: the owner's own Anam avatar
+## Zayed's clips: the owner's own Anam avatar renders
 
-- Downloaded once on 2026-12-03 from `https://lab.anam.ai/api/avatars/5e5a5f0b-9bba-47e6-b18f-0e4e9b478e4d/image/landscape?v=8c559090021b23b6`
-  (WebP, 1152 × 768, 40,950 bytes, SHA-256 `86ce0076ae77d6518e8240136cba464c01115b299ba2ef74e907b9f04340afec`).
-- Resized to 960 × 640 and saved as WebP quality 78 with Pillow → `public/img/zayed.webp`, 22,546 bytes. Nothing else is changed.
-- It is the owner's avatar, not a stock photo. It is Zayed, the one guide of the page: his hologram beside the map table, and his
-  frame before and after a live call.
-- The mask `public/img/zayed-mask.webp` (480 × 320, alpha only, 5,836 bytes) is made from this photo by `scripts/zayed-mask.py`
-  (`python3 -I scripts/zayed-mask.py public/img/zayed.webp public/img/zayed-mask.webp preview.png`: OpenCV 4.10 GrabCut seeded with
-  a hand-drawn silhouette, then dilated, feathered and faded toward the bottom; Pillow writes the WebP). The page applies it to his
-  photo and to the live video, so the office behind him fades away. The photo itself is unchanged.
+Both sources were downloaded on 2026-12-03 from Anam's signed links (they expire after an hour; `anam_avatar_get` and
+`anam_avatar_video_get` give new ones). They are kept out of the repository; only the processed files are committed.
+
+| Source | What | File | Size, SHA-256 |
+|---|---|---|---|
+| The avatar's idle video (`anam_avatar_get` → `idleVideoUrl`, `idling_video.mp4`) | 1152 × 768, 25 fps, 17.24 s, no sound | `idling_video.mp4` | 723,262 bytes, `355fc58db5872be4e60ac030c15ac48135fab1ecf2ef7f1ba9f12fff7da073dc` |
+| Avatar video `avv_eb1d5f7d-1920-4801-ba32-4019a731543d` (Anam session `5e02c291-526f-4741-b743-791e84e0dc65`), made with `personaId` only, so the persona's own avatar and voice exactly as the owner set them; the script is the four paragraphs of «OPENING GREETING» in `docs/zayed/system-prompt.md`, word for word | 1152 × 768, 25 fps, 34.17 s, AAC 48 kHz | `recording.mp4` | 11,429,658 bytes, `36a6ff3d6463a7bd6328090f9a663cae440e0d19df15a6650a10e1169119e8a4` |
+
+`python3 -I scripts/zayed-clips.py --idle idling_video.mp4 --home recording.mp4 --work <scratch> --out public` (ffmpeg 6.1,
+numpy, OpenCV 4.10, Pillow, rembg 2.0.87 with its `u2net_human_seg` model on onnxruntime):
+
+- **The cut.** rembg finds him in every frame (`u2net_human_seg`); the masks get a 3-frame median (no flicker), the faint halo of the
+  office is cut, one pixel eroded and feathered (Gaussian 1.4 px); the edge colours are taken from inside him, not from the office.
+  His bust dissolves over its lowest 16 % (he stands on the light ring) and the tips of his shoulders soften at the crop's sides.
+- **The packing.** The crop x 132–1032 of 1152 (all of him in both clips), scaled to 580 × 494; the colour on top, the alpha as grey
+  below: 580 × 988, H.264 High, yuv420p, BT.709, `+faststart`.
+- `public/media/zayed/zayed-cut-idle.mp4`: 16.76 s, muted; its last 12 frames cross-fade into its first, so it loops without a jump.
+  312,378 bytes, SHA-256 `c5abec208c341d592bde624f332ddecfdbbfabbff0fe5bbd716337d1a2758647`.
+- `public/media/zayed/zayed-cut-home.mp4`: the welcome from 1.2 s to 32.2 s (the render's silence at both ends trimmed), his voice as
+  mono AAC 64 kbit/s, untouched otherwise. 31.0 s, 1,125,384 bytes, SHA-256
+  `466e0f02aa1621b22ac82f0ed662c0685fb33545d74fbad1b84037dada884fc6`.
+- `public/img/zayed-cut.webp`: the idle loop's first frame with transparency, 580 × 494. 19,010 bytes, SHA-256
+  `e7530c15ad7c58a02884aed90136c779dab4158126e863c1db095331dd71f9d9`.
+- `public/img/zayed-mask.webp`: the live call's mask, 576 × 384 alpha: everywhere he is in any frame of the two clips, widened and
+  soft, faded at the bottom. The page lays it over the Anam stream (the same 3:2 framing), so the office fades away around him. 7,442
+  bytes, SHA-256 `29f249d01c0c28fbf3f259f83fc4279f501fa21a58079970921983b20abdfa0b`.
+- Replaced on the same day: his photo `public/img/zayed.webp` (the avatar's landscape image, 960 × 640, 22,546 bytes, SHA-256 of its
+  source `86ce0076ae77d6518e8240136cba464c01115b299ba2ef74e907b9f04340afec`) and its hand-seeded GrabCut mask (`scripts/zayed-mask.py`)
+  are deleted; they are in the history at commit `02dbfa8`.
 
 ## History: the Rocketbox 3D figure (no longer used)
 

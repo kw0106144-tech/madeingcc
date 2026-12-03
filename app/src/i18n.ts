@@ -178,6 +178,15 @@ const DICT = {
   zNote: ["زايد شخصية رقمية بالذكاء الاصطناعي (Anam). تحتاج المكالمة إذن الميكروفون.", "Zayed is an AI digital persona (Anam). The call needs your microphone."],
   zMicDenied: ["لم يُسمح بالميكروفون، فلن يسمعك زايد. اسمح به من إعدادات المتصفح ثم أعد المكالمة.", "The microphone is blocked, so Zayed cannot hear you. Allow it in the browser settings and call again."],
   zYou: ["أنت", "You"],
+  // his welcome (the clip media/zayed/zayed-cut-home.mp4 says the Arabic in his own voice; the English is its subtitle)
+  zHear: ["اسمع زايد", "Hear Zayed"],
+  zHearStop: ["إيقاف الترحيب", "Stop the welcome"],
+  zHearTitle: ["زايد يرحّب بك بصوته", "Zayed welcomes you in his own voice (in Arabic, with English subtitles)"],
+  zW1: ["مرحبا الساع، وحياكم الله في منصة صنع في الخليج.", "Hello and welcome to Made in GCC."],
+  zW2: ["أنا زايد، سفيركم ومرشدكم الرقمي في منظومة صنع في الخليج.", "I am Zayed, your ambassador and digital guide in the Made in GCC ecosystem."],
+  zW3a: ["يسعدني أن أصحبكم في جولة نتعرف فيها على منصاتنا الوطنية في دول مجلس التعاون الخليجي،", "I am glad to take you on a tour of our national platforms in the GCC countries,"],
+  zW3b: ["ونستكشف معاً كيف يمكن للمصانع والشركات والموردين والمستثمرين الاستفادة من خدماتها وفرصها.", "and to explore together how factories, companies, suppliers and investors can benefit from their services and opportunities."],
+  zW4: ["خلونا نبدأ رحلتنا ونتعرف على منظومة تجمع الأسواق الخليجية وتفتح آفاقاً جديدة للأعمال والتجارة والاستثمار.", "Let us begin our journey and discover an ecosystem that brings the Gulf markets together and opens new horizons for business, trade and investment."],
 } as const;
 
 export type Key = keyof typeof DICT;

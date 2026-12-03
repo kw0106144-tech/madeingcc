@@ -34,3 +34,23 @@ Open items:
 | 2026-12-03 | Deleted the owner's draft `Zayed_Made_in_Gulf_Master_Knowledge_AR.docx` (document `5472633e-…`). The original is kept in `archive/` |
 
 Rollback: upload `archive/Zayed_Made_in_Gulf_Master_Knowledge_AR.v1.docx` to the same folder and delete the v2 document.
+
+## Page clips (owner: «زايد لازم يتكلم زي باقي المساعدين ويتحرك ويمشي على الصفحة، ميبقاش واقف», 2026-12-03)
+
+His figure on the page is made from his own Anam renders, like Reem's and Sheikha's on the national platforms (`app/scripts/zayed-clips.py`,
+`app/src/figure.ts`, `app/ASSETS-LICENSES.md`):
+
+| When | Anam item | What |
+|---|---|---|
+| 2026-12-03 14:44 UTC | avatar `5e5a5f0b-9bba-47e6-b18f-0e4e9b478e4d` (read only) | its idle video `idling_video.mp4` (17.24 s) → `app/public/media/zayed/zayed-cut-idle.mp4` |
+| 2026-12-03 14:53 UTC | **created** avatar video `avv_eb1d5f7d-1920-4801-ba32-4019a731543d` (session `5e02c291-526f-4741-b743-791e84e0dc65`), completed 34.4 s | his welcome → `app/public/media/zayed/zayed-cut-home.mp4`. Metadata `{"use":"page welcome clip","site":"www.madeingcc.org","persona":"zayed","approved_by_owner":"2026-12-03"}`; idempotency key `madeingcc-zayed-welcome-2026-12-03` |
+
+- Made with `personaId` only: the persona's own avatar and voice (voice "ZAYED" `f1da0427-…`, Cartesia sonic-3.6) and voice speed exactly as
+  the owner set them. No voice id, voice options or speed were passed, and no persona, voice or avatar was changed. Nothing was deleted.
+- The script is the four paragraphs of «OPENING GREETING» in `system-prompt.md`, word for word. Note: the persona on Anam reads
+  2026-12-03T13:46:05Z and its live prompt holds the owner's earlier greeting text («منظومة صنع في الخليج»، «منصاتنا الوطنية الست»), not
+  the one in `system-prompt.md`; the clip follows `system-prompt.md`. Its `initialMessage` (the live call's greeting) is a third text.
+  Nothing on Anam was changed for this.
+- Only one avatar video was made (the idle loop is the avatar's own idle video). The render stays in the Anam organisation (no
+  retention limit was set); it can be deleted there only with the owner's word.
+

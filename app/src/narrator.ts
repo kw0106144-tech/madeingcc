@@ -59,6 +59,34 @@ export class Narrator {
     });
   }
 
+  /** follows a clip that speaks by itself (his welcome): the paragraph being said, its words revealed with the clip's own clock
+   *  (seconds, null once it stopped); no speech synthesis. Resolves when the clip ends or a newer line replaces it. */
+  follow(parts: Array<Line & { t0: number; t1: number }>, clock: () => number | null): Promise<void> {
+    const my = ++this.token;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    this.subs.classList.add("on");
+    this.bubble.dataset.on = "1";
+    let key = "";
+    return new Promise((resolve) => {
+      const tick = () => {
+        if (my !== this.token) return resolve();
+        const s = clock();
+        if (s === null) { this.clear(); return resolve(); }
+        const i = Math.max(0, parts.findIndex((p) => s < p.t1)), p = parts[i < 0 ? parts.length - 1 : i];
+        const words = (getLang() === "ar" ? p.ar : p.en).split(/\s+/).filter(Boolean);
+        // the words in proportion to their letters over the paragraph's time
+        const total = words.reduce((a, w) => a + w.length + 2, 0), k = Math.min(1, Math.max(0, (s - p.t0) / (p.t1 - p.t0)));
+        let acc = 0, n = 0;
+        for (const w of words) { acc += w.length + 2; if (acc / total <= k + 0.02) n++; else break; }
+        if (s >= p.t0) n = Math.max(1, n);
+        const kk = i + ":" + n + getLang();
+        if (kk !== key) { key = kk; this.render(words, n); }
+        setTimeout(tick, 120);
+      };
+      tick();
+    });
+  }
+
   /** hides the subtitles (after a line, or when cancelled) */
   clear() {
     this.token++;

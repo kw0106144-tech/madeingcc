@@ -269,6 +269,7 @@ a { color: var(--accent-2); }
 /* ---------- the country window (desktop: over the map's end side) ---------- */
 .panel { top: 14px; bottom: 14px; inset-inline-end: 16px; width: 440px; z-index: 8; }
 .subs { bottom: 16px; z-index: 9; }
+.subs.dup.over { opacity: 0 !important; }
 .combo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
 .cw { padding: 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .cw small { font-size: .68rem; letter-spacing: .04em; color: var(--muted); font-weight: 700; }
@@ -347,53 +348,59 @@ a { color: var(--accent-2); }
 .p-live .btn-live { width: 100%; min-height: 44px; }
 .links .btn-live { margin-inline-start: 8px; }
 
-/* ---------- Zayed: the guide's hologram beside the map table (guide.ts), his live call inside the same frame (zayed.ts) ---------- */
-.zh { position: absolute; left: 0; bottom: 0; z-index: 6; width: var(--zh-w, 270px); height: calc(var(--zh-h, 450px) + 58px); pointer-events: none; will-change: transform; }
-.zh-fig { position: absolute; inset: 0 0 auto; height: var(--zh-h, 450px); perspective: 1000px; }
-.zh-frame { position: absolute; inset: 0; overflow: hidden; border-radius: 26px 26px 10px 10px; border: 1px solid rgba(95, 224, 255, .5);
-  background: linear-gradient(180deg, rgba(95, 224, 255, .07), rgba(20, 60, 110, .08) 55%, rgba(95, 224, 255, .16));
-  box-shadow: 0 0 0 1px rgba(95, 224, 255, .07) inset, 0 0 28px -6px rgba(95, 224, 255, .55), inset 0 0 46px -16px rgba(95, 224, 255, .5);
-  transform-origin: 50% 100%; transition: transform .8s cubic-bezier(.3, .7, .2, 1), box-shadow .4s; animation: zh-float 7s ease-in-out infinite alternate; }
-/* the gold corner brackets of the national platforms' panels */
-.zh-fig::before, .zh-fig::after { content: ""; position: absolute; z-index: 2; width: 18px; height: 18px; border: 2px solid var(--gold); filter: drop-shadow(0 0 4px rgba(217, 180, 95, .7)); }
-.zh-fig::before { top: -3px; inset-inline-start: -3px; border-inline-end: 0; border-bottom: 0; border-start-start-radius: 12px; }
-.zh-fig::after { bottom: -3px; inset-inline-end: -3px; border-inline-start: 0; border-top: 0; }
-/* the projection: a soft cone of light from the floor ring up into the frame */
-.zh-beam { position: absolute; inset: 30% -10% 0; background: radial-gradient(60% 75% at 50% 100%, rgba(95, 224, 255, .26), rgba(95, 224, 255, .05) 60%, transparent 80%); }
-/* his photo (or, during a call, the Anam stream): the office faded out by the silhouette mask (img/zayed-mask.webp) */
-.zh-media { position: absolute; left: 50%; bottom: 0; width: 195%; aspect-ratio: 3 / 2; transform: translateX(-50%); transform-origin: 50% 100%;
-  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; animation: zh-breathe 5.5s ease-in-out infinite alternate; }
-.zh-media img, .zh-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .6s; }
-.zh-photo { filter: saturate(.92) contrast(1.04) drop-shadow(0 0 1px rgba(150, 235, 255, .6)); }
-.zh-media video { opacity: 0; }
-.zh.live .zh-media video { opacity: 1; }
-.zh.live .zh-photo { opacity: 0; }
-.zh-scan { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
-  background: repeating-linear-gradient(0deg, rgba(95, 224, 255, .075) 0 1px, transparent 1px 3px), linear-gradient(180deg, rgba(95, 224, 255, .06), transparent 30%, transparent 75%, rgba(95, 224, 255, .12)); }
-.zh.live .zh-scan { opacity: .45; }
-.zh-sweep { position: absolute; inset-inline: 0; top: 0; height: 28%; pointer-events: none; mix-blend-mode: screen; opacity: 0;
-  background: linear-gradient(180deg, transparent, rgba(170, 240, 255, .16) 45%, rgba(220, 250, 255, .28) 50%, rgba(170, 240, 255, .16) 55%, transparent); animation: zh-sweep 9s ease-in-out 2s infinite; }
-.zh-top { position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 12px 14px 8px; background: linear-gradient(180deg, rgba(3, 10, 24, .7), transparent); }
-.zh-logo { width: 26px; height: 26px; flex: none; color: var(--gold); filter: drop-shadow(0 0 6px rgba(217, 180, 95, .6)); }
-.zh-top b { display: block; font-size: 1.05rem; line-height: 1.2; color: #f4fbff; text-shadow: 0 0 12px rgba(95, 224, 255, .7); }
-.zh-top small { display: block; font-size: .66rem; color: var(--blue-2); line-height: 1.3; }
-.zh-wave { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; margin-inline-start: auto; opacity: 0; transition: opacity .3s; }
-.zh-wave i { width: 3px; height: 30%; border-radius: 2px; background: var(--cyan); animation: zh-wave .9s ease-in-out infinite alternate; }
-.zh-wave i:nth-child(2) { animation-delay: .2s; } .zh-wave i:nth-child(3) { animation-delay: .45s; } .zh-wave i:nth-child(4) { animation-delay: .1s; }
-.zh.talk .zh-wave { opacity: 1; }
-.zh.talk .zh-frame { box-shadow: 0 0 0 1px rgba(95, 224, 255, .12) inset, 0 0 38px -4px rgba(95, 224, 255, .8), inset 0 0 56px -12px rgba(95, 224, 255, .6); }
+/* ---------- Zayed: the guide stands beside the map table (guide.ts), his moving figure (figure.ts), his live call in his place (zayed.ts) ---------- */
+.zh { position: absolute; left: 0; bottom: 0; z-index: 6; width: var(--zh-w, 340px); height: calc(var(--zh-h, 305px) + 58px); pointer-events: none; will-change: transform; }
+.zh-fig { position: absolute; inset: 0 0 auto; height: var(--zh-h, 305px); perspective: 900px; animation: zh-float 7s ease-in-out infinite alternate; }
+/* his figure: the cut-out clip on a canvas (his still picture until it draws), a cyan rim of light that follows his outline */
+.zh-body { position: absolute; inset: 0; z-index: 1; pointer-events: auto; cursor: pointer; transform-origin: 50% 100%; will-change: transform; transition: opacity .5s;
+  filter: drop-shadow(0 0 1px rgba(170, 242, 255, .9)) drop-shadow(0 0 10px rgba(95, 224, 255, .45)) drop-shadow(0 14px 18px rgba(0, 0, 0, .35)); }
+.zh-body img, .zh-body canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.zh-body canvas { display: none; }
+.zh-body.on canvas { display: block; }
+.zh-body.on .zh-still { visibility: hidden; }
+.zh-body .zh-clip { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.zh-body .zh-clip::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
+/* scanlines on his still picture only (the canvas draws its own on him, with the light sweep) */
+.zh-scan { position: absolute; inset: 0; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  background: repeating-linear-gradient(0deg, rgba(120, 230, 255, .14) 0 1px, transparent 1px 3px); }
+.zh-body.on .zh-scan { display: none; }
+.zh.talk .zh-body { filter: drop-shadow(0 0 1px rgba(190, 246, 255, 1)) drop-shadow(0 0 16px rgba(95, 224, 255, .7)) drop-shadow(0 14px 18px rgba(0, 0, 0, .35)); }
+/* the gold corner brackets of the national platforms' panels, around him */
+.zh-fig::before, .zh-fig::after { content: ""; position: absolute; z-index: 3; width: 18px; height: 18px; border: 2px solid var(--gold); filter: drop-shadow(0 0 4px rgba(217, 180, 95, .7)); pointer-events: none; }
+.zh-fig::before { top: 2px; inset-inline-start: 2px; border-inline-end: 0; border-bottom: 0; border-start-start-radius: 10px; }
+.zh-fig::after { bottom: 4px; inset-inline-end: 2px; border-inline-start: 0; border-top: 0; }
+/* the projection: a soft cone of light from the floor ring up behind him */
+.zh-beam { position: absolute; inset: 22% 4% -6px; pointer-events: none; background: radial-gradient(55% 80% at 50% 100%, rgba(95, 224, 255, .3), rgba(95, 224, 255, .07) 55%, transparent 78%); }
 /* the floor light ring under him */
-.zh-ring { position: absolute; left: -14%; right: -14%; bottom: -26px; height: 52px; border-radius: 50%; pointer-events: none;
+.zh-ring { position: absolute; left: 8%; right: 8%; bottom: -24px; height: 48px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, rgba(95, 224, 255, .5), rgba(95, 224, 255, .14) 55%, transparent 72%);
   box-shadow: 0 0 0 1px rgba(95, 224, 255, .5), 0 0 22px rgba(95, 224, 255, .45), inset 0 0 18px rgba(217, 180, 95, .35); animation: zh-ring 3.6s ease-in-out infinite alternate; }
 .zh.glide .zh-ring { box-shadow: 0 0 0 1px rgba(95, 224, 255, .8), calc(var(--zh-dir, 1) * -26px) 0 30px rgba(95, 224, 255, .45), 0 0 26px rgba(95, 224, 255, .6); }
-.zh.glide .zh-frame { opacity: .9; }
-/* he turns toward the table to present the country (the table is on the end side of him) */
-.zh.present .zh-frame { transform: rotateY(14deg); }
-[dir=rtl] .zh.present .zh-frame { transform: rotateY(-14deg); }
+/* the call's frame: nothing until a call opens; then the Anam stream in his place, at his clips' framing (scripts/zayed-clips.py CROP) */
+.zh-frame { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; border-radius: 22px 22px 10px 10px; border: 1px solid transparent; transition: border-color .4s, background .4s, box-shadow .4s; }
+.zh.open .zh-frame { border-color: rgba(95, 224, 255, .5); background: linear-gradient(180deg, rgba(95, 224, 255, .06), rgba(20, 60, 110, .1) 55%, rgba(95, 224, 255, .16));
+  box-shadow: 0 0 28px -6px rgba(95, 224, 255, .55), inset 0 0 46px -16px rgba(95, 224, 255, .5); }
+.zh.open .zh-body { z-index: 1; }
+.zh-media { position: absolute; left: 50%; bottom: 0; height: 100%; aspect-ratio: 3 / 2; transform: translateX(-50%); opacity: 0; transition: opacity .6s;
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.zh-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.zh.live .zh-media { opacity: 1; }
+.zh.live .zh-body { opacity: 0; pointer-events: none; }
+/* his name on a small glass plate at his feet (the faded bottom of his figure, start side), with the voice wave while he speaks */
+.zh-top { position: absolute; z-index: 3; bottom: 6px; inset-inline-start: 6px; display: flex; align-items: center; gap: 7px; padding: 5px 10px 5px 8px; border-radius: 12px; pointer-events: none;
+  background: rgba(3, 12, 28, .62); border: 1px solid rgba(95, 224, 255, .25); backdrop-filter: blur(6px); }
+.zh.open .zh-top { bottom: auto; top: 8px; inset-inline-start: 8px; }   /* the call's frame: the captions take his feet */
+.zh-logo { width: 20px; height: 20px; flex: none; color: var(--gold); filter: drop-shadow(0 0 6px rgba(217, 180, 95, .6)); }
+.zh-top b { display: block; font-size: .95rem; line-height: 1.15; color: #f4fbff; text-shadow: 0 0 12px rgba(95, 224, 255, .7); }
+.zh-top small { display: block; font-size: .6rem; color: var(--blue-2); line-height: 1.3; max-width: 9.5rem; }
+.zh.slim:not(.open) .zh-top small { display: none; }
+.zh-wave { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; width: 0; overflow: hidden; opacity: 0; transition: opacity .3s, width .3s; }
+.zh-wave i { width: 3px; flex: none; height: 30%; border-radius: 2px; background: var(--cyan); animation: zh-wave .9s ease-in-out infinite alternate; }
+.zh-wave i:nth-child(2) { animation-delay: .2s; } .zh-wave i:nth-child(3) { animation-delay: .45s; } .zh-wave i:nth-child(4) { animation-delay: .1s; }
+.zh.talk .zh-wave { opacity: 1; width: 18px; }
 /* the call on the frame: the state chip, the captions, the AI note */
 .zh-call { position: absolute; inset: 0; pointer-events: none; }
-.zh-call .z-state { position: absolute; top: calc(12px + 2.6rem); inset-inline-start: 12px; pointer-events: auto; padding: 3px 10px; border-radius: 999px; background: rgba(3, 12, 26, .78); border: 1px solid var(--cyan-line); }
+.zh-call .z-state { position: absolute; top: 52px; inset-inline-start: 12px; pointer-events: auto; padding: 3px 10px; border-radius: 999px; background: rgba(3, 12, 26, .78); border: 1px solid var(--cyan-line); }
 .zh-wait { position: absolute; inset: 0; display: grid; place-items: center; }
 .zh-low { position: absolute; inset: auto 8px 8px; display: grid; gap: 6px; pointer-events: auto; }
 .zh-cap, .zh-soon { margin: 0; padding: 8px 10px; border-radius: 10px; background: rgba(3, 12, 26, .8); border: 1px solid rgba(95, 224, 255, .22); font-size: .78rem; line-height: 1.6; color: #e6f6ff; backdrop-filter: blur(4px); }
@@ -404,43 +411,43 @@ a { color: var(--accent-2); }
 .z-soon i, .z-error i, .z-busy i { background: var(--gold); }
 .z-warn { margin: 0; padding: 6px 10px; border-radius: 8px; background: rgba(60, 40, 6, .8); font-size: .72rem; color: var(--gold-2); }
 .z-note { margin: 0; padding: 4px 8px; border-radius: 8px; background: rgba(3, 12, 26, .72); font-size: .62rem; line-height: 1.45; color: rgba(214, 228, 245, .9); }
-/* the buttons under the frame */
+/* the buttons under him: the live call and his welcome */
 .zh-ctl { position: absolute; inset: auto 0 0; height: 40px; display: flex; gap: 6px; justify-content: center; pointer-events: auto; }
-.zh-ctl .btn { min-height: 36px; padding: 0 12px; font-size: .78rem; flex: 1 1 auto; white-space: nowrap; }
+.zh-ctl .btn { min-height: 36px; padding: 0 11px; font-size: .76rem; flex: 0 1 auto; white-space: nowrap; }
 .zh-ctl .zh-x { flex: none; width: 36px; padding: 0; }
 .zh-ctl .zh-go { animation: live-glow 2.4s ease-in-out infinite alternate; }
 .zh-ctl .zh-go.soon { animation: none; }
+.btn-hear { border-color: rgba(217, 180, 95, .55); color: var(--gold-2); background: rgba(40, 30, 8, .45); }
+.btn-hear[aria-pressed=true] { border-color: var(--cyan-line); color: #eafcff; background: rgba(19, 48, 95, .6); }
+.j-ctl .btn-hear { display: none; }
 @keyframes live-glow { from { box-shadow: 0 0 14px -6px rgba(95, 224, 255, .6); } to { box-shadow: 0 0 30px -4px rgba(95, 224, 255, .95); } }
 .z-end { background: rgba(170, 40, 50, .6); border-color: rgba(255, 120, 120, .45); }
 @keyframes zh-float { from { translate: 0 0; } to { translate: 0 -5px; } }
-@keyframes zh-breathe { from { scale: 1; } to { scale: 1.014; } }
-@keyframes zh-sweep { 0% { opacity: 0; transform: translateY(-100%); } 8% { opacity: 1; } 40% { opacity: 1; transform: translateY(360%); } 46%, 100% { opacity: 0; transform: translateY(360%); } }
 @keyframes zh-ring { from { opacity: .75; } to { opacity: 1; } }
 @keyframes zh-wave { from { height: 25%; } to { height: 100%; } }
 @media (prefers-reduced-motion: reduce) {
-  .zh-frame, .zh-media, .zh-sweep, .zh-ring, .zh-wave i, .zh-ctl .zh-go { animation: none !important; }
-  .zh-sweep { display: none; }
+  .zh-fig, .zh-ring, .zh-wave i, .zh-ctl .zh-go { animation: none !important; }
 }
 @media (max-width: 760px) {
   .links .btn-live { margin: 8px 0 0; }
-  .j-ctl .btn-live { display: inline-flex; }
-  /* a smaller hologram in a bottom corner: name only */
-  .zh { height: calc(var(--zh-h) + 10px); }
-  .zh-frame { border-radius: 16px 16px 6px 6px; }
-  .zh-fig::before, .zh-fig::after { width: 11px; height: 11px; }
-  .zh-top { padding: 6px 7px 4px; gap: 4px; } .zh-logo { width: 14px; height: 14px; }
-  .zh-top b { font-size: .72rem; } .zh-top small, .zh-wave { display: none; }
-  .zh-ring { bottom: -14px; height: 26px; }
+  .j-ctl .btn-live, .j-ctl .btn-hear:not([hidden]) { display: inline-flex; }
+  /* a smaller figure in a bottom corner: name only */
+  .zh { height: calc(var(--zh-h) + 8px); }
+  .zh-fig::before, .zh-fig::after { width: 10px; height: 10px; }
+  .zh-top { bottom: 0; inset-inline-start: 0; padding: 2px 6px; gap: 4px; border-radius: 8px; } .zh-logo { width: 12px; height: 12px; }
+  .zh-top b { font-size: .66rem; } .zh-top small { display: none; }
+  .zh.talk .zh-wave { width: 14px; height: 10px; }
+  .zh-ring { bottom: -12px; height: 24px; }
   .zh-ctl { display: none; }
-  /* the call, the coming-soon note and the call's end open as a bottom sheet; the same video element, now large */
+  /* the call, the coming-soon note and the call's end open as a bottom sheet; the same figure and video, now large */
   .zh.open { position: fixed; z-index: 46; left: 0; right: 0; bottom: 0; width: auto; height: auto; transform: none !important; padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
     background: rgba(3, 9, 22, .96); border-top: 1px solid var(--cyan-line); border-radius: 20px 20px 0 0; box-shadow: 0 -20px 60px rgba(0, 0, 0, .6); animation: sheetUp .4s cubic-bezier(.2, .8, .2, 1); }
-  .zh.open .zh-fig { position: relative; inset: auto; height: min(62svh, 118vw); }
-  .zh.open .zh-media { width: 150%; }
-  .zh.open .zh-top { padding: 10px 12px; } .zh.open .zh-logo { width: 22px; height: 22px; } .zh.open .zh-top b { font-size: .95rem; } .zh.open .zh-top small { display: block; }
-  .zh.open .zh-ring { display: none; }
+  .zh.open .zh-fig { position: relative; inset: auto; width: min(100%, calc(56svh * 1.1741)); height: auto; aspect-ratio: 580 / 494; margin-inline: auto; animation: none; }
+  .zh.open .zh-top { padding: 6px 10px; } .zh.open .zh-logo { width: 18px; height: 18px; } .zh.open .zh-top b { font-size: .9rem; } .zh.open .zh-top small { display: block; }
+  .zh.open .zh-ring, .zh.open .zh-beam { display: none; }
   .zh.open .zh-ctl { display: flex; position: relative; inset: auto; height: auto; margin-top: 10px; }
-  .zh.open .zh-ctl .btn { min-height: 44px; font-size: .86rem; }
-  .zh.open .zh-ctl .zh-x { width: 44px; }
-  .zh-call .z-state { top: 48px; }
+  .zh.open .zh-ctl .btn { min-height: 44px; font-size: .86rem; flex: 1 1 auto; }
+  .zh.open .zh-ctl .zh-x { width: 44px; flex: none; }
+  .zh.open .zh-ctl .zh-hear { display: none; }
+  .zh-call .z-state { top: 60px; }
 }

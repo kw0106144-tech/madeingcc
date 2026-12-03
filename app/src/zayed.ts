@@ -1,9 +1,10 @@
 // «كلّم زايد مباشرة / Talk to Zayed live»: Zayed's live video call (Anam, the owner's persona «زايد / Zayed») plays inside his
-// own hologram frame beside the map (#zayed, guide.ts), with small controls on the frame: the state chip, mute, end call,
-// captions and the AI note. On a phone the frame opens as a bottom sheet for the call.
+// place beside the map (#zayed, guide.ts): the stream takes the place of his cut-out figure (figure.ts), at the same framing, inside
+// a hologram frame with small controls: the state chip, mute, end call, captions and the AI note. On a phone the frame opens as a
+// bottom sheet for the call. Under him (desktop) the row also holds «▶ اسمع زايد / Hear Zayed», his recorded welcome (main.ts).
 // The page asks /api/zayed/session (a Cloudflare Pages Function, functions/_lib/zayed.js) for a short-lived session token;
-// the Anam API key never reaches the browser. Without the key (or without the function, as in `npm run preview`) the frame
-// keeps his photo, the buttons read «زايد المباشر قريباً / Live Zayed coming soon» and the text assistant is offered instead.
+// the Anam API key never reaches the browser. Without the key (or without the function, as in `npm run preview`) he stays
+// as he is (his clips), the buttons read «زايد المباشر قريباً / Live Zayed coming soon» and the text assistant is offered instead.
 // The Anam SDK is a separate chunk, loaded only when a call starts.
 import { t, onLang } from "./i18n";
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -23,7 +24,7 @@ let avail: Avail = "unknown", phase: Phase = "idle", muted = false, micDenied = 
 let client: AnamClientLike | null = null, callId = 0;
 let capPersona = "", capUser = "";
 let root: HTMLElement, callEl: HTMLElement, ctlEl: HTMLElement, video: HTMLVideoElement;
-let hooks: { onOpen(): void; onClose(): void; openChat(): void };
+let hooks: { onOpen(): void; onClose(): void; onLive(on: boolean): void; openChat(): void; hear(): "off" | "ready" | "playing" };
 
 /* the button used in the hero strip (phones), on Zayed's frame, in each country panel and in the assistant section */
 export function liveButton(extra = "") {
@@ -35,7 +36,7 @@ function relabel() {
     b.classList.toggle("soon", avail === "off");
     const s = b.querySelector(".zl-txt"); if (s) s.textContent = avail === "off" ? t("zayedSoon") : t("zayedLive");
   });
-  root.querySelector<HTMLImageElement>(".zh-photo")?.setAttribute("alt", t("zAlt"));
+  root.querySelector<HTMLImageElement>(".zh-still")?.setAttribute("alt", t("zAlt"));
 }
 
 /* is the live call available? GET answers without making a token; 503 zayed_off, a 404 or a network error = coming soon */
@@ -68,9 +69,20 @@ export function initZayed(el: HTMLElement, h: typeof hooks) {
   onLang(() => { relabel(); render(); });
 }
 export function isOpen() { return !!root && phase !== "idle"; }
+/* the row under him changes with his welcome (playing or not) */
+export function refreshCtl() { render(); }
+/* «▶ اسمع زايد / ■ إيقاف الترحيب»: under him and in the hero strip (phones) */
+export function hearButton(extra = "") {
+  const st = hooks ? hooks.hear() : "off";
+  if (st === "off") return "";
+  const on = st === "playing";
+  return `<button type="button" class="btn btn-hear ${extra}" data-act="hear" aria-pressed="${on}" title="${esc(t("zHearTitle"))}"><span aria-hidden="true">${on ? "■" : "▶"}</span> <span class="zw-txt">${esc(on ? t("zHearStop") : t("zHear"))}</span></button>`;
+}
 
 function setPhase(p: Phase) {
   const was = phase; phase = p; render();
+  if (was !== "live" && p === "live") hooks.onLive(true);
+  if (was === "live" && p !== "live") hooks.onLive(false);
   if (was === "idle" && p !== "idle") hooks.onOpen();
   if (was !== "idle" && p === "idle") hooks.onClose();
 }
@@ -132,7 +144,7 @@ async function end(silent = false) {
   const c = client; client = null;
   if (c) { try { await c.stopStreaming(); } catch { /* already closed */ } }
   video.srcObject = null;
-  if (phase === "live" || phase === "connecting") { if (silent) phase = "ended"; else setPhase("ended"); }
+  if (phase === "live" || phase === "connecting") { const wasLive = phase === "live"; if (silent) { phase = "ended"; if (wasLive) hooks.onLive(false); } else setPhase("ended"); }
 }
 function toggleMute() {
   muted = !muted;
@@ -163,7 +175,7 @@ function render() {
       ${micDenied ? `<p class="z-warn">${esc(t("zMicDenied"))}</p>` : ""}
       ${phase !== "soon" ? `<p class="z-note">${esc(t("zNote"))}</p>` : ""}</div>`;
   const x = `<button type="button" class="btn btn-ghost zh-x" data-z="close" aria-label="${esc(t("close"))}">✕</button>`;
-  ctlEl.innerHTML = phase === "idle" ? liveButton("zh-go")
+  ctlEl.innerHTML = phase === "idle" ? liveButton("zh-go") + hearButton("zh-hear")
     : phase === "soon" ? `<button type="button" class="btn btn-gold" data-z="chat">✦ ${esc(t("zOpenChat"))}</button>${x}`
     : inCall ? `<button type="button" class="btn" data-z="mute" aria-pressed="${muted}">${muted ? "🎙️ " + esc(t("zUnmute")) : "🔇 " + esc(t("zMute"))}</button><button type="button" class="btn z-end" data-z="end">⏹ ${esc(t("zEnd"))}</button>`
     : `<button type="button" class="btn btn-gold" data-z="start">🎥 ${esc(t("zStart"))}</button><button type="button" class="btn btn-ghost" data-z="chat">✦</button>${x}`;
