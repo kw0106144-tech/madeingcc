@@ -20,6 +20,9 @@ The owner created the persona in Anam on 2026-12-03:
 | When | Field | updatedAt before → after |
 |---|---|---|
 | 2026-12-03 | systemPrompt only (expectedUpdatedAt) | 2026-12-03T13:37:38.876Z → 2026-12-03T13:40:40.759Z |
+| 2026-12-03 16:18 UTC | systemPrompt + initialMessage (expectedUpdatedAt; owner «APPROVE ALL»: one greeting everywhere) | 2026-12-03T13:46:05.782Z → 2026-12-03T16:18:56.110Z |
+
+Note: a save in Anam Lab at 13:46:05Z (the owner's voice change) had put back the owner's earlier prompt ("Made in Gulf", the old platform names) over the 13:40 change. The 16:18 update restores `system-prompt.md` word for word and sets `initialMessage` to its OPENING GREETING, the same text as the page clip. The previous initialMessage is in `archive/initial-message-2026-12-03.v1.txt`. Voice (`f1da0427-…`, speed 0, no options), avatar, LLM, tools and `skipGreeting` untouched. Before editing ZAYED in Anam Lab, reload the page there, or Lab saves its old copy over this.
 
 Rollback: send the owner's original prompt as systemPrompt with expectedUpdatedAt set to the "after" value. Its text is in the Anam session history of this change; it is the same as `system-prompt.md` minus the changes above.
 
@@ -48,9 +51,8 @@ His figure on the page is made from his own Anam renders, like Reem's and Sheikh
 - Made with `personaId` only: the persona's own avatar and voice (voice "ZAYED" `f1da0427-…`, Cartesia sonic-3.6) and voice speed exactly as
   the owner set them. No voice id, voice options or speed were passed, and no persona, voice or avatar was changed. Nothing was deleted.
 - The script is the four paragraphs of «OPENING GREETING» in `system-prompt.md`, word for word. Note: the persona on Anam reads
-  2026-12-03T13:46:05Z and its live prompt holds the owner's earlier greeting text («منظومة صنع في الخليج»، «منصاتنا الوطنية الست»), not
-  the one in `system-prompt.md`; the clip follows `system-prompt.md`. Its `initialMessage` (the live call's greeting) is a third text.
-  Nothing on Anam was changed for this.
+  2026-12-03T13:46:05Z held the owner's earlier greeting text; at 16:18 UTC (owner «APPROVE ALL») its prompt and `initialMessage` were set
+  to the clip's text, so the page, the clip and the live call now say the same greeting.
 - Only one avatar video was made (the idle loop is the avatar's own idle video). The render stays in the Anam organisation (no
   retention limit was set); it can be deleted there only with the owner's word.
 
