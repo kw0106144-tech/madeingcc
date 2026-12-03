@@ -129,21 +129,17 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
   const ce = new THREE.BufferGeometry(); ce.setAttribute("position", new THREE.Float32BufferAttribute(ctxEdge, 3));
   scene.add(new THREE.LineSegments(ce, new THREE.LineBasicMaterial({ color: 0x4f6a96, transparent: true, opacity: 0.35 })));
 
-  /* water and neighbour labels (names only: the neighbours are context, not part of the platform) */
-  const extra: Array<{ el: HTMLElement; pos: THREE.Vector3; key?: "gulf" | "redSea" | "arabianSea"; ar?: string; en?: string }> = [];
+  /* water labels */
+  const extra: Array<{ el: HTMLElement; pos: THREE.Vector3; key: "gulf" | "redSea" | "arabianSea" }> = [];
   ([["gulf", 51.6, 27.4], ["redSea", 38.2, 20.6], ["arabianSea", 60.2, 17.2]] as const).forEach(([k, lo, la]) => {
     const el = document.createElement("span"); el.className = "wlabel"; labelsEl.appendChild(el);
     const [x, z] = project(lo, la); extra.push({ el, pos: new THREE.Vector3(x, 0.05, z), key: k });
   });
-  const CTX_LABELS: Array<[string, string, number, number]> = [["العراق", "Iraq", 44.2, 32.6], ["إيران", "Iran", 54.5, 31.2], ["الأردن", "Jordan", 36.6, 30.9], ["اليمن", "Yemen", 46.5, 15.6], ["مصر", "Egypt", 32.8, 26.8]];
-  CTX_LABELS.forEach(([ar, en, lo, la]) => {
-    const el = document.createElement("span"); el.className = "clabel"; labelsEl.appendChild(el);
-    const [x, z] = project(lo, la); extra.push({ el, pos: new THREE.Vector3(x, CTX_DEPTH + 0.05, z), ar, en });
-  });
+  // no neighbouring country is labelled (docs/MADE_IN_GCC_ARCHITECTURE.md §7.1, boundary policy)
   function relabel() {
     const ar = getLang() === "ar";
     countries.forEach((c) => { const m = COUNTRIES.find((x) => x.code === c.code)!; c.label.textContent = m.short[ar ? 0 : 1]; c.label.setAttribute("aria-label", t("selectCountry", { c: m.short[ar ? 0 : 1] })); });
-    extra.forEach((x) => { x.el.textContent = x.key ? t(x.key) : (ar ? x.ar : x.en) || ""; });
+    extra.forEach((x) => { x.el.textContent = t(x.key); });
   }
   relabel();
 

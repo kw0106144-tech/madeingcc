@@ -1,0 +1,283 @@
+{
+ "_note": "Made in GCC plans (owner decision 2026-12-03, docs/OWNER-DECISIONS.md #2): a copy of madeinuaegate/config/plans.json with «الإمارات / UAE» changed to «الخليج / GCC» and nothing else (a scope line that became a repeat of the line before it is kept once). Fees are yearly in AED, VAT not included (5% added on the invoice). The advisor name «سلطان» is the UAE platform's and is kept as in the source until the owner names the GCC advisor.",
+ "vat_note_ar": "درهم سنوياً · غير شامل ضريبة القيمة المضافة",
+ "vat_note_en": "AED a year · VAT not included",
+ "gates": {
+  "tenders": 2,
+  "rfq": 2,
+  "products": 2,
+  "awards": 2,
+  "winners": 2,
+  "projects": 2,
+  "procurement": 2,
+  "leads": 2,
+  "radar": 4,
+  "intl": 3,
+  "export": 4
+ },
+ "plans": [
+  {
+   "key": "profile",
+   "lv": 1,
+   "fee": 4000,
+   "products": 0,
+   "markets": [],
+   "sultan": false,
+   "ar": "تسجيل بيانات الشركة فقط",
+   "en": "Company data only",
+   "for_ar": "بروفايل للشركة فقط: ظهور الشركة في الدليل وفي نتائج البحث (الاسم والشعار ونبذة تعريفية وبيانات التواصل الرسمية)",
+   "for_en": "A company profile only: the company in the directory and in search results (name, logo, short description and official contact details)",
+   "scope_ar": [],
+   "scope_en": [],
+   "products_ar": "بدون منتجات",
+   "products_en": "No products",
+   "inherits_ar": "",
+   "inherits_en": "",
+   "features_ar": [
+    "ظهور الشركة في الدليل وفي نتائج البحث",
+    "الاسم والشعار ونبذة تعريفية وبيانات التواصل الرسمية"
+   ],
+   "features_en": [
+    "The company in the directory and in search results",
+    "Name, logo, short description and official contact details"
+   ],
+   "not_ar": [],
+   "not_en": []
+  },
+  {
+   "key": "basic",
+   "lv": 2,
+   "fee": 10000,
+   "products": 20,
+   "markets": [
+    "local",
+    "gulf",
+    "arab"
+   ],
+   "sultan": false,
+   "ar": "الباقة الأساسية",
+   "en": "Basic",
+   "for_ar": "للمصانع الصغيرة والمتوسطة لعرض المنتجات واستقبال الطلبات في سوق الخليج",
+   "for_en": "For small and medium factories to show their products and receive requests in the GCC market",
+   "scope_ar": [
+    "🌍 الخليج",
+    "🌍 الدول العربية"
+   ],
+   "scope_en": [
+    "🌍 GCC",
+    "🌍 Arab countries"
+   ],
+   "products_ar": "20 منتجاً",
+   "products_en": "20 products",
+   "inherits_ar": "",
+   "inherits_en": "",
+   "features_ar": [
+    "ملف تعريفي للشركة في دليل المصانع",
+    "حتى 20 منتجاً في السوق الإلكتروني",
+    "المناقصات وطلبات الأسعار والشركات الفائزة",
+    "المشاريع والفرص وبيانات الموردين والمقاولين",
+    "الرد على المناقصات وطلبات الأسعار من المنصة",
+    "استقبال طلبات المشترين المطابقة لنشاطك",
+    "تنبيهات وملخصات بالجديد في قطاعك",
+    "فرص أسواق الخليج والدول العربية"
+   ],
+   "features_en": [
+    "A company profile in the factory directory",
+    "Up to 20 products in the online market",
+    "Tenders, RFQs and winning companies",
+    "Projects, opportunities and supplier and contractor data",
+    "Answering tenders and RFQs from the platform",
+    "Receiving the buyer requests that match your activity",
+    "Alerts and summaries of what is new in your sector",
+    "Opportunities in the GCC and Arab markets"
+   ],
+   "not_ar": [
+    "فرص أفريقيا وآسيا وأوروبا",
+    "مستشار الأعمال الذكي «سلطان»"
+   ],
+   "not_en": [
+    "Africa, Asia and Europe opportunities",
+    "«Sultan», the smart business advisor"
+   ]
+  },
+  {
+   "key": "premium",
+   "lv": 3,
+   "fee": 25000,
+   "products": 80,
+   "markets": [
+    "local",
+    "gulf",
+    "arab",
+    "africa",
+    "asia",
+    "europe"
+   ],
+   "sultan": false,
+   "ar": "الباقة المميزة",
+   "en": "Premium",
+   "for_ar": "للمصانع ذات حضور أقوى في الأسواق الخليجية والدول العربية",
+   "for_en": "For factories with a stronger presence in the GCC and Arab markets",
+   "scope_ar": [
+    "🌍 الخليج",
+    "🌍 الخليج والدول العربية",
+    "🌍 أفريقيا وآسيا وأوروبا"
+   ],
+   "scope_en": [
+    "🌍 GCC",
+    "🌍 GCC and Arab countries",
+    "🌍 Africa, Asia and Europe"
+   ],
+   "products_ar": "80 منتجاً",
+   "products_en": "80 products",
+   "inherits_ar": "كل مزايا الباقة الأساسية، بالإضافة إلى:",
+   "inherits_en": "Everything in Basic, plus:",
+   "features_ar": [
+    "حتى 80 منتجاً في السوق الإلكتروني",
+    "كل الفرص والبيانات في أسواق الخليج والدول العربية",
+    "أولوية في توزيع طلبات المشترين",
+    "أولوية في نتائج البحث والمناقصات",
+    "بانر إعلاني يظهر بالتناوب",
+    "شعار الشركة أسفل صفحات المنتجات",
+    "فرص أفريقيا وآسيا وأوروبا",
+    "أولوية في الطلبات والظهور محلياً وخليجياً"
+   ],
+   "features_en": [
+    "Up to 80 products in the online market",
+    "All opportunities and data in the GCC and Arab markets",
+    "Priority in the distribution of buyer requests",
+    "Priority in search and tender results",
+    "A rotating advertising banner",
+    "The company logo under product pages",
+    "Africa, Asia and Europe opportunities",
+    "Priority in requests and visibility locally and in the GCC"
+   ],
+   "not_ar": [
+    "مستشار الأعمال الذكي «سلطان»",
+    "دليل المصدّرين على المنصة"
+   ],
+   "not_en": [
+    "«Sultan», the smart business advisor",
+    "The platform's exporters directory"
+   ]
+  },
+  {
+   "key": "partner",
+   "lv": 4,
+   "fee": 50000,
+   "products": 200,
+   "markets": [
+    "local",
+    "gulf",
+    "arab",
+    "africa",
+    "asia",
+    "europe",
+    "world"
+   ],
+   "sultan": true,
+   "ar": "باقة الشريك الأساسي",
+   "en": "Core Partner",
+   "for_ar": "للشركات الكبرى المستعدة للتوسع إقليمياً",
+   "for_en": "For large companies ready to expand regionally",
+   "scope_ar": [
+    "🌍 الخليج",
+    "🌍 الخليج والدول العربية",
+    "🌐 آسيا وأوروبا ودول العالم"
+   ],
+   "scope_en": [
+    "🌍 GCC",
+    "🌍 GCC and Arab countries",
+    "🌐 Asia, Europe and the world"
+   ],
+   "products_ar": "200 منتج",
+   "products_en": "200 products",
+   "inherits_ar": "كل مزايا الباقة المميزة، بالإضافة إلى:",
+   "inherits_en": "Everything in Premium, plus:",
+   "features_ar": [
+    "حتى 200 منتج في السوق الإلكتروني",
+    "مستشار الأعمال الذكي للصفقات «سلطان»",
+    "متابعة يومية للصفقات وصياغة التعاقدات",
+    "حضور فعاليات المنصة واتحاد الصناعات الخليجي",
+    "شهادة «شريك أساسي» وشعار الشركة على المنصة",
+    "بانر في الصفحة الرئيسية",
+    "إدراج في دليل المصدّرين على المنصة",
+    "فرص آسيا وأوروبا ودول العالم",
+    "صفة المورد المفضل محلياً وإقليمياً"
+   ],
+   "features_en": [
+    "Up to 200 products in the online market",
+    "«Sultan», the smart business advisor for deals",
+    "Daily follow-up of deals and drafting of contracts",
+    "Attending the platform's and the GCC Industries Federation's events",
+    "The «Core Partner» certificate and the company logo on the platform",
+    "A banner on the home page",
+    "Listing in the platform's exporters directory",
+    "Asia, Europe and world opportunities",
+    "Preferred-supplier status locally and regionally"
+   ],
+   "not_ar": [
+    "منتجات غير محدودة وبانر حصري في كل الصفحات"
+   ],
+   "not_en": [
+    "Unlimited products and an exclusive banner on every page"
+   ]
+  },
+  {
+   "key": "strategic",
+   "lv": 5,
+   "fee": 100000,
+   "products": null,
+   "markets": [
+    "local",
+    "gulf",
+    "arab",
+    "africa",
+    "asia",
+    "europe",
+    "world"
+   ],
+   "sultan": true,
+   "ar": "باقة الشريك الاستراتيجي",
+   "en": "Strategic Partner",
+   "for_ar": "للشركات القابضة والمصدّرين الكبار",
+   "for_en": "For holding companies and major exporters",
+   "scope_ar": [
+    "🌍 الخليج",
+    "🌍 الخليج والدول العربية",
+    "🌐 كل الأسواق: آسيا وأوروبا وأفريقيا"
+   ],
+   "scope_en": [
+    "🌍 GCC",
+    "🌍 GCC and Arab countries",
+    "🌐 Every market: Asia, Europe and Africa"
+   ],
+   "products_ar": "منتجات غير محدودة",
+   "products_en": "Unlimited products",
+   "inherits_ar": "كل مزايا الشريك الأساسي، بالإضافة إلى:",
+   "inherits_en": "Everything in Core Partner, plus:",
+   "features_ar": [
+    "منتجات غير محدودة",
+    "كل الفرص والبيانات في كل الأسواق: آسيا وأوروبا وأفريقيا",
+    "مستشار الأعمال سلطان للصفقات",
+    "بانر حصري للشريك الاستراتيجي في كل الصفحات",
+    "تكريم من اتحاد الصناعات لدول مجلس التعاون الخليجي",
+    "دعوات للمعارض والمؤتمرات الصناعية في الخليج والخارج",
+    "الصفوف الأولى في الفعاليات واللقاءات",
+    "أعلى مستويات الظهور والثقة المؤسسية في كل الأسواق"
+   ],
+   "features_en": [
+    "Unlimited products",
+    "All opportunities and data in every market: Asia, Europe and Africa",
+    "Sultan, the business advisor for deals",
+    "An exclusive Strategic Partner banner on every page",
+    "Recognition from the Federation of GCC Industries",
+    "Invitations to industrial exhibitions and conferences in the GCC and abroad",
+    "The front rows at events and meetings",
+    "The highest visibility and institutional trust in every market"
+   ],
+   "not_ar": [],
+   "not_en": []
+  }
+ ]
+}

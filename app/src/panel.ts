@@ -54,6 +54,7 @@ export function oppCard(code: Code, o: { kind: string; title_ar: string; title_e
   const open = isOpen(code, o.closing);
   return `<a class="card" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">
     <h4><span class="kind">${esc(o.kind === "tender" ? t("tender") : t("rfq"))}</span>${esc(tx(o.title_ar, o.title_en))}</h4>
+    <span class="lock">🔒 ${esc(t("membersOnly"))}</span>
     <div class="meta">${o.sector_ar ? `<span>🏷️ ${esc(tx(o.sector_ar, o.sector_en))}</span>` : ""}<span>📍 ${esc(tx(o.city_ar, o.city_en))}</span>
     <span class="${open ? "" : "closed"}">⏳ ${esc(open ? t("closes") : t("closedNow"))}: ${esc(fmtDate(o.closing))}</span></div>
     <span class="go">${esc(t("openOn", { p: platform }))}</span></a>`;
@@ -65,8 +66,9 @@ function tenders(d: LiveCountry, code: Code) {
     ${c.open_rfqs ? "" : `<p class="note">${esc(t("noRfqs"))}</p>`}</div>`;
   if (d.samples) {
     const list = d.samples.opportunities.filter((o) => isOpen(code, o.closing));
-    h += `<div class="sec"><h3>${esc(t("sampleOpps"))}</h3><div class="cards">${list.map((o) => oppCard(code, o, platformName(d))).join("")}</div><p class="note">🔒 ${esc(t("membersNote"))}</p></div>`;
+    h += `<div class="sec"><h3>${esc(t("sampleOpps"))}</h3><div class="cards">${list.map((o) => oppCard(code, o, platformName(d))).join("")}</div><p class="note">🔒 ${esc(t("membersNote"))}</p><div class="links"><button type="button" class="btn btn-gold" data-act="plans">${esc(t("menuPlans"))}</button></div></div>`;
   } else h += `<p class="note">${esc(t("noSamplesText"))}</p>`;
+  if (!d.samples) h += `<p class="note">🔒 ${esc(t("membersCta"))}</p><div class="links"><button type="button" class="btn btn-gold" data-act="plans">${esc(t("menuPlans"))}</button></div>`;
   h += `<div class="sec"><div class="links">${ext(d.links.tenders, t("linkTenders"))}${ext(d.links.rfqs, t("linkRfqs"))}${ext(d.links.projects, t("linkProjects"))}${ext(d.links.factories, t("linkFactories"))}</div></div>`;
   h += `<div class="sec"><div class="links">${ext(GCC_TENDERS, t("gccTenders"), "btn btn-ghost")}</div><p class="note">${esc(t("gccTendersNote"))}</p></div>`;
   return h;
