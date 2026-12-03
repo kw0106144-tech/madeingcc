@@ -98,6 +98,10 @@ a { color: var(--accent-2); }
 .bars li.on .bn { color: var(--gold-2); }
 
 /* the guide's name plate and the speech bubble */
+/* a still of the guide where he will stand, shown while his model loads (guide.ts) */
+.guide-poster { position: absolute; bottom: 2px; inset-inline-start: 18px; height: calc(70% + 22px); width: auto; z-index: 5; pointer-events: none; opacity: .8; animation: poster-pulse 1.8s ease-in-out infinite alternate; }
+@keyframes poster-pulse { from { opacity: .55; } to { opacity: .85; } }
+@media (prefers-reduced-motion: reduce) { .guide-poster { animation: none; } }
 .guide-tag { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; padding: 3px 12px; border-radius: 999px; border: 1px solid var(--cyan-line); background: rgba(3, 12, 26, .72); color: #dffaff; font-size: .74rem; white-space: nowrap; box-shadow: 0 0 16px -4px rgba(95, 224, 255, .6); will-change: transform; }
 
 /* ---------- sheets: country panel + chat ---------- */
@@ -327,6 +331,7 @@ a { color: var(--accent-2); }
   .subs.dup { opacity: 0 !important; }   /* the bubble already shows the line; the bar stays for screen readers */
   .bubble { max-width: 210px; font-size: .8rem; padding: 8px 11px; }
   .guide-tag { font-size: .62rem; padding: 2px 8px; }
+  .guide-poster { bottom: 0; inset-inline-start: -12px; height: calc(44% + 14px); }
   .notice { top: 8px; font-size: .74rem; }
   .mlabel { font-size: 13px; } .mlabel.small { font-size: 11px; } .mlabel.sel { font-size: 15px; }
   .g-cards, .cgrid { grid-template-columns: 1fr; padding-inline: 12px; }

@@ -61,7 +61,7 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
   renderer.toneMappingExposure = 1.0;
   renderer.setClearColor(0x000000, 0);
   renderer.shadowMap.enabled = true;            // only the guide's key light casts shadows (onto its own floor)
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   container.appendChild(renderer.domElement);
   renderer.domElement.tabIndex = -1;
 
@@ -91,6 +91,24 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
     c.forEach(([x, z]) => { top.push(x, y0, z); bot.push(x, y1, z); });
     for (const p of [top, bot]) { const g = new LineGeometry(); g.setPositions(p); scene.add(new Line2(g, frameMat)); }
     for (let i = 0; i < 4; i++) { const g = new LineGeometry(); g.setPositions([c[i][0], y0, c[i][1], c[i][0], y1, c[i][1]]); scene.add(new Line2(g, frameMat)); }
+  }
+  // the console under the terrain block: a dark octagonal table with lit edges (the reference's holographic map table)
+  {
+    const m = 1.3, c = 3.2, x0 = fx0 - m, x1 = fx1 + m, z0 = fz0 - m, z1 = fz1 + m;
+    const oct = [[x0 + c, z0], [x1 - c, z0], [x1, z0 + c], [x1, z1 - c], [x1 - c, z1], [x0 + c, z1], [x0, z1 - c], [x0, z0 + c]];
+    const sh = new THREE.Shape(); oct.forEach(([x, z], i) => (i ? sh.lineTo(x, -z) : sh.moveTo(x, -z)));
+    const TOP = -0.64, DEPTH = 1.5;
+    const g = new THREE.ExtrudeGeometry(sh, { depth: DEPTH, bevelEnabled: true, bevelSize: 0.18, bevelThickness: 0.12, bevelSegments: 2 });
+    g.rotateX(-Math.PI / 2); g.translate(0, TOP - DEPTH - 0.12, 0);
+    const con = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x060b16, roughness: 0.38, metalness: 0.75 }));
+    scene.add(con);
+    const ring = (y: number, grow: number, mat: LineMaterial) => {
+      const pts: number[] = []; [...oct, oct[0]].forEach(([x, z]) => { const dx = x - FCX, dz = z - FCZ, l = Math.hypot(dx, dz) || 1; pts.push(x + (dx / l) * grow, y, z + (dz / l) * grow); });
+      const lg = new LineGeometry(); lg.setPositions(pts); scene.add(new Line2(lg, mat));
+    };
+    const rimMat = new LineMaterial({ color: COL.cyan.clone().multiplyScalar(2.2).getHex(), linewidth: 2.2, transparent: true, opacity: 0.95, resolution: res });
+    const goldMat = new LineMaterial({ color: new THREE.Color(0xd9b45f).multiplyScalar(1.6).getHex(), linewidth: 1.4, transparent: true, opacity: 0.8, resolution: res });
+    ring(TOP + 0.02, 0.22, rimMat); ring(TOP - 0.55, 0.3, goldMat); ring(TOP - DEPTH - 0.1, 0.25, rimMat);
   }
   const grid: number[] = [];
   for (let lo = 32.5; lo < 64; lo += 2.5) { const a = project(lo, TEX_FRAME[1]), b = project(lo, TEX_FRAME[3]); grid.push(a[0], 0, a[1], b[0], 0, b[1]); }
@@ -289,8 +307,8 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
       c.top.color.copy(sel ? (eco === "made" ? COL.topSelMade : COL.topSelTend) : hov ? COL.topHover : COL.top);
       // the city lights (Black Marble) glow gold; the selected country's cities light up
       c.top.emissive.copy(sel && eco === "tenders" ? COL.lightsT : COL.lights);
-      c.top.emissiveIntensity = texReady ? (sel ? 3.2 : hov ? 1.6 : 1.0) : sel ? 0.12 : 0;
-      c.edgeMat.color.copy(sel ? (eco === "made" ? COL.gold2 : COL.blue2) : hov ? COL.gold2 : COL.gold).multiplyScalar(sel ? 1.9 : 1.35);
+      c.top.emissiveIntensity = texReady ? (sel ? 1.15 : hov ? 1.3 : 1.0) : sel ? 0.12 : 0;
+      c.edgeMat.color.copy(sel ? (eco === "made" ? COL.gold2 : COL.blue2) : hov ? COL.gold2 : COL.gold).multiplyScalar(sel ? 1.45 : 1.35);
       c.edgeMat.linewidth = sel ? 2.6 : hov ? 2 : 1.4;
       c.side.emissive.set(sel ? (eco === "tenders" ? "#1a4f99" : "#8a6420") : "#3a2a0a");
       c.liftTo = sel ? 0.2 : hov ? 0.06 : 0;
@@ -299,7 +317,7 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
     countries.forEach((c) => { c.label.classList.toggle("on", c.code === hovered); c.label.classList.toggle("sel", c.code === selected); });
     capObjs.forEach((o) => { const sel = o.code === selected; o.beam.scale.y = sel ? 1.1 : 0.42; o.ring.scale.setScalar(sel ? 1.6 : 1); });
     const s = countries.find((c) => c.code === selected);
-    if (s) { glow.position.copy(s.labelPos).setY(1.6); glow.color.copy(eco === "made" ? COL.gold : COL.blue); glow.intensity = 7; } else glow.intensity = 0;
+    if (s) { glow.position.copy(s.labelPos).setY(1.6); glow.color.copy(eco === "made" ? COL.gold : COL.blue); glow.intensity = 3.2; } else glow.intensity = 0;
     layoutPins();
   }
   style();
@@ -381,7 +399,7 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
   let raf = 0, last = performance.now(), time = 0, first = true;
   function frame(now = performance.now()) {
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(Math.max(0, (now - last) / 1000), 0.05); last = now; time += dt;
+    const dt = Math.min(Math.max(0, (now - last) / 1000), DT_CAP); last = now; time += dt;
     if (flight) {
       flight.t += dt / flight.d;
       const k = ease(Math.min(1, flight.t));
@@ -440,6 +458,9 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
     dispose() { cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); composer?.dispose(); renderer.dispose(); renderer.domElement.remove(); labelsEl.innerHTML = ""; },
   };
 }
+
+// the longest step of one frame (a slow frame does not make things jump); ?dtcap= raises it for software-rendered screenshots
+const DT_CAP = Math.min(0.5, Math.max(0.05, Number(new URLSearchParams(location.search).get("dtcap")) || 0.05));
 
 /* WebGL available and the device not too weak for the 3D scene? */
 export function canRun3D(): boolean {

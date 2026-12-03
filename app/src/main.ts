@@ -56,9 +56,9 @@ function lineFor(c: Code): Line {
 
 /* ---------- layout: what covers the map (the guide on the start side, the panel or the holo panels on the end side) ---------- */
 function guideLane() {
-  // the width the standing guide needs (guide.ts: 0.36 × his height; 66 % of the canvas on desktop, 42 % on a phone) + margins
+  // the width the standing guide needs (guide.ts: 0.3 × his height; 70 % of the canvas on desktop, 44 % on a phone) + margins
   const h = stage.clientHeight || 600;
-  return phone() ? Math.round(0.36 * 0.42 * h * 0.6) : Math.round(0.36 * 0.66 * h + 34 + 12);
+  return phone() ? Math.round(0.3 * 0.44 * h * 0.6) : Math.round(0.3 * 0.7 * h + 44 + 16);
 }
 function placePanel() {
   // the phone shows the country window in the page flow, under the map; a laptop shows it over the map's end side
@@ -169,13 +169,14 @@ function pins(): Partial<Record<Code, Pin[]>> {
 function ensureGuide(): Promise<void> {
   if (!map3) return Promise.resolve();
   if (!guideLoading) {
-    const m = map3;
+    const m = map3, poster = $<HTMLImageElement>("#guide-poster");
+    poster.hidden = false;
     guideLoading = import("./guide").then(({ createGuide }) => createGuide(m, { reducedMotion, phone })).then((g) => {
       if (map3 !== m) return;
       guide = g;
       if (state.selected) g.walkBeside(m.countryRect(state.selected));
       m.addTick(placeBubble);
-    }).catch((e) => { console.warn("guide not loaded", e); });
+    }).catch((e) => { console.warn("guide not loaded", e); }).finally(() => { poster.hidden = true; });
   }
   return guideLoading;
 }
@@ -200,7 +201,7 @@ function show3d(): boolean {
   }
 }
 function show2d() {
-  map3?.dispose(); map3 = null; guide = null; guideLoading = null; bubble.hidden = true; tag.hidden = true; subsEl.classList.remove("dup");
+  map3?.dispose(); map3 = null; guide = null; guideLoading = null; bubble.hidden = true; tag.hidden = true; $("#guide-poster").hidden = true; subsEl.classList.remove("dup");
   $("#map3d").hidden = true; $("#labels").hidden = true;
   const host = $("#map2d"); host.hidden = false; host.innerHTML = "";
   map2 = createMap2D(host, geo, reducedMotion);
