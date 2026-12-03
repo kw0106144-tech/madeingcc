@@ -1,135 +1,94 @@
-// «زايد / Zayed», the one guide of the page: the owner's own photoreal Anam avatar, cut out of his office and standing on the page
-// beside the map table like Reem and Sheikha stand on the national platforms' pages. His figure moves by itself (figure.ts: his
-// avatar's idle loop, and his welcome with his own voice), and as projected light: a cyan edge, scanlines and a light sweep on him
-// only, gold corner brackets, a cone of light from a floor ring.
-// He walks: when a country is picked he goes along the table edge to that country's side, with a step's bob and sway, turned
-// toward where he goes, then turns toward the table to present it. The speech bubble comes from his head.
-// His live call (zayed.ts) plays the Anam video stream in his place (#zayed-video, the same framing as his clips).
-// Desktop: about a quarter of the stage width on the start side. Phone: a smaller figure in a bottom corner, never over the
-// selected country. It is HTML over the map, so it is the same in the 3D view and the 2D fallback. Reduced motion: his still
-// picture, and he moves to a place at once.
-import type { Rect } from "./map3d";
+// «زايد / Zayed», the one guide of the page: the owner's own photoreal Anam avatar, standing behind the map table with the GCC map
+// on the table top in front of him (owner, 2026-12-03: «عايز زايد واقف وقدامه طربيزه والطربيزه عليها الخريطه»).
+//   3D (map3d.ts + presenter.ts): he is a plane in the scene behind the table's far edge; the table hides his lower body. This file
+//   keeps the HTML that goes with him over his projected place: the hit area (a tap on him = «▶ اسمع زايد»), his name plate, the
+//   live call's state and captions beside him, and the row of buttons on the table's front (the live call, his welcome).
+//   2D (no WebGL, a low-end device, reduced motion, or the menu's choice): a static layered version: his picture (figure.ts' canvas
+//   or his still) behind a 2D map card styled as the table top (map2d.ts), his bottom hidden by the card.
+// The speech bubble comes from his head (main.ts). On a phone the buttons are in the hero strip; during a call its controls run
+// along the bottom of the map.
+import type { MapApi, Rect } from "./map3d";
+import type { Code } from "./countries";
+import { FIG_AR } from "./presenter";
 
 export interface GuideApi {
-  walkBeside(r: Rect | null): Promise<void>;   // walk along the table edge to stand beside a screen rectangle (a country); null = home
-  gesture(): Promise<void>;                     // turn toward the table and present the country
+  attach(m: MapApi | null): void;                              // the 3D scene, or null for the 2D layered view
+  present(c: Code | null, o?: { duration?: number }): Promise<void>;   // the shot of a country (he slides toward it); null = home
+  gesture(c: Code | null): void;                               // he turns toward the country he presents
   talking(on: boolean): void;
-  head(): { x: number; y: number };             // stage px, just above his head (the speech bubble's tail)
-  rect(): Rect;                                 // stage px of his figure
-  lane(): number;                               // the width his home place takes on the start side (the map's inset)
+  head(): { x: number; y: number };                            // stage px, just above his head (the speech bubble's tail)
+  rect(): Rect;                                                // stage px of what shows of him
   isWalking(): boolean;
   stop(): void;
-  onFrame(f: () => void): void;                 // called on every animation frame (bubble, label occlusion)
+  onFrame(f: () => void): void;                                // called on every animation frame (the bubble)
   relayout(): void;
 }
 
-export const FIG_AR = 580 / 494;                // his clips' colour half, width : height (scripts/zayed-clips.py)
-const BASE = { desk: 58, phone: 8 };            // px under him: the light ring and the button row
-const MARGIN = { desk: 34, phone: 4 };
-const GAP = 10;                                  // px between him and the country
-const STRIDE = 78;                               // px of the page per step of his walk
-
 export function createGuide(stage: HTMLElement, el: HTMLElement, o: { reducedMotion: boolean; phone: () => boolean }): GuideApi {
-  const body = el.querySelector(".zh-body") as HTMLElement;
-  let W = 1, H = 1, fw = 1, fh = 1, x = NaN, home = true;
-  let glide = null as { from: number; to: number; t: number; d: number; done: () => void } | null;
-  let gestureId = 0, presenting = false;
-  let turn = 0, lean = 0, bobA = 0, phase = 0;
+  const fig = el.querySelector(".zh-fig") as HTMLElement, ctl = el.querySelector(".zh-ctl") as HTMLElement, call = el.querySelector(".zh-call") as HTMLElement;
+  const card = stage.querySelector("#map2d") as HTMLElement;
+  let map: MapApi | null = null, lastH = 0, r: Rect = { x0: 0, y0: 0, x1: 1, y1: 1 }, r2: Rect = r;
   const frames: Array<() => void> = [];
   const rtl = () => document.documentElement.dir === "rtl";
-  const ph = () => o.phone();
 
+  /* the 2D layered view: his picture centred over the card's far edge, the card covering the bottom quarter of it */
   function relayout() {
-    W = stage.clientWidth || 1; H = stage.clientHeight || 1;
-    fw = Math.round(ph() ? Math.min(W * 0.4, H * 0.44 * FIG_AR, 190) : Math.min(W * 0.25, (H - BASE.desk - 40) * 0.62 * FIG_AR, 420));
-    fh = Math.round(fw / FIG_AR);
-    el.style.setProperty("--zh-w", fw + "px"); el.style.setProperty("--zh-h", fh + "px");
-    el.classList.toggle("slim", !ph() && fw < 300);   // a narrow desktop: his name plate shows his name only
-    if (home || Number.isNaN(x)) x = homeX();
-    x = clampX(x);
-    place();
+    if (map) return;
+    const H = stage.clientHeight || 1, W = stage.clientWidth || 1;
+    const h = Math.round(o.phone() ? Math.min(H * 0.4, (W - 40) / FIG_AR) : Math.min(H * 0.44, 360));
+    if (h !== lastH) { lastH = h; stage.style.setProperty("--zh2-h", h + "px"); }
+    const sr = stage.getBoundingClientRect(), cr = card.getBoundingClientRect();
+    const w = h * FIG_AR, cx = cr.left - sr.left + cr.width / 2, bottom = cr.top - sr.top + h * 0.26;
+    r2 = { x0: cx - w / 2, x1: cx + w / 2, y0: bottom - h, y1: bottom };
   }
-  const margin = () => (ph() ? MARGIN.phone : MARGIN.desk);
-  const homeX = () => (rtl() ? W - margin() - fw / 2 : margin() + fw / 2);
-  const otherX = () => (rtl() ? margin() + fw / 2 : W - margin() - fw / 2);
-  const clampX = (v: number) => Math.min(W - fw / 2 - 2, Math.max(fw / 2 + 2, v));
-  function place() { el.style.transform = `translate3d(${(x - fw / 2).toFixed(1)}px, 0, 0)`; }
-  function rect(at = x): Rect {
-    const y1 = H - (ph() ? BASE.phone : BASE.desk), y0 = y1 - fh;
-    return { x0: at - fw / 2, x1: at + fw / 2, y0, y1 };
+  new ResizeObserver(() => relayout()).observe(stage);
+
+  function place() {
+    if (!map) relayout();   // the card moves with the panels (and their own layout): followed every frame
+    r = map ? map.guideRect() : r2;
+    const w = Math.max(1, r.x1 - r.x0), h = Math.max(1, r.y1 - r.y0);
+    fig.style.transform = `translate3d(${r.x0.toFixed(1)}px, ${r.y0.toFixed(1)}px, 0)`;
+    fig.style.width = w.toFixed(1) + "px"; fig.style.height = h.toFixed(1) + "px";
+    if (o.phone()) { ctl.style.transform = call.style.transform = ""; return; }
+    // the buttons: on the table's front (3D), on the card's near edge (2D)
+    const W = stage.clientWidth, cw = ctl.offsetWidth;
+    let fx: number, fy: number;
+    if (map) { const f = map.front(); fx = f.x; fy = f.y - 20; } else { const sr = stage.getBoundingClientRect(), cr = card.getBoundingClientRect(); fx = cr.left - sr.left + cr.width / 2; fy = cr.bottom - sr.top - 52; }
+    fx = Math.min(W - cw / 2 - 8, Math.max(cw / 2 + 8, fx)); fy = Math.min(stage.clientHeight - 48, fy);
+    ctl.style.transform = `translate3d(${(fx - cw / 2).toFixed(1)}px, ${fy.toFixed(1)}px, 0)`;
+    // the call's state and captions: beside him, on his start side (the panels are on the end side)
+    const pw = call.offsetWidth, x = rtl() ? Math.min(W - pw - 8, r.x1 - w * 0.06) : Math.max(8, r.x0 + w * 0.06 - pw);
+    call.style.transform = `translate3d(${x.toFixed(1)}px, ${(r.y0 + h * 0.18).toFixed(1)}px, 0)`;
   }
 
-  const ro = new ResizeObserver(() => relayout()); ro.observe(stage);
-  relayout();
-  el.hidden = false;
-
-  const ease = (k: number) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
-  let last = performance.now();
-  (function frame(now: number) {
+  (function frame() {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
-    let vx = 0;
-    if (glide) {
-      glide.t += dt / glide.d;
-      const k = Math.min(1, glide.t), nx = glide.from + (glide.to - glide.from) * ease(k);
-      vx = dt ? (nx - x) / dt : 0; phase += (Math.abs(nx - x) / STRIDE) * Math.PI; x = nx; place();
-      if (k >= 1) { const g = glide; glide = null; el.classList.remove("glide"); g.done(); }
-    }
-    if (!o.reducedMotion) {
-      // his body: the bob and sway of a step while he walks, a lean into the walk, and a turn toward where he goes (or the table)
-      const dir = glide ? Math.sign(glide.to - glide.from) : 0, table = rtl() ? -1 : 1;
-      const want = glide ? dir * 20 : presenting ? table * 15 : 0, f = Math.min(1, dt * 5);
-      turn += (want - turn) * f;
-      lean += ((glide ? Math.max(-1, Math.min(1, vx / 700)) * 3 : 0) - lean) * f;
-      bobA += ((glide ? 1 : 0) - bobA) * Math.min(1, dt * 4);
-      if (!glide && bobA < 0.02) phase = 0;
-      const y = -Math.abs(Math.sin(phase)) * 6 * bobA, rot = Math.sin(phase) * 1.4 * bobA + lean;
-      body.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) rotateY(${turn.toFixed(2)}deg)`;
-    }
+    place();
     for (const f of frames) f();
-  })(last);
+  })();
 
-  function moveTo(to: number): Promise<void> {
-    to = clampX(to);
-    if (glide) { const g = glide; glide = null; g.done(); }
-    const dist = Math.abs(to - x);
-    if (o.reducedMotion || dist < 2) { x = to; place(); el.classList.remove("glide"); return Promise.resolve(); }
-    el.classList.add("glide");
-    el.style.setProperty("--zh-dir", to < x ? "-1" : "1");
-    // a walking pace, not a jump: about 420 px a second, at most 2.2 s
-    return new Promise((resolve) => { glide = { from: x, to, t: 0, d: Math.min(2.2, Math.max(0.7, dist / 420)), done: resolve }; });
-  }
-
+  let presentId = 0;
   return {
-    walkBeside(r) {
+    attach(m) {
+      map = m;
+      stage.classList.toggle("v3d", !!m); stage.classList.toggle("v2d", !m);
       relayout();
-      if (!r) { home = true; return moveTo(homeX()); }
-      if (ph()) {
-        // a bottom corner: the other one when the country lies behind the first; else the one it covers least
-        const cover = (cx: number) => { const b = rect(cx); return Math.max(0, Math.min(b.x1, r.x1) - Math.max(b.x0, r.x0)) * Math.max(0, Math.min(b.y1, r.y1) - Math.max(b.y0, r.y0)); };
-        const a = homeX(), b = otherX();
-        home = cover(a) <= cover(b);
-        return moveTo(home ? a : b);
-      }
-      // the start side of the country, along the table edge: never over it, never past his home place
-      home = false;
-      const to = rtl() ? Math.min(homeX(), r.x1 + GAP + fw / 2) : Math.max(homeX(), r.x0 - GAP - fw / 2);
-      if (Math.abs(to - homeX()) < 1) home = true;
-      return moveTo(to);
     },
-    gesture() {
-      if (glide) return Promise.resolve();
-      const my = ++gestureId;
-      presenting = true; el.classList.add("present");
-      setTimeout(() => { if (my === gestureId) { presenting = false; el.classList.remove("present"); } }, o.reducedMotion ? 600 : 3400);
-      return new Promise((resolve) => setTimeout(resolve, o.reducedMotion ? 200 : 900));
+    present(c, opt = {}) {
+      const my = ++presentId;
+      if (map) return map.present(c, opt);
+      // the 2D card zooms by itself (map2d.ts); he stays where he stands
+      return new Promise((res) => setTimeout(res, o.reducedMotion || opt.duration === 0 ? 0 : 900)).then(() => { if (my === presentId) relayout(); });
     },
-    talking(on) { el.classList.toggle("talk", on); },
-    head() { const r = rect(); return { x: (r.x0 + r.x1) / 2, y: r.y0 + fh * 0.06 }; },
-    rect: () => rect(),
-    lane() { relayout(); return ph() ? Math.round(fw * 0.8) : fw + margin() + 10; },   // a phone: the country moves away from his corner
-    isWalking: () => !!glide,
-    stop() { gestureId++; presenting = false; el.classList.remove("present", "talk"); },
+    gesture(c) { map?.guideFace(c); el.classList.add("present"); setTimeout(() => el.classList.remove("present"), 3200); },
+    talking(on) { el.classList.toggle("talk", on); map?.guideTalking(on); },
+    head() {
+      if (map) return map.guideHead();
+      return { x: (r.x0 + r.x1) / 2, y: r.y0 + (r.y1 - r.y0) * 0.04 };
+    },
+    rect: () => r,
+    isWalking: () => !!map && map.guideWalking(),
+    stop() { el.classList.remove("present", "talk"); map?.guideTalking(false); map?.guideFace(null); },
     onFrame(f) { frames.push(f); },
     relayout,
   };

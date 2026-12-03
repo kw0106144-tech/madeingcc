@@ -1,5 +1,6 @@
 // Zayed's moving figure: pre-rendered clips of his own Anam avatar, cut out of the office and packed as "colour over alpha" H.264
-// (the top half is the colour, the bottom half the alpha as grey), drawn to a canvas, the method of Reem and Sheikha on the national
+// (the top half is the colour, the bottom half the alpha as grey), drawn to a canvas (shown on his plane behind the map table in
+// the 3D scene, presenter.ts, and as his picture behind the 2D map card), the method of Reem and Sheikha on the national
 // platforms (madeinomangate data/reem-live.js). Made by scripts/zayed-clips.py:
 //   media/zayed/zayed-cut-idle.mp4  the avatar's idle loop: muted, always playing while the page is in view
 //   media/zayed/zayed-cut-home.mp4  his welcome with his own voice and lip-sync (Anam avatar video avv_eb1d5f7d-…): at the visitor's
@@ -26,6 +27,12 @@ export interface FigureApi {
   firstTap(e: Event): void;
   /** true for about a second after a tap started his welcome (the same tap's click must not stop it again) */
   tapStarted(): boolean;
+  /** the canvas his clips are drawn to (the 3D scene shows it on his plane, presenter.ts) */
+  readonly canvas: HTMLCanvasElement | null;
+  /** how many frames of his clips have been drawn (0: none yet, or the clips cannot play: his still picture shows) */
+  frames(): number;
+  /** the hologram's scanlines and light sweep drawn on the canvas (the 2D view); the 3D scene draws its own */
+  setFx(on: boolean): void;
 }
 
 const V_IDLE = "media/zayed/zayed-cut-idle.mp4", V_HOME = "media/zayed/zayed-cut-home.mp4";
@@ -38,7 +45,7 @@ export function createFigure(fig: HTMLElement, o: { reducedMotion: boolean; auto
   })();
   let cx: CanvasRenderingContext2D | null = null, bx: CanvasRenderingContext2D | null = null, out: ImageData | null = null, scan: CanvasPattern | null = null;
   let vIdle: HTMLVideoElement | null = null, vTalk: HTMLVideoElement | null = null, cur: HTMLVideoElement | null = null;
-  let tmr = 0, held = false, idleOk = false, talkSeen = false, lastAct = Date.now(), lastT = -1;
+  let tmr = 0, held = false, idleOk = false, talkSeen = false, lastAct = Date.now(), lastT = -1, drawn = 0, fx = true;
   const subs: Array<(on: boolean) => void> = [];
   const emit = (on: boolean) => subs.forEach((f) => f(on));
 
@@ -70,6 +77,7 @@ export function createFigure(fig: HTMLElement, o: { reducedMotion: boolean; auto
     for (let i = 0; i < n; i += 4) { od[i] = d[i]; od[i + 1] = d[i + 1]; od[i + 2] = d[i + 2]; const al = d[n + i]; od[i + 3] = al < 6 ? 0 : al; a += al; }
     if (a < w * h * 20) return false;   // an empty frame (a video the browser did not decode) never replaces his picture
     cx.putImageData(out, 0, 0);
+    if (!fx) return true;
     cx.globalCompositeOperation = "source-atop";
     if (scan) { cx.fillStyle = scan; cx.fillRect(0, 0, w, h); }
     const k = (performance.now() % 9000) / 9000;   // the sweep: a band of light down his figure, once every 9 s
@@ -88,7 +96,7 @@ export function createFigure(fig: HTMLElement, o: { reducedMotion: boolean; auto
     if (cur.readyState >= 2 && cur.videoWidth && cur.currentTime !== lastT) {
       try {
         if (draw(cur)) {
-          lastT = cur.currentTime;
+          lastT = cur.currentTime; drawn++;
           if (cur === vTalk && cur.currentTime > 0) talkSeen = true;
           fig.classList.add("on");
         }
@@ -184,5 +192,8 @@ export function createFigure(fig: HTMLElement, o: { reducedMotion: boolean; auto
     hold(on) { held = on; if (on) stopAll(); else setTimeout(idle, 300); },
     firstTap,
     tapStarted: () => Date.now() - tapAt < 1200,
+    canvas: cnv || null,
+    frames: () => (can ? drawn : 0),
+    setFx(on) { fx = on; lastT = -1; },
   };
 }

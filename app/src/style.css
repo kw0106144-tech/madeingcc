@@ -68,7 +68,9 @@ a { color: var(--accent-2); }
 .mlabel { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer; border: 0; background: none; padding: 2px 6px; color: var(--white);
   font-weight: 800; font-size: 15px; letter-spacing: .02em; text-shadow: 0 1px 2px #000, 0 0 12px rgba(2, 5, 12, .95); white-space: nowrap; transition: color .2s, font-size .2s; will-change: transform; }
 .mlabel.on, .mlabel:hover { color: var(--accent-2); }
-.mlabel.sel { font-size: 18px; color: var(--gold-2); text-shadow: 0 0 14px rgba(217, 180, 95, .8), 0 1px 2px #000; }
+.mlabel.sel { font-size: 18px; color: var(--gold-2); text-shadow: 0 1px 2px #000; background: rgba(3, 10, 24, .78); border: 1px solid rgba(243, 216, 145, .7); border-radius: 9px; padding: 2px 10px;
+  box-shadow: 0 0 18px -4px rgba(217, 180, 95, .8); margin-top: -26px; }
+.mlabel.sel::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 14px; background: linear-gradient(rgba(243, 216, 145, .9), transparent); }
 .mlabel.small { font-size: 13px; }
 .wlabel { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); color: rgba(95, 224, 255, .5); font-size: 13px; font-style: italic; letter-spacing: .08em; white-space: nowrap; will-change: transform; }
 .clabel { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); color: rgba(163, 179, 207, .45); font-size: 12px; white-space: nowrap; will-change: transform; }
@@ -300,7 +302,7 @@ a { color: var(--accent-2); }
   .journey { flex-wrap: wrap; gap: 8px 14px; }
 }
 
-/* ---------- phone: a smaller Zayed in a bottom corner; the country window under the map ---------- */
+/* ---------- phone: the same scene, fitted; the country window under the map ---------- */
 @media (max-width: 760px) {
   :root { --top-h: 56px; }
   .top { padding: 0 10px; gap: 8px; }
@@ -348,106 +350,101 @@ a { color: var(--accent-2); }
 .p-live .btn-live { width: 100%; min-height: 44px; }
 .links .btn-live { margin-inline-start: 8px; }
 
-/* ---------- Zayed: the guide stands beside the map table (guide.ts), his moving figure (figure.ts), his live call in his place (zayed.ts) ---------- */
-.zh { position: absolute; left: 0; bottom: 0; z-index: 6; width: var(--zh-w, 340px); height: calc(var(--zh-h, 305px) + 58px); pointer-events: none; will-change: transform; }
-.zh-fig { position: absolute; inset: 0 0 auto; height: var(--zh-h, 305px); perspective: 900px; animation: zh-float 7s ease-in-out infinite alternate; }
-/* his figure: the cut-out clip on a canvas (his still picture until it draws), a cyan rim of light that follows his outline */
-.zh-body { position: absolute; inset: 0; z-index: 1; pointer-events: auto; cursor: pointer; transform-origin: 50% 100%; will-change: transform; transition: opacity .5s;
-  filter: drop-shadow(0 0 1px rgba(170, 242, 255, .9)) drop-shadow(0 0 10px rgba(95, 224, 255, .45)) drop-shadow(0 14px 18px rgba(0, 0, 0, .35)); }
+/* ---------- Zayed behind the map table (guide.ts): in 3D he is in the scene (presenter.ts) and this is the HTML over his place;
+   in 2D his picture stands behind the map card (the table top). His live call plays in his place (zayed.ts). ---------- */
+.zh { position: absolute; inset: 0; pointer-events: none; }
+.zh-fig { position: absolute; left: 0; top: 0; width: 300px; height: 260px; z-index: 1; will-change: transform; }
+.zh-body { position: absolute; inset: 0; pointer-events: auto; cursor: pointer; transition: opacity .5s, filter .4s; }
 .zh-body img, .zh-body canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
 .zh-body canvas { display: none; }
 .zh-body.on canvas { display: block; }
 .zh-body.on .zh-still { visibility: hidden; }
 .zh-body .zh-clip { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .zh-body .zh-clip::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
-/* scanlines on his still picture only (the canvas draws its own on him, with the light sweep) */
-.zh-scan { position: absolute; inset: 0; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
-  background: repeating-linear-gradient(0deg, rgba(120, 230, 255, .14) 0 1px, transparent 1px 3px); }
-.zh-body.on .zh-scan { display: none; }
-.zh.talk .zh-body { filter: drop-shadow(0 0 1px rgba(190, 246, 255, 1)) drop-shadow(0 0 16px rgba(95, 224, 255, .7)) drop-shadow(0 14px 18px rgba(0, 0, 0, .35)); }
-/* the gold corner brackets of the national platforms' panels, around him */
-.zh-fig::before, .zh-fig::after { content: ""; position: absolute; z-index: 3; width: 18px; height: 18px; border: 2px solid var(--gold); filter: drop-shadow(0 0 4px rgba(217, 180, 95, .7)); pointer-events: none; }
-.zh-fig::before { top: 2px; inset-inline-start: 2px; border-inline-end: 0; border-bottom: 0; border-start-start-radius: 10px; }
-.zh-fig::after { bottom: 4px; inset-inline-end: 2px; border-inline-start: 0; border-top: 0; }
-/* the projection: a soft cone of light from the floor ring up behind him */
-.zh-beam { position: absolute; inset: 22% 4% -6px; pointer-events: none; background: radial-gradient(55% 80% at 50% 100%, rgba(95, 224, 255, .3), rgba(95, 224, 255, .07) 55%, transparent 78%); }
-/* the floor light ring under him */
-.zh-ring { position: absolute; left: 8%; right: 8%; bottom: -24px; height: 48px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(95, 224, 255, .5), rgba(95, 224, 255, .14) 55%, transparent 72%);
-  box-shadow: 0 0 0 1px rgba(95, 224, 255, .5), 0 0 22px rgba(95, 224, 255, .45), inset 0 0 18px rgba(217, 180, 95, .35); animation: zh-ring 3.6s ease-in-out infinite alternate; }
-.zh.glide .zh-ring { box-shadow: 0 0 0 1px rgba(95, 224, 255, .8), calc(var(--zh-dir, 1) * -26px) 0 30px rgba(95, 224, 255, .45), 0 0 26px rgba(95, 224, 255, .6); }
-/* the call's frame: nothing until a call opens; then the Anam stream in his place, at his clips' framing (scripts/zayed-clips.py CROP) */
-.zh-frame { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; border-radius: 22px 22px 10px 10px; border: 1px solid transparent; transition: border-color .4s, background .4s, box-shadow .4s; }
-.zh.open .zh-frame { border-color: rgba(95, 224, 255, .5); background: linear-gradient(180deg, rgba(95, 224, 255, .06), rgba(20, 60, 110, .1) 55%, rgba(95, 224, 255, .16));
-  box-shadow: 0 0 28px -6px rgba(95, 224, 255, .55), inset 0 0 46px -16px rgba(95, 224, 255, .5); }
-.zh.open .zh-body { z-index: 1; }
+/* 3D: the scene draws him; here only the hit area (a tap on him = his welcome), his name plate and the call's controls */
+.v3d .zh-body > img, .v3d .zh-body > canvas { visibility: hidden !important; }
+.v3d .zh-media { width: 2px !important; height: 2px !important; opacity: .01 !important; }
+.v3d .zh-body { bottom: 8%; }
+/* 2D: a soft cyan rim on his outline, brighter while he talks */
+.v2d .zh-body { filter: drop-shadow(0 0 1px rgba(170, 242, 255, .8)) drop-shadow(0 0 12px rgba(95, 224, 255, .35)); }
+.v2d .zh.talk .zh-body { filter: drop-shadow(0 0 1px rgba(190, 246, 255, 1)) drop-shadow(0 0 18px rgba(95, 224, 255, .6)); }
+.zh-frame { position: absolute; inset: 0; pointer-events: none; }
 .zh-media { position: absolute; left: 50%; bottom: 0; height: 100%; aspect-ratio: 3 / 2; transform: translateX(-50%); opacity: 0; transition: opacity .6s;
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .zh-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.zh.live .zh-media { opacity: 1; }
-.zh.live .zh-body { opacity: 0; pointer-events: none; }
-/* his name on a small glass plate at his feet (the faded bottom of his figure, start side), with the voice wave while he speaks */
-.zh-top { position: absolute; z-index: 3; bottom: 6px; inset-inline-start: 6px; display: flex; align-items: center; gap: 7px; padding: 5px 10px 5px 8px; border-radius: 12px; pointer-events: none;
-  background: rgba(3, 12, 28, .62); border: 1px solid rgba(95, 224, 255, .25); backdrop-filter: blur(6px); }
-.zh.open .zh-top { bottom: auto; top: 8px; inset-inline-start: 8px; }   /* the call's frame: the captions take his feet */
-.zh-logo { width: 20px; height: 20px; flex: none; color: var(--gold); filter: drop-shadow(0 0 6px rgba(217, 180, 95, .6)); }
-.zh-top b { display: block; font-size: .95rem; line-height: 1.15; color: #f4fbff; text-shadow: 0 0 12px rgba(95, 224, 255, .7); }
-.zh-top small { display: block; font-size: .6rem; color: var(--blue-2); line-height: 1.3; max-width: 9.5rem; }
-.zh.slim:not(.open) .zh-top small { display: none; }
+.v2d .zh.live .zh-media { opacity: 1; }
+.v2d .zh.live .zh-body { opacity: 0; pointer-events: none; }
+/* his name on a small glass plate where he rises over the table, with the voice wave while he speaks */
+.zh-top { position: absolute; z-index: 3; bottom: 14%; inset-inline-start: 2%; display: flex; align-items: center; gap: 7px; padding: 4px 10px 4px 8px; border-radius: 10px; pointer-events: none;
+  background: rgba(3, 12, 28, .6); border: 1px solid rgba(95, 224, 255, .25); backdrop-filter: blur(6px); }
+.v3d .zh-top { bottom: -22px; inset-inline-start: 50%; translate: 50% 0; white-space: nowrap; }
+.v3d .zh-top small { max-width: none; }
+[dir="ltr"] .v3d .zh-top { translate: -50% 0; }
+.v2d .zh-top { bottom: 28%; }
+.zh-logo { width: 18px; height: 18px; flex: none; color: var(--gold); filter: drop-shadow(0 0 6px rgba(217, 180, 95, .6)); }
+.zh-top b { display: block; font-size: .9rem; line-height: 1.15; color: #f4fbff; text-shadow: 0 0 12px rgba(95, 224, 255, .7); }
+.zh-top small { display: block; font-size: .58rem; color: var(--blue-2); line-height: 1.3; max-width: 9.5rem; }
 .zh-wave { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; width: 0; overflow: hidden; opacity: 0; transition: opacity .3s, width .3s; }
 .zh-wave i { width: 3px; flex: none; height: 30%; border-radius: 2px; background: var(--cyan); animation: zh-wave .9s ease-in-out infinite alternate; }
 .zh-wave i:nth-child(2) { animation-delay: .2s; } .zh-wave i:nth-child(3) { animation-delay: .45s; } .zh-wave i:nth-child(4) { animation-delay: .1s; }
 .zh.talk .zh-wave { opacity: 1; width: 18px; }
-/* the call on the frame: the state chip, the captions, the AI note */
-.zh-call { position: absolute; inset: 0; pointer-events: none; }
-.zh-call .z-state { position: absolute; top: 52px; inset-inline-start: 12px; pointer-events: auto; padding: 3px 10px; border-radius: 999px; background: rgba(3, 12, 26, .78); border: 1px solid var(--cyan-line); }
-.zh-wait { position: absolute; inset: 0; display: grid; place-items: center; }
-.zh-low { position: absolute; inset: auto 8px 8px; display: grid; gap: 6px; pointer-events: auto; }
-.zh-cap, .zh-soon { margin: 0; padding: 8px 10px; border-radius: 10px; background: rgba(3, 12, 26, .8); border: 1px solid rgba(95, 224, 255, .22); font-size: .78rem; line-height: 1.6; color: #e6f6ff; backdrop-filter: blur(4px); }
+/* the call beside him: the state chip, the captions (or the coming-soon note), the AI note */
+.zh-call { position: absolute; left: 0; top: 0; z-index: 7; width: min(270px, 28vw); display: grid; gap: 8px; pointer-events: none; will-change: transform; }
+.zh-call:empty { display: none; }
+.zh-call .z-state { justify-self: start; pointer-events: auto; padding: 4px 11px; border-radius: 999px; background: rgba(3, 12, 26, .82); border: 1px solid var(--cyan-line); }
+.zh-wait { display: grid; place-items: center; }
+.zh-low { display: grid; gap: 6px; pointer-events: auto; }
+.zh-cap, .zh-soon { margin: 0; padding: 9px 11px; border-radius: 12px; background: rgba(3, 12, 26, .84); border: 1px solid rgba(95, 224, 255, .26); font-size: .8rem; line-height: 1.65; color: #e6f6ff; backdrop-filter: blur(6px); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .7); }
 .zh-cap:empty { display: none; }
 .z-state { display: inline-flex; align-items: center; gap: 6px; font-size: .72rem; color: #dbe7f7; }
 .z-state i { width: 8px; height: 8px; border-radius: 50%; background: #6b7a94; flex: none; }
 .z-live i { background: #3ee08a; box-shadow: 0 0 8px #3ee08a; } .z-connecting i { background: var(--cyan); animation: poster-pulse .8s infinite alternate; }
 .z-soon i, .z-error i, .z-busy i { background: var(--gold); }
-.z-warn { margin: 0; padding: 6px 10px; border-radius: 8px; background: rgba(60, 40, 6, .8); font-size: .72rem; color: var(--gold-2); }
-.z-note { margin: 0; padding: 4px 8px; border-radius: 8px; background: rgba(3, 12, 26, .72); font-size: .62rem; line-height: 1.45; color: rgba(214, 228, 245, .9); }
-/* the buttons under him: the live call and his welcome */
-.zh-ctl { position: absolute; inset: auto 0 0; height: 40px; display: flex; gap: 6px; justify-content: center; pointer-events: auto; }
-.zh-ctl .btn { min-height: 36px; padding: 0 11px; font-size: .76rem; flex: 0 1 auto; white-space: nowrap; }
+.z-warn { margin: 0; padding: 6px 10px; border-radius: 8px; background: rgba(60, 40, 6, .85); font-size: .72rem; color: var(--gold-2); }
+.z-note { margin: 0; padding: 4px 8px; border-radius: 8px; background: rgba(3, 12, 26, .76); font-size: .62rem; line-height: 1.45; color: rgba(214, 228, 245, .9); }
+/* the buttons on the table's front: the live call and his welcome (during a call: mute and end) */
+.zh-ctl { position: absolute; left: 0; top: 0; z-index: 7; display: flex; gap: 6px; justify-content: center; pointer-events: auto; will-change: transform; }
+.zh-ctl .btn { min-height: 36px; padding: 0 12px; font-size: .78rem; flex: 0 1 auto; white-space: nowrap; backdrop-filter: blur(6px); }
 .zh-ctl .zh-x { flex: none; width: 36px; padding: 0; }
 .zh-ctl .zh-go { animation: live-glow 2.4s ease-in-out infinite alternate; }
 .zh-ctl .zh-go.soon { animation: none; }
-.btn-hear { border-color: rgba(217, 180, 95, .55); color: var(--gold-2); background: rgba(40, 30, 8, .45); }
+.btn-hear { border-color: rgba(217, 180, 95, .55); color: var(--gold-2); background: rgba(40, 30, 8, .55); }
 .btn-hear[aria-pressed=true] { border-color: var(--cyan-line); color: #eafcff; background: rgba(19, 48, 95, .6); }
 .j-ctl .btn-hear { display: none; }
 @keyframes live-glow { from { box-shadow: 0 0 14px -6px rgba(95, 224, 255, .6); } to { box-shadow: 0 0 30px -4px rgba(95, 224, 255, .95); } }
 .z-end { background: rgba(170, 40, 50, .6); border-color: rgba(255, 120, 120, .45); }
-@keyframes zh-float { from { translate: 0 0; } to { translate: 0 -5px; } }
-@keyframes zh-ring { from { opacity: .75; } to { opacity: 1; } }
 @keyframes zh-wave { from { height: 25%; } to { height: 100%; } }
+
+/* the speech bubble beside his head (no room above it): the tail on its side */
+.bubble[data-side=right]::after, .bubble[data-side=left]::after { left: auto; bottom: auto; top: var(--tail, 24px); transform: translateY(-50%) rotate(45deg); }
+.bubble[data-side=right]::after { left: -7px; }
+.bubble[data-side=left]::after { right: -7px; }
+
+/* ---------- the 2D layered view: the map card is the table top, in front of him ---------- */
+.v2d #map2d { inset: calc(var(--zh2-h, 300px) * .74 + 6px) var(--free-end, 0px) 12px 0; z-index: 2; border-radius: 18px; overflow: hidden;
+  border: 1px solid rgba(95, 224, 255, .45); background: linear-gradient(180deg, #06112a, #030a1a);
+  box-shadow: 0 0 0 6px rgba(11, 20, 36, .95), 0 0 0 7px rgba(217, 180, 95, .55), 0 0 34px 4px rgba(95, 224, 255, .28), 0 30px 60px -10px rgba(0, 0, 0, .85), inset 0 0 40px rgba(95, 224, 255, .12);
+  margin-inline: 22px; transform: perspective(1500px) rotateX(16deg); transform-origin: 50% 100%; }
+.v2d #map2d { inset-inline: 0 var(--free-end, 0px); }
+.v2d #zayed .zh-fig { z-index: 1; }
+.v2d::before { content: ""; position: absolute; left: 10%; right: 10%; bottom: -30px; height: 90px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(60, 170, 255, .28), transparent); }
+
 @media (prefers-reduced-motion: reduce) {
-  .zh-fig, .zh-ring, .zh-wave i, .zh-ctl .zh-go { animation: none !important; }
+  .zh-wave i, .zh-ctl .zh-go { animation: none !important; }
 }
 @media (max-width: 760px) {
   .links .btn-live { margin: 8px 0 0; }
   .j-ctl .btn-live, .j-ctl .btn-hear:not([hidden]) { display: inline-flex; }
-  /* a smaller figure in a bottom corner: name only */
-  .zh { height: calc(var(--zh-h) + 8px); }
-  .zh-fig::before, .zh-fig::after { width: 10px; height: 10px; }
-  .zh-top { bottom: 0; inset-inline-start: 0; padding: 2px 6px; gap: 4px; border-radius: 8px; } .zh-logo { width: 12px; height: 12px; }
+  /* a phone: his name only; the buttons are in the hero strip; a call's controls run along the bottom of the map */
+  .zh-top { padding: 2px 6px; gap: 4px; border-radius: 8px; } .zh-logo { width: 12px; height: 12px; }
   .zh-top b { font-size: .66rem; } .zh-top small { display: none; }
   .zh.talk .zh-wave { width: 14px; height: 10px; }
-  .zh-ring { bottom: -12px; height: 24px; }
   .zh-ctl { display: none; }
-  /* the call, the coming-soon note and the call's end open as a bottom sheet; the same figure and video, now large */
-  .zh.open { position: fixed; z-index: 46; left: 0; right: 0; bottom: 0; width: auto; height: auto; transform: none !important; padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
-    background: rgba(3, 9, 22, .96); border-top: 1px solid var(--cyan-line); border-radius: 20px 20px 0 0; box-shadow: 0 -20px 60px rgba(0, 0, 0, .6); animation: sheetUp .4s cubic-bezier(.2, .8, .2, 1); }
-  .zh.open .zh-fig { position: relative; inset: auto; width: min(100%, calc(56svh * 1.1741)); height: auto; aspect-ratio: 580 / 494; margin-inline: auto; animation: none; }
-  .zh.open .zh-top { padding: 6px 10px; } .zh.open .zh-logo { width: 18px; height: 18px; } .zh.open .zh-top b { font-size: .9rem; } .zh.open .zh-top small { display: block; }
-  .zh.open .zh-ring, .zh.open .zh-beam { display: none; }
-  .zh.open .zh-ctl { display: flex; position: relative; inset: auto; height: auto; margin-top: 10px; }
-  .zh.open .zh-ctl .btn { min-height: 44px; font-size: .86rem; flex: 1 1 auto; }
-  .zh.open .zh-ctl .zh-x { width: 44px; flex: none; }
+  .zh.open .zh-ctl { display: flex; transform: none !important; left: 8px; right: 8px; top: auto; bottom: 8px; }
+  .zh.open .zh-ctl .btn { min-height: 40px; font-size: .8rem; flex: 1 1 auto; }
+  .zh.open .zh-ctl .zh-x { width: 40px; flex: none; }
   .zh.open .zh-ctl .zh-hear { display: none; }
-  .zh-call .z-state { top: 60px; }
+  .zh-call { transform: none !important; left: 8px; right: 8px; width: auto; top: 8px; bottom: 56px; align-content: space-between; }
+  .zh-cap, .zh-soon { font-size: .76rem; }
+  .v2d #map2d { margin-inline: 10px; inset-inline: 0 !important; bottom: 8px; }
 }

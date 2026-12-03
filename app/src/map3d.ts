@@ -1,9 +1,13 @@
-// The 3D map, styled as a cinematic night view on a holographic map table. The six GCC countries are slightly extruded with a
-// bevel (Natural Earth admin-0 boundaries); the neighbours are dim context. The textures, loaded after the first frame, are:
-// real relief (a normal map and a silver tone from NOAA ETOPO1) and NASA Black Marble city lights as a gold emissive map. On
-// top sit gold glowing coasts and borders, the industrial zones of each national platform as pins (real coordinates), and the
-// six capitals linked into one network. Bloom on desktop only; HTML labels in the visitor's language; hover/click picking; orbit
-// controls with limits; smooth camera flights. Zayed's hologram (guide.ts) is HTML over the canvas; setOccluder hides the labels behind him.
+// The 3D scene: a holographic map table in a dark command room, with Zayed standing behind it (presenter.ts). The viewer looks at
+// the table from the front, slightly from above; the map is the table top: the six GCC countries slightly extruded with a bevel
+// (Natural Earth admin-0 boundaries), the neighbours dim context clipped to the table's edge, real relief (NOAA ETOPO1) and NASA
+// Black Marble city lights in gold, gold glowing coasts and borders, the industrial zones as pins, the six capitals as one
+// network. The table has a thick bevelled edge with a cyan light strip and a gold inner line, an apron, a pedestal and a glow on
+// the floor. Zayed is a plane behind its far edge, sized like a man behind a table at his waist; the depth test hides his lower
+// body behind it. The camera frames him and the whole table; a picked country lifts and glows on the table, he slides a little
+// along the back edge toward it and turns to it, and the camera moves gently toward it, never away from him (a fit of the
+// country and of him into the part of the canvas the panels leave free). Bloom on desktop only; HTML labels in the visitor's
+// language; hover/click picking; orbit controls within limits.
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Line2 } from "three/examples/jsm/lines/Line2.js";
@@ -13,8 +17,10 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { COUNTRIES, byIso3, project, type Code } from "./countries";
 import { t, getLang } from "./i18n";
+import { createPresenter, type PresenterApi } from "./presenter";
 
 export type Eco = "made" | "tenders";
 interface GeoFeature { properties: { id: string; name_en: string; name_ar: string; role: "gcc" | "context" }; geometry: { coordinates: number[][][][] } }
@@ -27,21 +33,33 @@ export interface MapApi {
   scene: THREE.Scene; camera: THREE.PerspectiveCamera; renderer: THREE.WebGLRenderer;
   select(c: Code | null): void;
   setEco(e: Eco): void;
-  flyTo(c: Code | null, opts?: { duration?: number }): Promise<void>;
+  /** the shot of a country (null: Zayed and the whole table); Zayed slides toward it at the same time */
+  present(c: Code | null, opts?: { duration?: number }): Promise<void>;
   toScreen(v: THREE.Vector3): { x: number; y: number; visible: boolean };
-  countryRect(c: Code): Rect | null;
   onPick(f: (c: Code) => void): void;
   addTick(f: (dt: number, time: number) => void): void;
-  setOccluder(r: Rect | null): void;
   setInsets(px: Insets): void;
   setPins(p: Partial<Record<Code, Pin[]>>): void;
   size(): { w: number; h: number };
   relabel(): void;
+  /** Zayed in the scene: his screen rectangle (what shows over the table), the point above his head, the table's front */
+  guideRect(): Rect;
+  guideHead(): { x: number; y: number };
+  front(): { x: number; y: number; w: number };
+  guideTalking(on: boolean): void;
+  guideFace(c: Code | null): void;
+  guideWalking(): boolean;
+  setLive(on: boolean): void;
+  /** a closer shot of Zayed for the live call on a phone (false: back to the current shot) */
+  callShot(on: boolean): void;
   dispose(): void;
 }
 
+export interface FigureSource { canvas: HTMLCanvasElement | null; frames: () => number; video: HTMLVideoElement | null }
+
 const GCC_DEPTH = 0.2, CTX_DEPTH = 0.08, BEVEL = 0.03;
 const TEX_FRAME = [31, 10, 64, 36];   // lon0, lat0, lon1, lat1 of the relief and night-light textures (scripts/make-terrain.py)
+const TABLE = [33.5, 14, 61, 33];      // lon0, lat0, lon1, lat1 of the table top (the map inside its bezel)
 const CAPITALS: Record<Code, [number, number]> = { SA: [46.68, 24.71], AE: [54.37, 24.45], QA: [51.53, 25.29], KW: [47.98, 29.38], BH: [50.59, 26.23], OM: [58.41, 23.59] };
 const COL = {
   top: new THREE.Color("#aeb8c9"), topHover: new THREE.Color("#d2dae6"), topSelMade: new THREE.Color("#f0cf86"), topSelTend: new THREE.Color("#9cc8ff"),
@@ -49,23 +67,50 @@ const COL = {
   gold: new THREE.Color("#d9b45f"), gold2: new THREE.Color("#ffe3a0"), blue: new THREE.Color("#6fb6ff"), blue2: new THREE.Color("#bfe2ff"),
   lights: new THREE.Color("#ffb54d"), lightsT: new THREE.Color("#bfe3ff"), cyan: new THREE.Color("#46e0ff"),
 };
+// the table (scene units; 1 unit ≈ 1° of latitude on the map): its bezel, its edge's thickness, the apron and the pedestal
+const BZ = 1.0, TOP_Y = 0.12, SLAB = 1.2, APRON = 1.75, APRON_IN = 0.45, PED_IN = 4.6, FLOOR_Y = -8.5;
+// Zayed: his picture's width, how much of it is below the table top, how far behind the bezel he stands
+const Z_W = 13, Z_HIDDEN = 2.4, Z_BACK = 0.8;
+const EL_HOME = 0.47, EL_SEL = 0.55;   // the camera's elevation (radians above the horizon)
+const EL_PHONE = 0.66;                 // a phone (portrait): from higher, so the table fills more of the height
 
 interface CountryObj { code: Code; mesh: THREE.Mesh; top: THREE.MeshStandardMaterial; side: THREE.MeshStandardMaterial; edges: Line2[]; edgeMat: LineMaterial; lift: number; liftTo: number; label: HTMLButtonElement; labelPos: THREE.Vector3; box: THREE.Box3 }
 
-export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: Geo, opts: { reducedMotion: boolean; phone: boolean }): MapApi {
+function roundRect(x0: number, z0: number, x1: number, z1: number, r: number): THREE.Shape {
+  // in the shape's plane: x right, y = -z (the shape is rotated onto the floor afterwards)
+  const s = new THREE.Shape();
+  s.moveTo(x0 + r, -z1); s.lineTo(x1 - r, -z1); s.quadraticCurveTo(x1, -z1, x1, -z1 + r); s.lineTo(x1, -z0 - r); s.quadraticCurveTo(x1, -z0, x1 - r, -z0);
+  s.lineTo(x0 + r, -z0); s.quadraticCurveTo(x0, -z0, x0, -z0 - r); s.lineTo(x0, -z1 + r); s.quadraticCurveTo(x0, -z1, x0 + r, -z1);
+  return s;
+}
+function ringPts(x0: number, z0: number, x1: number, z1: number, r: number, y: number): number[] {
+  const p: number[] = [], seg = 6, corner = (cx: number, cz: number, a0: number) => { for (let i = 0; i <= seg; i++) { const a = a0 + (i / seg) * (Math.PI / 2); p.push(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r); } };
+  corner(x1 - r, z1 - r, 0); corner(x0 + r, z1 - r, Math.PI / 2); corner(x0 + r, z0 + r, Math.PI); corner(x1 - r, z0 + r, Math.PI * 1.5);
+  p.push(p[0], p[1], p[2]);
+  return p;
+}
+function glowTexture(stops: Array<[number, string]>): THREE.CanvasTexture {
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d")!, gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: Geo, opts: { reducedMotion: boolean; phone: boolean; figure: FigureSource }): MapApi {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.phone ? 1.5 : 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.setClearColor(0x000000, 0);
+  renderer.localClippingEnabled = true;
   container.appendChild(renderer.domElement);
   renderer.domElement.tabIndex = -1;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x040a18, 30, 74);
-  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 200);
-  camera.position.set(0.5, 24, 21);
+  scene.fog = new THREE.Fog(0x040a18, 40, 110);
+  const camera = new THREE.PerspectiveCamera(opts.phone ? 40 : 34, 1, 0.1, 300);
+  camera.position.set(0, 24, 40);
 
   /* ---------- light: a low cool moonlight, a warm key from the west, a blue rim ---------- */
   scene.add(new THREE.HemisphereLight(0x9cb8e8, 0x03060f, 0.9));
@@ -73,51 +118,84 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
   const rim = new THREE.DirectionalLight(0x3f8cff, 1.1); rim.position.set(12, 6, -14); scene.add(rim);
   const glow = new THREE.PointLight(0xd9b45f, 0, 7, 1.6); scene.add(glow);
 
-  /* ---------- the map table: the water inside the frame, a dark block under it, cyan glowing edges ---------- */
+  /* ---------- the table: the map is its top, inside a bevelled bezel; an apron, a pedestal, a glow on the floor ---------- */
   const [fx0, fz0] = project(TEX_FRAME[0], TEX_FRAME[3]), [fx1, fz1] = project(TEX_FRAME[2], TEX_FRAME[1]);
-  const FW = fx1 - fx0, FD = fz1 - fz0, FCX = (fx0 + fx1) / 2, FCZ = (fz0 + fz1) / 2;
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(FW, FD), new THREE.MeshStandardMaterial({ color: COL.water, roughness: 0.32, metalness: 0.6 }));
-  water.rotation.x = -Math.PI / 2; water.position.set(FCX, -0.01, FCZ); scene.add(water);
-  const block = new THREE.Mesh(new THREE.BoxGeometry(FW, 0.6, FD), new THREE.MeshStandardMaterial({ color: 0x050c1c, roughness: 0.7, metalness: 0.4 }));
-  block.position.set(FCX, -0.32, FCZ); scene.add(block);
+  const FW = fx1 - fx0, FD = fz1 - fz0;
+  const [tx0, tz0] = project(TABLE[0], TABLE[3]), [tx1, tz1] = project(TABLE[2], TABLE[1]);
+  const TW = tx1 - tx0, TD = tz1 - tz0, TCX = (tx0 + tx1) / 2, TCZ = (tz0 + tz1) / 2;
+  const ox0 = tx0 - BZ, ox1 = tx1 + BZ, oz0 = tz0 - BZ, oz1 = tz1 + BZ;   // the table's outer edge
+  // the neighbours, the grid and the water stop at the table's inner edge
+  const clip = [new THREE.Plane(new THREE.Vector3(1, 0, 0), -tx0), new THREE.Plane(new THREE.Vector3(-1, 0, 0), tx1), new THREE.Plane(new THREE.Vector3(0, 0, 1), -tz0), new THREE.Plane(new THREE.Vector3(0, 0, -1), tz1)];
   const res = new THREE.Vector2(1, 1);
-  const frameMat = new LineMaterial({ color: COL.cyan.clone().multiplyScalar(1.6).getHex(), linewidth: 1.6, transparent: true, opacity: 0.9, resolution: res });
+  const table = new THREE.Group(); scene.add(table);
+  let envTex: THREE.Texture | null = null;
   {
-    const y0 = 0.0, y1 = -0.62, c = [[fx0, fz0], [fx1, fz0], [fx1, fz1], [fx0, fz1], [fx0, fz0]];
-    const top: number[] = [], bot: number[] = [];
-    c.forEach(([x, z]) => { top.push(x, y0, z); bot.push(x, y1, z); });
-    for (const p of [top, bot]) { const g = new LineGeometry(); g.setPositions(p); scene.add(new Line2(g, frameMat)); }
-    for (let i = 0; i < 4; i++) { const g = new LineGeometry(); g.setPositions([c[i][0], y0, c[i][1], c[i][0], y1, c[i][1]]); scene.add(new Line2(g, frameMat)); }
-  }
-  // the console under the terrain block: a dark octagonal table with lit edges (the reference's holographic map table)
-  {
-    const m = 1.3, c = 3.2, x0 = fx0 - m, x1 = fx1 + m, z0 = fz0 - m, z1 = fz1 + m;
-    const oct = [[x0 + c, z0], [x1 - c, z0], [x1, z0 + c], [x1, z1 - c], [x1 - c, z1], [x0 + c, z1], [x0, z1 - c], [x0, z0 + c]];
-    const sh = new THREE.Shape(); oct.forEach(([x, z], i) => (i ? sh.lineTo(x, -z) : sh.moveTo(x, -z)));
-    const TOP = -0.64, DEPTH = 1.5;
-    const g = new THREE.ExtrudeGeometry(sh, { depth: DEPTH, bevelEnabled: true, bevelSize: 0.18, bevelThickness: 0.12, bevelSegments: 2 });
-    g.rotateX(-Math.PI / 2); g.translate(0, TOP - DEPTH - 0.12, 0);
-    const con = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x060b16, roughness: 0.38, metalness: 0.75 }));
-    scene.add(con);
-    const ring = (y: number, grow: number, mat: LineMaterial) => {
-      const pts: number[] = []; [...oct, oct[0]].forEach(([x, z]) => { const dx = x - FCX, dz = z - FCZ, l = Math.hypot(dx, dz) || 1; pts.push(x + (dx / l) * grow, y, z + (dz / l) * grow); });
-      const lg = new LineGeometry(); lg.setPositions(pts); scene.add(new Line2(lg, mat));
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(TW, TD), new THREE.MeshStandardMaterial({ color: COL.water, roughness: 0.32, metalness: 0.6, emissive: new THREE.Color("#04142c"), emissiveIntensity: 0.6 }));
+    water.rotation.x = -Math.PI / 2; water.position.set(TCX, -0.01, TCZ); table.add(water);
+    // brushed dark metal with soft reflections of a room (an environment map on the table only, not on the map)
+    const pm = new THREE.PMREMGenerator(renderer), env = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose();
+    envTex = env;
+    const metal = new THREE.MeshStandardMaterial({ color: 0x18243a, roughness: 0.32, metalness: 0.9, envMap: env, envMapIntensity: 0.55 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x0a1222, roughness: 0.5, metalness: 0.8, envMap: env, envMapIntensity: 0.32 });
+    const extrude = (sh: THREE.Shape, depth: number, yTop: number, bevel: number, mat: THREE.Material) => {
+      const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments: 6 });
+      g.rotateX(-Math.PI / 2); g.translate(0, yTop - depth - bevel, 0);
+      const m = new THREE.Mesh(g, mat); table.add(m); return m;
     };
-    const rimMat = new LineMaterial({ color: COL.cyan.clone().multiplyScalar(2.2).getHex(), linewidth: 2.2, transparent: true, opacity: 0.95, resolution: res });
-    const goldMat = new LineMaterial({ color: new THREE.Color(0xd9b45f).multiplyScalar(1.6).getHex(), linewidth: 1.4, transparent: true, opacity: 0.8, resolution: res });
-    ring(TOP + 0.02, 0.22, rimMat); ring(TOP - 0.55, 0.3, goldMat); ring(TOP - DEPTH - 0.1, 0.25, rimMat);
+    // the bezel: a frame around the map, its top a little above the water, its edge as thick as a table top
+    const bez = roundRect(ox0, oz0, ox1, oz1, 0.55);
+    bez.holes.push(new THREE.Path(roundRect(tx0, tz0, tx1, tz1, 0.12).getPoints(4)));
+    extrude(bez, SLAB - 0.08, TOP_Y - 0.04, 0.04, metal);
+    // under the map: a solid block (the water's underside is never seen through)
+    extrude(roundRect(tx0, tz0, tx1, tz1, 0.12), SLAB - 0.3, -0.06, 0, dark);
+    // the apron, set back under the edge, and the pedestal down to the floor
+    extrude(roundRect(ox0 + APRON_IN, oz0 + APRON_IN, ox1 - APRON_IN, oz1 - APRON_IN, 0.9), APRON, TOP_Y - SLAB, 0, dark);
+    const pedTop = TOP_Y - SLAB - APRON;
+    extrude(roundRect(ox0 + PED_IN, oz0 + PED_IN, ox1 - PED_IN, oz1 - PED_IN, 1.4), pedTop - FLOOR_Y, pedTop, 0, dark);
+    // light: a gold line on the map's inner edge, a cyan strip round the edge's face, a fine line under the apron, a glow at the pedestal's foot
+    const line = (pts: number[], col: THREE.Color, w: number, op: number) => { const lg = new LineGeometry(); lg.setPositions(pts); const m = new LineMaterial({ color: col.getHex(), linewidth: w, transparent: true, opacity: op, resolution: res }); table.add(new Line2(lg, m)); return m; };
+    line(ringPts(tx0 - 0.04, tz0 - 0.04, tx1 + 0.04, tz1 + 0.04, 0.14, TOP_Y + 0.005), COL.gold.clone().multiplyScalar(1.5), 1.5, 0.9);
+    line(ringPts(ox0 - 0.02, oz0 - 0.02, ox1 + 0.02, oz1 + 0.02, 0.57, TOP_Y - 0.01), COL.cyan.clone().multiplyScalar(1.2), 1.2, 0.55);
+    line(ringPts(ox0 - 0.03, oz0 - 0.03, ox1 + 0.03, oz1 + 0.03, 0.58, TOP_Y - SLAB * 0.55), COL.cyan.clone().multiplyScalar(2.4), 2.6, 0.95);
+    line(ringPts(ox0 + APRON_IN - 0.01, oz0 + APRON_IN - 0.01, ox1 - APRON_IN + 0.01, oz1 - APRON_IN + 0.01, 0.9, pedTop + 0.12), COL.gold.clone().multiplyScalar(1.3), 1.2, 0.7);
+    line(ringPts(ox0 + PED_IN - 0.02, oz0 + PED_IN - 0.02, ox1 - PED_IN + 0.02, oz1 - PED_IN + 0.02, 1.4, FLOOR_Y + 0.04), COL.cyan.clone().multiplyScalar(1.8), 1.6, 0.7);
+    // the apron's face: dark glass, lit from above, fine lines, a cyan line along its foot (the buttons sit on it, guide.ts)
+    {
+      const c = document.createElement("canvas"); c.width = 512; c.height = 64;
+      const g = c.getContext("2d")!, gr = g.createLinearGradient(0, 0, 0, 64);
+      gr.addColorStop(0, "rgba(60,120,200,.34)"); gr.addColorStop(0.45, "rgba(20,50,100,.12)"); gr.addColorStop(1, "rgba(10,25,60,.05)");
+      g.fillStyle = gr; g.fillRect(0, 0, 512, 64);
+      g.fillStyle = "rgba(120,200,255,.07)"; for (let y = 6; y < 58; y += 6) g.fillRect(0, y, 512, 1);
+      const hz = g.createLinearGradient(0, 0, 512, 0); hz.addColorStop(0, "rgba(95,224,255,0)"); hz.addColorStop(0.5, "rgba(95,224,255,.9)"); hz.addColorStop(1, "rgba(95,224,255,0)");
+      g.fillStyle = hz; g.fillRect(0, 60, 512, 2);
+      const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+      const aw = ox1 - ox0 - APRON_IN * 2 - 1.6, face = new THREE.Mesh(new THREE.PlaneGeometry(aw, APRON * 0.86), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false }));
+      face.position.set(TCX, TOP_Y - SLAB - APRON * 0.48, oz1 - APRON_IN + 0.02); table.add(face);
+    }
+    // the floor: dark, with the table's glow round its foot and a faint ring
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(TW * 3.2, TD * 3.2), new THREE.MeshBasicMaterial({ map: glowTexture([[0, "rgba(60,170,255,.55)"], [0.28, "rgba(30,90,180,.22)"], [0.6, "rgba(10,30,70,.08)"], [1, "rgba(0,0,0,0)"]]), transparent: true, depthWrite: false, toneMapped: false }));
+    fl.rotation.x = -Math.PI / 2; fl.position.set(TCX, FLOOR_Y, TCZ); table.add(fl);
+    // the room behind him: a deep blue glow, so his figure stands out of the dark
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(TW * 1.5, TW * 0.9), new THREE.MeshBasicMaterial({ map: glowTexture([[0, "rgba(40,110,200,.42)"], [0.45, "rgba(20,55,120,.16)"], [1, "rgba(0,0,0,0)"]]), transparent: true, depthWrite: false, toneMapped: false, fog: false }));
+    halo.position.set(TCX, 2.5, oz0 - Z_BACK - 9); table.add(halo);
   }
+  // the map's grid, on the table only
   const grid: number[] = [];
-  for (let lo = 32.5; lo < 64; lo += 2.5) { const a = project(lo, TEX_FRAME[1]), b = project(lo, TEX_FRAME[3]); grid.push(a[0], 0, a[1], b[0], 0, b[1]); }
-  for (let la = 12.5; la < 36; la += 2.5) { const a = project(TEX_FRAME[0], la), b = project(TEX_FRAME[2], la); grid.push(a[0], 0, a[1], b[0], 0, b[1]); }
+  for (let lo = 35; lo < TABLE[2]; lo += 2.5) { const a = project(lo, TABLE[1]), b = project(lo, TABLE[3]); grid.push(a[0], 0, a[1], b[0], 0, b[1]); }
+  for (let la = 15; la < TABLE[3]; la += 2.5) { const a = project(TABLE[0], la), b = project(TABLE[2], la); grid.push(a[0], 0, a[1], b[0], 0, b[1]); }
   const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.Float32BufferAttribute(grid, 3));
   scene.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x2c8fc0, transparent: true, opacity: 0.14 })));
+
+  /* ---------- Zayed, behind the far edge, at the table's centre ---------- */
+  const HOME_X = TCX;
+  const guide: PresenterApi = createPresenter({ canvas: opts.figure.canvas, frames: opts.figure.frames, video: opts.figure.video, reducedMotion: opts.reducedMotion, width: Z_W, hidden: Z_HIDDEN, z: oz0 - Z_BACK, x: HOME_X });
+  scene.add(guide.group);
 
   /* ---------- countries ---------- */
   const countries: CountryObj[] = [];
   const pickables: THREE.Mesh[] = [];
-  const ctxTop = new THREE.MeshStandardMaterial({ color: COL.ctxTop, roughness: 0.85, metalness: 0.1, emissive: COL.lights.clone(), emissiveIntensity: 0 });
-  const ctxSide = new THREE.MeshStandardMaterial({ color: COL.ctxSide, roughness: 0.95 });
+  const ctxTop = new THREE.MeshStandardMaterial({ color: COL.ctxTop, roughness: 0.85, metalness: 0.1, emissive: COL.lights.clone(), emissiveIntensity: 0, clippingPlanes: clip });
+  const ctxSide = new THREE.MeshStandardMaterial({ color: COL.ctxSide, roughness: 0.95, clippingPlanes: clip });
   const ctxEdge: number[] = [];
   const textured: THREE.MeshStandardMaterial[] = [ctxTop];
 
@@ -180,7 +258,7 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
     countries.push({ code: meta.code, mesh, top, side, edges, edgeMat, lift: 0, liftTo: 0, label, labelPos: new THREE.Vector3(lx, GCC_DEPTH + 0.25, lz), box: g.boundingBox!.clone() });
   }
   const ce = new THREE.BufferGeometry(); ce.setAttribute("position", new THREE.Float32BufferAttribute(ctxEdge, 3));
-  scene.add(new THREE.LineSegments(ce, new THREE.LineBasicMaterial({ color: 0x55708f, transparent: true, opacity: 0.3 })));
+  scene.add(new THREE.LineSegments(ce, new THREE.LineBasicMaterial({ color: 0x55708f, transparent: true, opacity: 0.3, clippingPlanes: clip })));
   const surf = (c?: CountryObj) => GCC_DEPTH + BEVEL * 2 + (c ? c.lift : 0);
 
   /* ---------- the six capitals as one network (arcs flow while the scene is idle) ---------- */
@@ -258,15 +336,15 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
   }
   let texReady = false;
 
-  /* ---------- controls with limits ---------- */
+  /* ---------- controls with limits: from the front, above the table, never behind Zayed ---------- */
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.dampingFactor = 0.08;
-  controls.minDistance = 2.2; controls.maxDistance = 44;
-  controls.minPolarAngle = 0.12; controls.maxPolarAngle = 1.18;
+  controls.minDistance = 6; controls.maxDistance = 90;
+  controls.minPolarAngle = 0.5; controls.maxPolarAngle = 1.36;
+  controls.minAzimuthAngle = -0.62; controls.maxAzimuthAngle = 0.62;
   controls.screenSpacePanning = false; controls.rotateSpeed = 0.6; controls.zoomSpeed = 0.9;
-  const HOME_T = new THREE.Vector3(project(50.5, 23.2)[0], 0, project(50.5, 23.2)[1]);
-  controls.target.copy(HOME_T);
-  const clampT = () => { const tg = controls.target; tg.x = THREE.MathUtils.clamp(tg.x, fx0 + 2, fx1 - 2); tg.z = THREE.MathUtils.clamp(tg.z, fz0 + 2, fz1 - 2); tg.y = THREE.MathUtils.clamp(tg.y, 0, 1); };
+  controls.target.set(TCX, 0, TCZ);
+  const clampT = () => { const tg = controls.target; tg.x = THREE.MathUtils.clamp(tg.x, tx0 + 1, tx1 - 1); tg.z = THREE.MathUtils.clamp(tg.z, oz0 - 3, tz1); tg.y = THREE.MathUtils.clamp(tg.y, -3, 8); };
   controls.addEventListener("change", clampT);
 
   /* ---------- picking ---------- */
@@ -308,54 +386,132 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
       c.edgeMat.color.copy(sel ? (eco === "made" ? COL.gold2 : COL.blue2) : hov ? COL.gold2 : COL.gold).multiplyScalar(sel ? 1.45 : 1.35);
       c.edgeMat.linewidth = sel ? 2.6 : hov ? 2 : 1.4;
       c.side.emissive.set(sel ? (eco === "tenders" ? "#1a4f99" : "#8a6420") : "#3a2a0a");
-      c.liftTo = sel ? 0.2 : hov ? 0.06 : 0;
+      c.liftTo = sel ? 0.34 : hov ? 0.07 : 0;
     }
     ctxTop.emissiveIntensity = texReady ? 0.16 : 0;
     countries.forEach((c) => { c.label.classList.toggle("on", c.code === hovered); c.label.classList.toggle("sel", c.code === selected); });
-    capObjs.forEach((o) => { const sel = o.code === selected; o.beam.scale.y = sel ? 1.1 : 0.42; o.ring.scale.setScalar(sel ? 1.6 : 1); });
+    capObjs.forEach((o) => { const sel = o.code === selected; o.beam.scale.y = sel ? 1.25 : 0.42; o.ring.scale.setScalar(sel ? 1.8 : 1); });
     const s = countries.find((c) => c.code === selected);
-    if (s) { glow.position.copy(s.labelPos).setY(1.6); glow.color.copy(eco === "made" ? COL.gold : COL.blue); glow.intensity = 3.2; } else glow.intensity = 0;
+    if (s) { glow.position.copy(s.labelPos).setY(1.8); glow.color.copy(eco === "made" ? COL.gold : COL.blue); glow.intensity = 3.6; } else glow.intensity = 0;
     layoutPins();
   }
   style();
 
-  /* ---------- camera flights ---------- */
+  /* ---------- the camera: a fit of what must be seen into the part of the canvas the panels leave free ---------- */
+  let insets: Insets = { start: 0, end: 0, bottom: 0, top: 0 };
+  const off = { x: 0, y: 0, tx: 0, ty: 0 };   // the view offset (the free part's centre), eased toward its target
+  function free() {
+    const w = container.clientWidth || 1, h = container.clientHeight || 1, rtl = document.documentElement.dir === "rtl";
+    const l = rtl ? insets.end : insets.start, r = rtl ? insets.start : insets.end;
+    // a phone: the bezel's outer corners may leave the screen a little (the map itself stays in)
+    // (and its top keeps room for the speech bubble over his head)
+    const side = opts.phone ? -w * 0.05 : 22, top = opts.phone ? Math.min(118, h * 0.25) : 18 + insets.top, bot = opts.phone ? 6 : 58 + insets.bottom;
+    return { x0: l + side, x1: w - r - side, y0: top, y1: h - bot, w, h };
+  }
+  const fc = new THREE.PerspectiveCamera();
+  const tv = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3();
+  function fit(pts: THREE.Vector3[], el: number, az: number, fixed?: number): { pos: THREE.Vector3; tgt: THREE.Vector3; dist: number } {
+    const F = free();
+    fc.copy(camera); fc.aspect = F.w / F.h;
+    if (off.tx || off.ty) fc.setViewOffset(F.w, F.h, off.tx, off.ty, F.w, F.h); else fc.clearViewOffset();
+    fc.updateProjectionMatrix();
+    const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+    const tgt = pts.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(1 / pts.length);
+    let dist = fixed ?? 40;
+    const fw = F.x1 - F.x0, fh = F.y1 - F.y0, cx = (F.x0 + F.x1) / 2, cy = (F.y0 + F.y1) / 2;
+    for (let i = 0; i < 14; i++) {
+      fc.position.copy(tgt).addScaledVector(dir, dist); fc.lookAt(tgt); fc.updateMatrixWorld();
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (const p of pts) { tv.copy(p).project(fc); const sx = (tv.x * 0.5 + 0.5) * F.w, sy = (-tv.y * 0.5 + 0.5) * F.h; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); }
+      const s = Math.max((x1 - x0) / fw, (y1 - y0) / fh);
+      const wpp = (2 * dist * Math.tan(THREE.MathUtils.degToRad(fc.fov / 2))) / F.h;
+      right.setFromMatrixColumn(fc.matrixWorld, 0); up.setFromMatrixColumn(fc.matrixWorld, 1);
+      tgt.addScaledVector(right, ((x0 + x1) / 2 - cx) * wpp * 0.9).addScaledVector(up, -((y0 + y1) / 2 - cy) * wpp * 0.9);
+      if (fixed === undefined) dist *= 1 + (s - 1) * 0.8;
+    }
+    return { pos: tgt.clone().addScaledVector(dir, dist), tgt, dist };
+  }
+  // what the home shot holds: Zayed's head and shoulders, the whole table top and the face of its edge
+  function homePts(zx = HOME_X) {
+    const yb = TOP_Y - SLAB;
+    return [...guide.box(zx), new THREE.Vector3(ox0, TOP_Y, oz1), new THREE.Vector3(ox1, TOP_Y, oz1), new THREE.Vector3(ox0, yb, oz1), new THREE.Vector3(ox1, yb, oz1),
+      new THREE.Vector3(ox0, TOP_Y, oz0), new THREE.Vector3(ox1, TOP_Y, oz0)];
+  }
+  const guideX = (code: Code | null) => {
+    if (!code) return HOME_X;
+    const m = COUNTRIES.find((c) => c.code === code)!, [lx] = project(m.label[0], m.label[1]);
+    return HOME_X + THREE.MathUtils.clamp((lx - HOME_X) * 0.75, -TW * 0.28, TW * 0.28);
+  };
+  let homeDist = 40;
+  function shot(code: Code | null): { pos: THREE.Vector3; tgt: THREE.Vector3 } {
+    const h = fit(homePts(), opts.phone ? EL_PHONE : EL_HOME, 0);
+    homeDist = h.dist;
+    controls.maxDistance = homeDist * 1.4;
+    scene.fog = new THREE.Fog(0x040a18, homeDist * 1.05, homeDist * 2.6);
+    if (!code) return h;
+    // the country and Zayed where he will stand, from a little higher and turned a little toward the country; never closer than
+    // about two thirds of the home shot (a gentle move, not a flight away from him)
+    const c = countries.find((k) => k.code === code)!, b = c.box, zx = guideX(code), pts = [...guide.box(zx)];
+    for (const x of [b.min.x, b.max.x]) for (const z of [b.min.z, b.max.z]) pts.push(new THREE.Vector3(x, GCC_DEPTH + 0.4, z));
+    const m = COUNTRIES.find((k) => k.code === code)!, [lx] = project(m.label[0], m.label[1]);
+    const az = THREE.MathUtils.clamp(((lx - HOME_X) / TW) * 0.2, -0.06, 0.06), el = opts.phone ? EL_PHONE + 0.04 : EL_SEL;
+    let s = fit(pts, el, az);
+    if (s.dist < homeDist * 0.84) s = fit(pts, el, az, homeDist * 0.84);
+    if (s.dist > homeDist) s = fit(pts, el, az, homeDist);
+    return s;
+  }
   let flight: { t: number; d: number; p0: THREE.Vector3; p1: THREE.Vector3; t0: THREE.Vector3; t1: THREE.Vector3; done: () => void } | null = null;
+  let current: Code | null = null, call = false;
   const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-  function flyTo(code: Code | null, o: { duration?: number } = {}): Promise<void> {
-    const meta = code ? COUNTRIES.find((c) => c.code === code)! : null;
-    const target = meta ? (() => { const [x, z] = project(meta.label[0], meta.label[1]); return new THREE.Vector3(x, 0.2, z); })() : HOME_T.clone();
-    const dist = meta ? meta.view : 31;
-    const az = 0.1, pol = meta ? 0.9 : 0.8;
-    const pos = new THREE.Vector3(target.x + dist * Math.sin(pol) * Math.sin(az), target.y + dist * Math.cos(pol), target.z + dist * Math.sin(pol) * Math.cos(az));
-    if (opts.reducedMotion || o.duration === 0) { camera.position.copy(pos); controls.target.copy(target); controls.update(); return Promise.resolve(); }
-    if (flight) flight.done();
-    return new Promise((resolve) => {
-      flight = { t: 0, d: o.duration ?? 1.7, p0: camera.position.clone(), p1: pos, t0: controls.target.clone(), t1: target, done: resolve };
-    });
+  function fly(s: { pos: THREE.Vector3; tgt: THREE.Vector3 }, d: number): Promise<void> {
+    if (flight) { const f = flight; flight = null; f.done(); }
+    if (opts.reducedMotion || d === 0) { camera.position.copy(s.pos); controls.target.copy(s.tgt); controls.update(); return Promise.resolve(); }
+    return new Promise((resolve) => { flight = { t: 0, d, p0: camera.position.clone(), p1: s.pos, t0: controls.target.clone(), t1: s.tgt, done: resolve }; });
+  }
+  function callShotOf(): { pos: THREE.Vector3; tgt: THREE.Vector3 } {
+    // the live call on a phone: Zayed and the far third of the table
+    const zx = guide.target(), pts = [...guide.box(zx), new THREE.Vector3(zx - TW * 0.22, TOP_Y, tz0 + TD * 0.28), new THREE.Vector3(zx + TW * 0.22, TOP_Y, tz0 + TD * 0.28)];
+    return fit(pts, EL_HOME * 0.8, 0);
+  }
+  let refit = false;
+  function present(code: Code | null, o: { duration?: number } = {}): Promise<void> {
+    current = code; refit = false;
+    const walk = guide.slideTo(guideX(code));
+    guide.face(0);
+    const s = call ? callShotOf() : shot(code);
+    const cam = fly(s, o.duration ?? 1.6);
+    return Promise.all([walk, cam]).then(() => { if (current === code && code) { const [lx] = project(...COUNTRIES.find((k) => k.code === code)!.label); guide.face(Math.sign(lx - guide.x()) * Math.min(1, Math.abs(lx - guide.x()) / 3)); } });
   }
 
-  /* ---------- size, insets (the guide, the panel and the top strip take part of the canvas: the view centre moves) ---------- */
-  let insets: Insets = { start: 0, end: 0, bottom: 0, top: 0 };
+  /* ---------- size, insets ---------- */
   let composer: EffectComposer | null = null;
   if (!opts.phone) {
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.45, 0.62));
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.45, 0.72));
   }
-  let outputAdded = false;
+  let outputAdded = false, lastW = 0, lastH = 0;
+  function targetOffset() {
+    const rtl = document.documentElement.dir === "rtl";
+    // positive = the free part's centre is to the right of the canvas centre
+    const shiftRight = (rtl ? insets.end - insets.start : insets.start - insets.end) / 2;
+    off.tx = -shiftRight; off.ty = (insets.bottom - insets.top) / 2;
+  }
+  function applyOffset() {
+    const w = container.clientWidth || 1, h = container.clientHeight || 1;
+    if (Math.abs(off.x) > 0.25 || Math.abs(off.y) > 0.25) camera.setViewOffset(w, h, off.x, off.y, w, h); else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+  }
   function resize() {
     const w = container.clientWidth || 1, h = container.clientHeight || 1;
     renderer.setSize(w, h, false);
     composer?.setSize(w, h);
     camera.aspect = w / h;
-    const rtl = document.documentElement.dir === "rtl";
-    // positive = the free part's centre is to the right of the canvas centre
-    const shiftRight = (rtl ? insets.end - insets.start : insets.start - insets.end) / 2;
-    const ox = -shiftRight, oy = (insets.bottom - insets.top) / 2;
-    if (ox || oy) camera.setViewOffset(w, h, ox, oy, w, h); else camera.clearViewOffset();
-    camera.updateProjectionMatrix();
+    targetOffset(); off.x = off.tx; off.y = off.ty; applyOffset();
     res.set(w, h);
+    // a new size: the same shot, fitted again
+    if ((w !== lastW || h !== lastH) && lastW) { if (!flight) fly(call ? callShotOf() : shot(current), 0); }
+    lastW = w; lastH = h;
   }
   const ro = new ResizeObserver(resize); ro.observe(container); resize();
 
@@ -366,27 +522,29 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
     const w = container.clientWidth, h = container.clientHeight;
     return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h, visible: v.z < 1 && v.z > -1 };
   }
-  function countryRect(code: Code): Rect | null {
-    const c = countries.find((k) => k.code === code); if (!c) return null;
-    const b = c.box, r = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
-    for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y + c.lift, b.max.y + c.lift + BEVEL]) for (const z of [b.min.z, b.max.z]) {
-      const s = toScreen(new THREE.Vector3(x, y, z)); r.x0 = Math.min(r.x0, s.x); r.x1 = Math.max(r.x1, s.x); r.y0 = Math.min(r.y0, s.y); r.y1 = Math.max(r.y1, s.y);
-    }
+  function guideRect(): Rect {
+    const r = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
+    for (const p of guide.box()) { const s = toScreen(p); r.x0 = Math.min(r.x0, s.x); r.x1 = Math.max(r.x1, s.x); r.y0 = Math.min(r.y0, s.y); r.y1 = Math.max(r.y1, s.y); }
     return r;
   }
-  let occ: Rect | null = null;
+  function front() {
+    // the apron's face; when a closer shot leaves it under the screen's edge, the bottom of the free part instead
+    const y = TOP_Y - SLAB - APRON * 0.45, a = toScreen(new THREE.Vector3(ox0 + APRON_IN, y, oz1 - APRON_IN)), b = toScreen(new THREE.Vector3(ox1 - APRON_IN, y, oz1 - APRON_IN));
+    const F = free(), sy = (a.y + b.y) / 2, under = sy > F.h - 34;
+    const fx = under ? (F.x0 + F.x1) / 2 : Math.min(F.x1 - 120, Math.max(F.x0 + 120, (a.x + b.x) / 2));
+    return { x: fx, y: under ? F.h - 34 : sy, w: Math.abs(b.x - a.x) };
+  }
   function placeLabels() {
     const dist = camera.position.distanceTo(controls.target);
-    const hidden = (s: { x: number; y: number }) => !!occ && s.x > occ.x0 && s.x < occ.x1 && s.y > occ.y0 && s.y < occ.y1;
     for (const c of countries) {
       const s = toScreen(c.labelPos.clone().setY(c.labelPos.y + c.lift));
       c.label.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, -50%)`;
-      c.label.style.display = s.visible && !hidden(s) ? "" : "none";
+      c.label.style.display = s.visible ? "" : "none";
     }
     for (const x of extra) {
       const s = toScreen(x.pos);
       x.el.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, -50%)`;
-      x.el.style.display = s.visible && dist > 6 && !hidden(s) ? "" : "none";
+      x.el.style.display = s.visible && dist > homeDist * 0.4 ? "" : "none";
     }
   }
 
@@ -396,11 +554,15 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
   function frame(now = performance.now()) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(Math.max(0, (now - last) / 1000), DT_CAP); last = now; time += dt;
+    if (Math.abs(off.x - off.tx) > 0.25 || Math.abs(off.y - off.ty) > 0.25) {
+      const k = opts.reducedMotion ? 1 : Math.min(1, dt * 4); off.x += (off.tx - off.x) * k; off.y += (off.ty - off.y) * k; applyOffset();
+    }
+    if (refit) { refit = false; fly(call ? callShotOf() : shot(current), first ? 0 : 0.9); }
     if (flight) {
       flight.t += dt / flight.d;
       const k = ease(Math.min(1, flight.t));
       camera.position.lerpVectors(flight.p0, flight.p1, k);
-      camera.position.y += Math.sin(Math.PI * k) * flight.p0.distanceTo(flight.p1) * 0.12;   // a gentle arc
+      camera.position.y += Math.sin(Math.PI * k) * flight.p0.distanceTo(flight.p1) * 0.05;   // a gentle arc
       controls.target.lerpVectors(flight.t0, flight.t1, k);
       if (flight.t >= 1) { const f = flight; flight = null; f.done(); }
     }
@@ -417,6 +579,7 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
     if (first) capObjs.forEach((o) => { const c = countries.find((k) => k.code === o.code); o.beam.position.y = surf(c) + o.beam.scale.y / 2; o.ring.position.y = surf(c) + 0.004; });
     if (moved) layoutPins();
     if (!opts.reducedMotion) arcMat.dashOffset -= dt * 0.35;
+    guide.tick(dt, time, camera);
     ticks.forEach((f) => f(dt, time));
     if (composer) {
       if (!outputAdded) { composer.addPass(new OutputPass()); outputAdded = true; }
@@ -427,22 +590,36 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
     placeLabels();
     if (first) { first = false; setTimeout(loadTextures, 60); }
   }
-  flyTo(null, { duration: 0 });
+  fly(shot(null), 0);
   frame();
 
   return {
     scene, camera, renderer,
     select(c) { selected = c; style(); },
     setEco(e) { eco = e; style(); },
-    flyTo, toScreen, countryRect,
+    present, toScreen,
     onPick(f) { pickCbs.push(f); },
     addTick(f) { ticks.push(f); },
-    setOccluder(r) { occ = r; },
-    setInsets(p) { insets = p; resize(); },
+    setInsets(p) {
+      const same = p.start === insets.start && p.end === insets.end && p.top === insets.top && p.bottom === insets.bottom;
+      insets = p; targetOffset(); if (opts.reducedMotion) { off.x = off.tx; off.y = off.ty; applyOffset(); }
+      if (!same) refit = true;   // the shot is fitted again on the next frame, unless a new shot is asked for first
+    },
     setPins,
     size: () => ({ w: container.clientWidth, h: container.clientHeight }),
     relabel,
-    dispose() { cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); composer?.dispose(); renderer.dispose(); renderer.domElement.remove(); labelsEl.innerHTML = ""; },
+    guideRect,
+    guideHead() { const s = toScreen(guide.head()); return { x: s.x, y: s.y }; },
+    front,
+    guideTalking(on) { guide.talking(on); },
+    guideFace(c) {
+      if (!c) { guide.face(0); return; }
+      const [lx] = project(...COUNTRIES.find((k) => k.code === c)!.label); guide.face(Math.sign(lx - guide.x()));
+    },
+    guideWalking: () => guide.isWalking(),
+    setLive(on) { guide.setLive(on); },
+    callShot(on) { if (call === on) return; call = on; fly(on ? callShotOf() : shot(current), 1.2); },
+    dispose() { cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); composer?.dispose(); guide.dispose(); envTex?.dispose(); renderer.dispose(); renderer.domElement.remove(); labelsEl.innerHTML = ""; },
   };
 }
 

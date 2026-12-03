@@ -1,7 +1,9 @@
-// «كلّم زايد مباشرة / Talk to Zayed live»: Zayed's live video call (Anam, the owner's persona «زايد / Zayed») plays inside his
-// place beside the map (#zayed, guide.ts): the stream takes the place of his cut-out figure (figure.ts), at the same framing, inside
-// a hologram frame with small controls: the state chip, mute, end call, captions and the AI note. On a phone the frame opens as a
-// bottom sheet for the call. Under him (desktop) the row also holds «▶ اسمع زايد / Hear Zayed», his recorded welcome (main.ts).
+// «كلّم زايد مباشرة / Talk to Zayed live»: Zayed's live video call (Anam, the owner's persona «زايد / Zayed») plays in his place
+// behind the map table: in the 3D scene the stream (#zayed-video) is the texture of his plane (presenter.ts, at his clips' framing,
+// the office faded by img/zayed-mask.webp), so he talks live from behind the table; in the 2D layered view the same <video> shows
+// over his picture behind the map card. The controls stay HTML (#zayed, guide.ts places them): the state chip and the captions
+// beside him, mute and end call on the table's front (on a phone along the bottom of the map, the camera closer to him). The row
+// also holds «▶ اسمع زايد / Hear Zayed», his recorded welcome (main.ts).
 // The page asks /api/zayed/session (a Cloudflare Pages Function, functions/_lib/zayed.js) for a short-lived session token;
 // the Anam API key never reaches the browser. Without the key (or without the function, as in `npm run preview`) he stays
 // as he is (his clips), the buttons read «زايد المباشر قريباً / Live Zayed coming soon» and the text assistant is offered instead.
@@ -26,7 +28,7 @@ let capPersona = "", capUser = "";
 let root: HTMLElement, callEl: HTMLElement, ctlEl: HTMLElement, video: HTMLVideoElement;
 let hooks: { onOpen(): void; onClose(): void; onLive(on: boolean): void; openChat(): void; hear(): "off" | "ready" | "playing" };
 
-/* the button used in the hero strip (phones), on Zayed's frame, in each country panel and in the assistant section */
+/* the button used in the hero strip (phones), on the table's front, in each country panel and in the assistant section */
 export function liveButton(extra = "") {
   const soon = avail === "off";
   return `<button type="button" class="btn btn-live${soon ? " soon" : ""} ${extra}" data-act="zayed"><span aria-hidden="true">🎥</span> <span class="zl-txt">${esc(soon ? t("zayedSoon") : t("zayedLive"))}</span></button>`;
@@ -71,7 +73,7 @@ export function initZayed(el: HTMLElement, h: typeof hooks) {
 export function isOpen() { return !!root && phase !== "idle"; }
 /* the row under him changes with his welcome (playing or not) */
 export function refreshCtl() { render(); }
-/* «▶ اسمع زايد / ■ إيقاف الترحيب»: under him and in the hero strip (phones) */
+/* «▶ اسمع زايد / ■ إيقاف الترحيب»: on the table's front and in the hero strip (phones) */
 export function hearButton(extra = "") {
   const st = hooks ? hooks.hear() : "off";
   if (st === "off") return "";
@@ -168,7 +170,7 @@ function render() {
   const stateTxt: Record<Phase, string> = {
     idle: "", soon: t("zayedSoon"), connecting: t("zConnecting"), live: t("zLiveNow"), ended: t("zEnded"), error: t("zError"), busy: t("zBusy"),
   };
-  // on the frame: the state chip at the top, the captions (or the coming-soon text) at the bottom, the AI note
+  // beside him: the state chip, the captions (or the coming-soon text), the AI note
   callEl.innerHTML = phase === "idle" ? "" : `<span class="z-state z-${phase}" role="status"><i aria-hidden="true"></i>${esc(stateTxt[phase])}</span>
     ${conn ? `<span class="zh-wait" aria-hidden="true"><span class="spin"></span></span>` : ""}
     <div class="zh-low">${phase === "soon" ? `<p class="zh-soon">${esc(t("zSoonText"))}</p>` : inCall ? `<p class="zh-cap" aria-live="polite"></p>` : ""}
