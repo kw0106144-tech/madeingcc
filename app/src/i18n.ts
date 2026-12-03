@@ -72,7 +72,7 @@ const DICT = {
   chatIdentity: ["طوّر هذه المنصة د. محمد حمزة الحسيني، المطوّر التقني العالمي.", "This platform was developed by Dr. Mohamed Hamza ElHouseni, the global technical developer."],
   chatNoLinks: ["لا أفتح الروابط الخارجية التي تُلصق في المحادثة، حفاظاً على الأمان. اكتب سؤالك نصاً وسأبحث في بيانات المنصات.", "For safety I do not open outside links pasted into the chat. Write your question as text and I will search the platforms' data."],
   chatNone: ["لم أجد في البيانات المتاحة لديّ ما يطابق سؤالك. لا أخمّن ولا أضيف من عندي؛ يمكنك البحث مباشرة في المنصات الوطنية:", "I found nothing in the data I have that matches your question. I do not guess or add anything of my own; you can search the national platforms directly:"],
-  chatFound: ["وجدت {n} نتيجة مطابقة{c}. أعرض أهمها:", "I found {n} matching result(s){c}. Here are the top ones:"],
+  chatFound: ["عدد النتائج المطابقة{c}: {n}. أعرض أهمها:", "Matching results{c}: {n}. Here are the top ones:"],
   chatFoundIn: [" في {c}", " in {c}"],
   chatMore: ["والمزيد على {p}", "More on {p}"],
   chatCounts: ["حسب {p} ({d}): {f} منشأة في الدليل، {t} مناقصة مفتوحة، {r} طلب عرض سعر مفتوح، {j} مشروعاً.", "According to {p} ({d}): {f} companies in the directory, {t} open tenders, {r} open RFQs, {j} projects."],
@@ -106,6 +106,12 @@ const listeners: Array<() => void> = [];
 export function getLang(): Lang { return lang; }
 export function t(k: Key, vars?: Record<string, string | number>): string {
   let s: string = DICT[k][lang === "ar" ? 0 : 1];
+  if (vars) for (const [a, b] of Object.entries(vars)) s = s.split("{" + a + "}").join(String(b));
+  return s;
+}
+/* a dictionary text in a given language (the narrator keeps both and speaks the visitor's) */
+export function tl(l: Lang, k: Key, vars?: Record<string, string | number>): string {
+  let s: string = DICT[k][l === "ar" ? 0 : 1];
   if (vars) for (const [a, b] of Object.entries(vars)) s = s.split("{" + a + "}").join(String(b));
   return s;
 }

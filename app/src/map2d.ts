@@ -4,7 +4,8 @@ import { COUNTRIES, byIso3, project, type Code } from "./countries";
 import type { Geo, Eco } from "./map3d";
 import { t, getLang } from "./i18n";
 
-export interface Map2DApi { select(c: Code | null): void; setEco(e: Eco): void; onPick(f: (c: Code) => void): void; relabel(): void; guideTo(lon: number, lat: number): void; dispose(): void }
+export interface Map2DApi { select(c: Code | null): void; setEco(e: Eco): void; onPick(f: (c: Code) => void): void; relabel(): void; guideTo(lon: number, lat: number): void;
+  setInsets(px: { left: number; right: number; bottom: number }): void; dispose(): void }
 const NS = "http://www.w3.org/2000/svg";
 
 export function createMap2D(host: HTMLElement, geo: Geo, reducedMotion: boolean): Map2DApi {
@@ -15,8 +16,14 @@ export function createMap2D(host: HTMLElement, geo: Geo, reducedMotion: boolean)
   const [x0, z0] = project(lo0, la1), [x1, z1] = project(lo1, la0);
   const HOME = [x0, z0, x1 - x0, z1 - z0];
   let vb = HOME.slice();
-  const setVB = (b: number[]) => { vb = b; svg.setAttribute("viewBox", b.map((n) => n.toFixed(3)).join(" ")); };
-  setVB(HOME);
+  // labels, strokes and the guide marker keep their size on screen while the map zooms: --u = map units per CSS pixel
+  let guideIn: SVGGElement | null = null;
+  const setVB = (b: number[]) => {
+    vb = b; svg.setAttribute("viewBox", b.map((n) => n.toFixed(3)).join(" "));
+    const W = host.clientWidth || 1, H = host.clientHeight || 1, u = Math.max(b[2] / W, b[3] / H);
+    svg.style.setProperty("--u", u.toFixed(5));
+    guideIn?.setAttribute("transform", `scale(${(u / 0.024).toFixed(4)})`);
+  };
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
   const path = (rings: number[][][]) => rings.map((r) => "M" + r.map((p) => { const [x, z] = project(p[0], p[1]); return x.toFixed(3) + " " + z.toFixed(3); }).join("L") + "Z").join("");
   const add = (tag: string, attrs: Record<string, string>, parent: Element = svg) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
@@ -47,17 +54,31 @@ export function createMap2D(host: HTMLElement, geo: Geo, reducedMotion: boolean)
     labels.push({ el: add("text", { x: String(x), y: String(z), class: "m2-lbl" + (c.code === "BH" || c.code === "QA" || c.code === "KW" ? " small" : "") }) as SVGTextElement, code: c.code });
   });
   const guide = add("g", { class: "m2-guide" });
-  add("circle", { r: ".32", fill: "none", stroke: "#d9b45f", "stroke-width": ".06" }, guide);
-  add("circle", { r: ".14", fill: "#f3d891" }, guide);
+  guideIn = add("g", {}, guide) as SVGGElement;
+  add("circle", { r: ".32", fill: "none", stroke: "#d9b45f", "stroke-width": ".06" }, guideIn);
+  add("circle", { r: ".14", fill: "#f3d891" }, guideIn);
   function guideTo(lon: number, lat: number) { const [x, z] = project(lon, lat); guide.setAttribute("transform", `translate(${x} ${z})`); }
   guideTo(46.7, 24.6);
   host.appendChild(svg);
+  setVB(HOME);
+  const ro = new ResizeObserver(() => setVB(sel ? target() : vb)); ro.observe(host);
 
   const cbs: Array<(c: Code) => void> = [];
   svg.addEventListener("click", (e) => { const p = (e.target as Element).closest("[data-code]"); if (p) cbs.forEach((f) => f(p.getAttribute("data-code") as Code)); });
   svg.addEventListener("mouseover", (e) => { Object.values(gccEls).forEach((el) => el.classList.remove("on")); const p = (e.target as Element).closest("[data-code]"); if (p) p.classList.add("on"); });
 
-  let anim = 0;
+  let anim = 0, sel: Code | null = null, ins = { left: 0, right: 0, bottom: 0 };
+  // the selected country fills the part of the map that the panel and the countries rail leave free
+  function target(): number[] {
+    if (!sel) return HOME;
+    const [bx0, bz0, bx1, bz1] = bboxes[sel]; const pad = Math.max(bx1 - bx0, bz1 - bz0) * 0.35 + 0.5;
+    const w = bx1 - bx0 + 2 * pad, h = bz1 - bz0 + 2 * pad;
+    const W = host.clientWidth || 1, H = host.clientHeight || 1;
+    const fw = Math.max(120, W - ins.left - ins.right), fh = Math.max(120, H - ins.bottom);
+    const k = Math.min(fw / w, fh / h);   // CSS pixels per map unit
+    const cx = (bx0 + bx1) / 2, cz = (bz0 + bz1) / 2;
+    return [cx - (ins.left + fw / 2) / k, cz - (fh / 2) / k, W / k, H / k];
+  }
   function zoomTo(b: number[]) {
     cancelAnimationFrame(anim);
     if (reducedMotion) { setVB(b); return; }
@@ -74,13 +95,12 @@ export function createMap2D(host: HTMLElement, geo: Geo, reducedMotion: boolean)
   return {
     select(c) {
       Object.entries(gccEls).forEach(([k, el]) => el.classList.toggle("sel", k === c));
-      if (!c) { zoomTo(HOME); return; }
-      const [bx0, bz0, bx1, bz1] = bboxes[c]; const pad = Math.max(bx1 - bx0, bz1 - bz0) * 0.6 + 0.6;
-      zoomTo([bx0 - pad, bz0 - pad, bx1 - bx0 + 2 * pad, bz1 - bz0 + 2 * pad]);
+      sel = c; zoomTo(target());
     },
+    setInsets(p) { ins = p; if (sel) zoomTo(target()); else setVB(vb); },
     setEco(e) { svg.classList.toggle("eco-t", e === "tenders"); },
     onPick(f) { cbs.push(f); },
     relabel, guideTo,
-    dispose() { cancelAnimationFrame(anim); svg.remove(); },
+    dispose() { cancelAnimationFrame(anim); ro.disconnect(); svg.remove(); },
   };
 }

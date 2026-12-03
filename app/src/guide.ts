@@ -14,8 +14,10 @@ export interface GuideApi {
   stop(): void;
 }
 
-const HEIGHT = 0.62;     // map units (≈ 0.6° of latitude): readable at country zoom, small next to Saudi Arabia
-const SPEED = 2.6;       // map units per second
+const HEIGHT = 0.8;      // map units at scale 1; the figure is rescaled with the camera distance so it keeps about the same
+                         // size on screen, from the whole Gulf down to Bahrain (SIZE_K = camera distance at scale 1)
+const SIZE_K = 11.5, SIZE_MIN = 0.26, SIZE_MAX = 2.4;
+const SPEED = 1.5, MAX_WALK = 4.5;   // map units per second at scale 1; a long walk is sped up to last at most MAX_WALK seconds
 
 export async function createGuide(map: MapApi, start: [number, number], reducedMotion: boolean): Promise<GuideApi> {
   const loader = new GLTFLoader();
@@ -55,7 +57,7 @@ export async function createGuide(map: MapApi, start: [number, number], reducedM
   const p = new THREE.Vector3(...xz(start));
   p.y = map.surfaceY(p.x, p.z); root.position.copy(p);
   let path: { from: THREE.Vector3; to: THREE.Vector3; len: number; d: number; done: () => void } | null = null;
-  let walkW = 0, yaw = 0;
+  let walkW = 0, yaw = 0, size = 1;
   const camDir = new THREE.Vector3();
 
   function xz([lon, lat]: [number, number]): [number, number, number] { const [x, z] = project(lon, lat); return [x, 0, z]; }
@@ -64,7 +66,7 @@ export async function createGuide(map: MapApi, start: [number, number], reducedM
   map.addTick((dt, time) => {
     let targetYaw = yaw;
     if (path) {
-      path.d = Math.min(path.len, path.d + SPEED * dt);
+      path.d = Math.min(path.len, path.d + Math.max(SPEED * size, path.len / MAX_WALK) * dt);
       const k = path.len ? path.d / path.len : 1;
       root.position.x = path.from.x + (path.to.x - path.from.x) * k;
       root.position.z = path.from.z + (path.to.z - path.from.z) * k;
@@ -76,13 +78,15 @@ export async function createGuide(map: MapApi, start: [number, number], reducedM
       camDir.subVectors(map.camera.position, root.position);
       targetYaw = Math.atan2(camDir.x, camDir.z);
     }
+    size = Math.min(SIZE_MAX, Math.max(SIZE_MIN, map.camera.position.distanceTo(root.position) / SIZE_K));
+    root.scale.setScalar(size); fill.distance = HEIGHT * 4 * size;
     const gy = map.surfaceY(root.position.x, root.position.z);
     root.position.y += (gy - root.position.y) * Math.min(1, dt * 12);
     yaw += angleTo(yaw, targetYaw) * Math.min(1, dt * (path ? 10 : 3.5));
     root.rotation.y = yaw;
     walkW += ((path ? 1 : 0) - walkW) * Math.min(1, dt * 5);   // the Walk ↔ Idle blend
     walk.setEffectiveWeight(walkW); idle.setEffectiveWeight(1 - walkW);
-    walk.timeScale = 1.05;
+    walk.timeScale = path ? Math.min(2.2, Math.max(1, path.len / MAX_WALK / (SPEED * size))) : 1;   // stride follows the pace
     mixer.update(dt);
     ring.scale.setScalar(1 + Math.sin(time * 2.2) * 0.06);
   });
@@ -97,7 +101,7 @@ export async function createGuide(map: MapApi, start: [number, number], reducedM
       if (len < 0.05) return Promise.resolve();
       return new Promise((resolve) => { path = { from, to, len, d: 0, done: resolve }; });
     },
-    head() { return new THREE.Vector3(root.position.x, root.position.y + HEIGHT * 1.08, root.position.z); },
+    head() { return new THREE.Vector3(root.position.x, root.position.y + HEIGHT * 1.08 * size, root.position.z); },
     isWalking() { return !!path; },
     stop() { if (path) { const f = path; path = null; f.done(); } },
   };

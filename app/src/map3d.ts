@@ -131,7 +131,7 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
 
   /* water labels */
   const extra: Array<{ el: HTMLElement; pos: THREE.Vector3; key: "gulf" | "redSea" | "arabianSea" }> = [];
-  ([["gulf", 51.6, 27.4], ["redSea", 38.2, 20.6], ["arabianSea", 60.2, 17.2]] as const).forEach(([k, lo, la]) => {
+  ([["gulf", 52.7, 26.85], ["redSea", 38.2, 20.6], ["arabianSea", 60.2, 17.2]] as const).forEach(([k, lo, la]) => {
     const el = document.createElement("span"); el.className = "wlabel"; labelsEl.appendChild(el);
     const [x, z] = project(lo, la); extra.push({ el, pos: new THREE.Vector3(x, 0.05, z), key: k });
   });
@@ -261,11 +261,10 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
 
   /* ---------- loop ---------- */
   const ticks: Array<(dt: number, time: number) => void> = [];
-  const clock = new THREE.Clock();
-  let raf = 0;
-  function frame() {
+  let raf = 0, last = performance.now(), time = 0;
+  function frame(now = performance.now()) {
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(clock.getDelta(), 0.05), time = clock.elapsedTime;
+    const dt = Math.min(Math.max(0, (now - last) / 1000), 0.05); last = now; time += dt;
     if (flight) {
       flight.t += dt / flight.d;
       const k = ease(Math.min(1, flight.t));

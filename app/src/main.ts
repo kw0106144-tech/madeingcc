@@ -1,6 +1,6 @@
 import "./style.css";
 import { COUNTRIES, TOUR, byCode, type Code } from "./countries";
-import { initialLang, setLang, getLang, onLang, t, fmtNum } from "./i18n";
+import { initialLang, setLang, getLang, onLang, t, tl, fmtNum } from "./i18n";
 import { loadJSON, isLive, type Snapshot } from "./data";
 import { canRun3D, createMap3D, type Eco, type Geo, type MapApi } from "./map3d";
 import { createMap2D, type Map2DApi } from "./map2d";
@@ -52,17 +52,25 @@ function lineFor(c: Code): Line {
   const v = (l: "ar" | "en") => ({ n: m.official[l === "ar" ? 0 : 1], p: l === "ar" ? d.platform_ar : d.platform_en, f: fmtNum(d.counts.factories), t: fmtNum(d.counts.open_tenders) });
   return { ar: t2("guideStatsSay", "ar", v("ar")), en: t2("guideStatsSay", "en", v("en")) };
 }
-/* a dictionary text in a given language (the narrator picks the visitor's language when it speaks) */
-function t2(k: Parameters<typeof t>[0], l: "ar" | "en", vars?: Record<string, string>) { const cur = getLang(); if (cur === l) return t(k, vars); setLangQuiet(l); const s = t(k, vars); setLangQuiet(cur); return s; }
-let quiet = false;
-function setLangQuiet(l: "ar" | "en") { quiet = true; (setLang as unknown as (x: string, q: boolean) => void)(l, true); quiet = false; }
+const t2 = (k: Parameters<typeof t>[0], l: "ar" | "en", vars?: Record<string, string>) => tl(l, k, vars);
 
 /* ---------- selecting a country ---------- */
 const panel = $("#panel");
 function insets() {
-  if (!map3) return;
   const open = !panel.hidden && !phoneMQ.matches;
-  map3.setInsets({ end: open ? panel.offsetWidth + 16 : 0, bottom: 0 });
+  map3?.setInsets({ end: open ? panel.offsetWidth + 16 : 0, bottom: 0 });
+  if (map2) {
+    // physical left / right / bottom space taken by the panel and the countries rail (desktop) or the bottom sheet (phone)
+    const host = $("#map2d").getBoundingClientRect(), ins = { left: 0, right: 0, bottom: 0 };
+    for (const el of phoneMQ.matches ? [panel] : [panel, $("#country-list")]) {
+      if (el.hidden) continue;
+      const r = el.getBoundingClientRect(); if (!r.width) continue;
+      if (phoneMQ.matches) { ins.bottom = Math.max(ins.bottom, host.bottom - r.top); continue; }
+      if (r.left + r.width / 2 < host.left + host.width / 2) ins.left = Math.max(ins.left, r.right - host.left + 8);
+      else ins.right = Math.max(ins.right, host.right - r.left + 8);
+    }
+    map2.setInsets(ins);
+  }
 }
 async function select(c: Code | null, opts: { speak?: boolean } = {}) {
   state.selected = c;
@@ -74,6 +82,7 @@ async function select(c: Code | null, opts: { speak?: boolean } = {}) {
   insets();
   const m = byCode(c);
   map2?.guideTo(m.stop[0], m.stop[1]);
+  if (!state.touring) narrator.clear();
   const fly = map3 ? map3.flyTo(c) : Promise.resolve();
   const walk = guide ? guide.walkTo(m.stop[0], m.stop[1]) : Promise.resolve();
   if (opts.speak === false) return Promise.all([fly, walk]).then(() => undefined);
@@ -115,13 +124,28 @@ async function tour() {
 tourBtn.addEventListener("click", tour);
 
 /* ---------- the speech bubble follows the guide's head ---------- */
-const bubble = $("#bubble");
+const bubble = $("#bubble"), rail = $("#country-list");
+const subsEl = $("#subs");
 function placeBubble() {
+  subsEl.classList.toggle("dup", !bubble.hidden);
   if (!map3 || !guide || !narrator.speaking || !bubble.dataset.on) { bubble.hidden = true; return; }
   const s = map3.toScreen(guide.head());
   const host = $("#map3d");
   bubble.hidden = !s.visible || s.y < 30 || s.x < 0 || s.x > host.clientWidth;
-  bubble.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, calc(-100% - 14px))`;
+  if (bubble.hidden) return;
+  // keep the bubble on the open map: between the panel / chat sheet and the countries rail, inside the stage
+  const hr = host.getBoundingClientRect(), bw = bubble.offsetWidth, bh = bubble.offsetHeight;
+  let lo = 8, hi = host.clientWidth - 8;
+  for (const el of [panel, chat, rail]) {
+    if (el.hidden) continue;
+    const r = el.getBoundingClientRect(), top = s.y - bh - 14, bottom = s.y;
+    if (r.width === 0 || r.bottom - hr.top < top || r.top - hr.top > bottom) continue;
+    const left = r.left - hr.left, right = r.right - hr.left;
+    if (right <= s.x) lo = Math.max(lo, right + 8); else if (left >= s.x) hi = Math.min(hi, left - 8);
+  }
+  const cx = hi - lo >= bw ? Math.min(Math.max(s.x, lo + bw / 2), hi - bw / 2) : s.x;
+  bubble.style.setProperty("--tail", `${Math.min(bw - 18, Math.max(18, bw / 2 + s.x - cx)).toFixed(1)}px`);
+  bubble.style.transform = `translate(${cx.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, calc(-100% - 14px))`;
 }
 
 /* ---------- 3D / 2D ---------- */
@@ -160,12 +184,12 @@ function show3d(): boolean {
   }
 }
 function show2d() {
-  map3?.dispose(); map3 = null; guide = null; guideLoading = null; bubble.hidden = true;
+  map3?.dispose(); map3 = null; guide = null; guideLoading = null; bubble.hidden = true; subsEl.classList.remove("dup");
   $("#map3d").hidden = true; $("#labels").hidden = true;
   const host = $("#map2d"); host.hidden = false; host.innerHTML = "";
   map2 = createMap2D(host, geo, reducedMotion);
   map2.onPick((c) => { stopTour(); select(c); });
-  map2.setEco(state.eco); map2.select(state.selected);
+  map2.setEco(state.eco); map2.select(state.selected); insets();
   if (state.selected) { const s = byCode(state.selected).stop; map2.guideTo(s[0], s[1]); }
   state.view = "2d"; viewLabel();
 }
@@ -182,7 +206,6 @@ if (!("speechSynthesis" in window)) voiceBtn.hidden = true;
 voiceBtn.addEventListener("click", () => { narrator.voice = !narrator.voice; if (!narrator.voice) window.speechSynthesis?.cancel(); voiceLabel(); });
 $("#btn-lang").addEventListener("click", () => setLang(getLang() === "ar" ? "en" : "ar"));
 onLang(() => {
-  if (quiet) return;
   tourLabel(); viewLabel(); voiceLabel();
   if (!snap) return;
   buildList(); map3?.relabel(); map2?.relabel(); narrator.clear();
@@ -201,7 +224,7 @@ function openChat(open: boolean) {
     $<HTMLInputElement>("#chat-input").focus();
   }
 }
-chatBtn.addEventListener("click", () => openChat(chat.hidden));
+chatBtn.addEventListener("click", () => openChat(!!chat.hidden));
 $("#chat-close").addEventListener("click", () => { openChat(false); chatBtn.focus(); });
 $("#chat-form").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -215,6 +238,22 @@ document.addEventListener("keydown", (e) => {
 });
 phoneMQ.addEventListener("change", insets);
 new ResizeObserver(insets).observe(panel);
+
+/* ---------- the plans (config/plans.json: the GCC copy of Made in UAE's plans, owner decision 2026-12-03) ---------- */
+const plansDlg = $<HTMLDialogElement>("#plans");
+async function openPlans() {
+  const { default: P } = await import("../config/plans.json");
+  const ar = getLang() === "ar", e = (x: unknown) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  $("#plans-body").innerHTML = `<div class="pgrid">${P.plans.map((p) => `<div class="plan"><h3>${e(ar ? p.ar : p.en)}</h3>
+    <div class="fee">${fmtNum(p.fee)} <small>${e(t("plansYear"))}</small></div><p>${e(ar ? p.for_ar : p.for_en)}</p>
+    <p><b>${e(t("plansProducts"))}:</b> ${e(ar ? p.products_ar : p.products_en)}</p>${(ar ? p.inherits_ar : p.inherits_en) ? `<p>${e(ar ? p.inherits_ar : p.inherits_en)}</p>` : ""}
+    <ul>${(ar ? p.features_ar : p.features_en).map((f) => `<li>${e(f)}</li>`).join("")}</ul></div>`).join("")}</div>`;
+  if (!plansDlg.open) plansDlg.showModal();
+}
+$("#btn-plans").addEventListener("click", openPlans);
+plansDlg.addEventListener("click", (ev) => { if (ev.target === plansDlg || (ev.target as HTMLElement).closest("[data-act=close-plans]")) plansDlg.close(); });
+document.addEventListener("click", (ev) => { if ((ev.target as HTMLElement).closest("[data-act=plans]")) openPlans(); });
+onLang(() => { if (plansDlg.open) openPlans(); });
 
 function notice(msg: string) { const n = $("#notice"); n.textContent = msg; n.hidden = false; setTimeout(() => (n.hidden = true), 7000); }
 
@@ -235,7 +274,7 @@ function notice(msg: string) { const n = $("#notice"); n.textContent = msg; n.hi
   $("#loader").classList.add("done");
   const sel = new URLSearchParams(location.search).get("country")?.toUpperCase() as Code | undefined;
   const eco = new URLSearchParams(location.search).get("eco");
-  if (eco === "tenders") { state.eco = "tenders"; map3?.setEco("tenders"); map2?.setEco("tenders"); }
+  if (eco === "tenders") { state.eco = "tenders"; (map3 as MapApi | null)?.setEco("tenders"); (map2 as Map2DApi | null)?.setEco("tenders"); }
   if (sel && COUNTRIES.some((c) => c.code === sel)) select(sel, { speak: false });
   else setTimeout(() => { if (!state.selected && !state.touring) narrator.say({ ar: t2("guideHello", "ar"), en: t2("guideHello", "en") }, 3500).then(() => { if (!state.selected && !state.touring) narrator.clear(); }); }, 1400);
   (window as unknown as { __mgcc: unknown }).__mgcc = { state, select, tour, guide: () => guide, ensureGuide };
