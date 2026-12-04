@@ -1,11 +1,11 @@
-// The 3D scene: a holographic map table in a dark command room, with Zayed standing behind it (presenter.ts). The viewer looks at
+// The 3D scene: a holographic map table in a dark command room, with Zayed standing on the floor beside it (presenter.ts). The viewer looks at
 // the table from the front, slightly from above; the map is the table top: the six GCC countries slightly extruded with a bevel
 // (Natural Earth admin-0 boundaries), the neighbours dim context clipped to the table's edge, real relief (NOAA ETOPO1) and NASA
 // Black Marble city lights in gold, gold glowing coasts and borders, the industrial zones as pins, the six capitals as one
 // network. The table has a thick bevelled edge with a cyan light strip and a gold inner line, an apron, a pedestal and a glow on
-// the floor. Zayed is a plane behind its far edge, sized like a man behind a table at his waist; the depth test hides his lower
-// body behind it. The camera frames him and the whole table; a picked country lifts and glows on the table, he slides a little
-// along the back edge toward it and turns to it, and the camera moves gently toward it, never away from him (a fit of the
+// the floor. Zayed is a full-body plane standing beside its east end (behind its far edge only during a live call, whose stream is
+// head-and-shoulders). The camera frames him and the whole table; a picked country lifts and glows on the table, he turns to it
+// and explains it, and the camera moves gently toward it, never away from him (a fit of the
 // country and of him into the part of the canvas the panels leave free). Bloom on desktop only; HTML labels in the visitor's
 // language; hover/click picking; orbit controls within limits.
 import * as THREE from "three";
@@ -20,7 +20,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { COUNTRIES, byIso3, project, type Code } from "./countries";
 import { t, getLang } from "./i18n";
-import { createPresenter, type PresenterApi } from "./presenter";
+import { createPresenter, FULL_AR, type PresenterApi } from "./presenter";
 
 export type Eco = "made" | "tenders";
 interface GeoFeature { properties: { id: string; name_en: string; name_ar: string; role: "gcc" | "context" }; geometry: { coordinates: number[][][][] } }
@@ -71,6 +71,7 @@ const COL = {
 const BZ = 1.0, TOP_Y = 0.12, SLAB = 1.2, APRON = 1.75, APRON_IN = 0.45, PED_IN = 4.6, FLOOR_Y = -8.5;
 // Zayed: his picture's width, how much of it is below the table top, how far behind the bezel he stands
 const Z_W = 13, Z_HIDDEN = 2.4, Z_BACK = 0.8;
+const Z_H = 16.5;                      // his full height standing on the floor (about twice the table's height)
 const EL_HOME = 0.47, EL_SEL = 0.55;   // the camera's elevation (radians above the horizon)
 const EL_PHONE = 0.66;                 // a phone (portrait): from higher, so the table fills more of the height
 
@@ -188,7 +189,13 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
 
   /* ---------- Zayed, behind the far edge, at the table's centre ---------- */
   const HOME_X = TCX;
-  const guide: PresenterApi = createPresenter({ canvas: opts.figure.canvas, frames: opts.figure.frames, video: opts.figure.video, reducedMotion: opts.reducedMotion, width: Z_W, hidden: Z_HIDDEN, z: oz0 - Z_BACK, x: HOME_X });
+  // he stands on the floor beside the table's east end, a little behind its middle, and turns toward the country he explains; for
+  // the live call (a head-and-shoulders stream) he stands behind the far edge as before
+  // (a phone: a little smaller and closer to the table's corner, so the table keeps most of the screen's width)
+  const ZH = opts.phone ? Z_H * 0.86 : Z_H;
+  const STAND_X = ox1 + ZH * FULL_AR * (opts.phone ? 0.36 : 0.5) + (opts.phone ? 0.2 : 1.3), STAND_Z = opts.phone ? tz1 - TD * 0.05 : tz1 - TD * 0.18;
+  const guide: PresenterApi = createPresenter({ canvas: opts.figure.canvas, frames: opts.figure.frames, video: opts.figure.video, reducedMotion: opts.reducedMotion,
+    height: ZH, floor: FLOOR_Y, x: STAND_X, z: STAND_Z, live: { width: Z_W, hidden: Z_HIDDEN, x: HOME_X, z: oz0 - Z_BACK } });
   scene.add(guide.group);
 
   /* ---------- countries ---------- */
@@ -438,6 +445,7 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
       new THREE.Vector3(ox0, TOP_Y, oz0), new THREE.Vector3(ox1, TOP_Y, oz0)];
   }
   const guideX = (code: Code | null) => {
+    if (!call) return guide.x();   // standing beside the table: he explains from there
     if (!code) return HOME_X;
     const m = COUNTRIES.find((c) => c.code === code)!, [lx] = project(m.label[0], m.label[1]);
     return HOME_X + THREE.MathUtils.clamp((lx - HOME_X) * 0.75, -TW * 0.28, TW * 0.28);

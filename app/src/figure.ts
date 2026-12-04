@@ -1,11 +1,12 @@
-// Zayed's moving figure: pre-rendered clips of his own Anam avatar, cut out of the office and packed as "colour over alpha" H.264
-// (the top half is the colour, the bottom half the alpha as grey), drawn to a canvas (shown on his plane behind the map table in
-// the 3D scene, presenter.ts, and as his picture behind the 2D map card), the method of Reem and Sheikha on the national
-// platforms (madeinomangate data/reem-live.js). Made by scripts/zayed-clips.py:
-//   media/zayed/zayed-cut-idle.mp4  the avatar's idle loop: muted, always playing while the page is in view
-//   media/zayed/zayed-cut-home.mp4  his welcome with his own voice and lip-sync (Anam avatar video avv_eb1d5f7d-…): at the visitor's
-//                                   first tap anywhere on an Arabic page (the browser's autoplay rule), or with «▶ اسمع زايد»
-//   img/zayed-cut.webp              the idle loop's first frame: shown until the clip draws, and the only picture with reduced motion
+// Zayed's moving figure: the presentation room's full-body clips of his own Anam avatar (scene/public/media/zayed, served at the
+// site root), packed side by side as H.264 (the left half is the colour, the right half the alpha as grey), drawn at half size to a
+// canvas (shown on his plane standing beside the map table in the 3D scene, presenter.ts, and, cropped to his head and shoulders,
+// as his picture above the 2D map card):
+//   /media/zayed/zayed-full-idle.mp4   the idle loop: muted, always playing while the page is in view
+//   /media/zayed/zayed-full-home.mp4   his welcome with his own voice and lip-sync: at the visitor's first tap anywhere on an Arabic
+//                                      page (the browser's autoplay rule), or with «▶ اسمع زايد»
+//   /media/zayed/zayed-full-<country>.mp4  his explanation of a country (the room's, scene/src/lib/script.ts), when one is picked
+//   /img/zayed-full.webp               the idle loop's first frame: shown until the clip draws, and with reduced motion
 // The voice is the clip's own sound track, so voice and lips are one element; if his picture does not reach the canvas while the
 // voice runs, the voice stops. iPhone Safari decodes only a video that is in the page, so both clips sit inside his figure
 // (invisible: the canvas shows him). The tab hidden or no sign of the visitor for 30 s → the idle loop rests (nothing decoded).
@@ -16,6 +17,10 @@ export interface FigureApi {
   readonly moving: boolean;
   /** his welcome with sound; resolves true once it plays, false when the browser refused it */
   welcome(): Promise<boolean>;
+  /** another of his speaking clips (a country's explanation) with sound, like the welcome */
+  speak(src: string): Promise<boolean>;
+  /** the clip that speaks now (its src), or null */
+  speaking(): string | null;
   stopWelcome(): void;
   welcoming(): boolean;
   /** seconds into his welcome while it plays, else null */
@@ -35,7 +40,7 @@ export interface FigureApi {
   setFx(on: boolean): void;
 }
 
-const V_IDLE = "media/zayed/zayed-cut-idle.mp4", V_HOME = "media/zayed/zayed-cut-home.mp4";
+export const V_IDLE = "/media/zayed/zayed-full-idle.mp4", V_HOME = "/media/zayed/zayed-full-home.mp4";
 
 export function createFigure(fig: HTMLElement, o: { reducedMotion: boolean; autoWelcome: () => boolean }): FigureApi {
   const cnv = fig.querySelector("canvas") as HTMLCanvasElement;
@@ -61,20 +66,23 @@ export function createFigure(fig: HTMLElement, o: { reducedMotion: boolean; auto
 
   // one frame: the colour half with the alpha half as its alpha; then the hologram's scanlines and light sweep on him only
   function draw(v: HTMLVideoElement) {
-    const w = v.videoWidth, h = v.videoHeight >> 1;
+    const w = v.videoWidth >> 2, h = v.videoHeight >> 1;   // one half of the frame, at half size
     if (!cx || cnv.width !== w || cnv.height !== h) {
       cnv.width = w; cnv.height = h; cx = cnv.getContext("2d");
-      const b = document.createElement("canvas"); b.width = w; b.height = h * 2;
+      const b = document.createElement("canvas"); b.width = w * 2; b.height = h;
       bx = b.getContext("2d", { willReadFrequently: true }); out = cx!.createImageData(w, h);
       const p = document.createElement("canvas"); p.width = 2; p.height = 3;
       const px = p.getContext("2d")!; px.fillStyle = "rgba(228, 185, 147, .16)"; px.fillRect(0, 0, 2, 1);
       scan = cx!.createPattern(p, "repeat");
     }
     if (!cx || !bx || !out) return false;
-    bx.drawImage(v, 0, 0, w, h * 2);
-    const d = bx.getImageData(0, 0, w, h * 2).data, od = out.data, n = w * h * 4;
+    bx.drawImage(v, 0, 0, w * 2, h);
+    const d = bx.getImageData(0, 0, w * 2, h).data, od = out.data, row = w * 4;
     let a = 0;
-    for (let i = 0; i < n; i += 4) { od[i] = d[i]; od[i + 1] = d[i + 1]; od[i + 2] = d[i + 2]; const al = d[n + i]; od[i + 3] = al < 6 ? 0 : al; a += al; }
+    for (let y = 0, o = 0; y < h; y++) {
+      const s = y * row * 2;
+      for (let x = 0; x < row; x += 4, o += 4) { const i = s + x; od[o] = d[i]; od[o + 1] = d[i + 1]; od[o + 2] = d[i + 2]; const al = d[i + row]; od[o + 3] = al < 6 ? 0 : al; a += al; }
+    }
     if (a < w * h * 20) return false;   // an empty frame (a video the browser did not decode) never replaces his picture
     cx.putImageData(out, 0, 0);
     if (!fx) return true;
@@ -131,20 +139,28 @@ export function createFigure(fig: HTMLElement, o: { reducedMotion: boolean; auto
     if (was) emit(false);
   }
 
-  function welcome(): Promise<boolean> {
+  let talkSrc = V_HOME;
+  function welcome(): Promise<boolean> { return speak(V_HOME); }
+  function speak(src: string): Promise<boolean> {
     if (!can || held) return Promise.resolve(false);
     if (!vTalk) {
-      vTalk = mkV(V_HOME, false);
+      vTalk = mkV(src, false);
       vTalk.addEventListener("ended", () => { if (cur === vTalk) { emit(false); idle(); } });
       vTalk.addEventListener("timeupdate", guard);
+    } else if (talkSrc !== src) {
+      const was = cur === vTalk && !vTalk.paused;
+      try { vTalk.pause(); } catch { /* */ }
+      if (was) emit(false);
+      vTalk.preload = "auto"; vTalk.src = src;
     }
+    talkSrc = src;
     vTalk.muted = false; vTalk.volume = 1; try { vTalk.currentTime = 0; } catch { /* */ }
     let pr: Promise<void> | undefined;
     try { pr = vTalk.play(); } catch { pr = undefined; }
     cur = vTalk; talkSeen = false; lastT = -1;
     if (vIdle && !vIdle.paused) try { vIdle.pause(); } catch { /* */ }
     loop();
-    const ok = () => { try { sessionStorage.setItem("mgcc-zw", "1"); } catch { /* */ } emit(true); return true; };
+    const ok = () => { if (src === V_HOME) try { sessionStorage.setItem("mgcc-zw", "1"); } catch { /* */ } emit(true); return true; };
     if (!pr) return Promise.resolve(ok());
     return pr.then(ok, () => { if (cur === vTalk) { cur = null; idle(); } return false; });
   }
@@ -186,7 +202,8 @@ export function createFigure(fig: HTMLElement, o: { reducedMotion: boolean; auto
 
   return {
     get moving() { return can; },
-    welcome, stopWelcome, welcoming,
+    welcome, speak, stopWelcome, welcoming,
+    speaking: () => (welcoming() ? talkSrc : null),
     clock: () => (welcoming() && vTalk ? vTalk.currentTime : null),
     onWelcome(f) { subs.push(f); },
     hold(on) { held = on; if (on) stopAll(); else setTimeout(idle, 300); },

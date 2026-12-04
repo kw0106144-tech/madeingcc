@@ -10,7 +10,8 @@ import { Narrator, type Line } from "./narrator";
 import { Assistant } from "./chat";
 import { createGuide } from "./guide";
 import { initZayed, isOpen as zayedOpen, refreshCtl, hearButton } from "./zayed";
-import { createFigure } from "./figure";
+import { createFigure, V_HOME } from "./figure";
+import { CLIPS } from "../../scene/src/lib/script";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -85,7 +86,7 @@ async function select(c: Code | null, opts: { speak?: boolean } = {}) {
   state.selected = c;
   map3?.select(c); map2?.select(c);
   buildList();
-  if (!c) { panel.hidden = true; insets(); guide.present(null); if (!figure.welcoming()) { narrator.clear(); guide.talking(false); } return; }
+  if (!c) { if (figure.speaking() && figure.speaking() !== V_HOME) figure.stopWelcome(); panel.hidden = true; insets(); guide.present(null); if (!figure.welcoming()) { narrator.clear(); guide.talking(false); } return; }
   panel.hidden = false;
   renderPanel(panel, c, snap, state.eco, false);
   insets();
@@ -97,7 +98,11 @@ async function select(c: Code | null, opts: { speak?: boolean } = {}) {
   if (state.selected !== c) return;
   if (!zayedOpen()) guide.gesture(c);
   // while his welcome plays he keeps talking as he walks over (the panel shows the country); no second voice over it
-  if (opts.speak === false || zayedOpen() || figure.welcoming()) return;
+  if (opts.speak === false || zayedOpen() || (figure.welcoming() && figure.speaking() === V_HOME)) return;
+  // he explains the country in his own voice (the room's clip of it, with its captions); the short line when it cannot play
+  const clip = c === "BH" ? null : CLIPS[c];
+  if (clip && !state.touring && figure.moving && (await figure.speak(clip.src))) return;
+  if (state.selected !== c) return;
   await speak(lineFor(c), 2200);
   if (state.selected === c && !state.touring && !figure.welcoming()) narrator.clear();
 }
@@ -121,6 +126,7 @@ function stopTour() { if (!state.touring) return; state.touring = false; state.t
 async function tour() {
   if (state.touring) { stopTour(); return; }
   figure.stopWelcome();
+  if (figure.speaking()) figure.stopWelcome();
   state.touring = true; const id = ++state.tourId; tourLabel();
   hero.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
   for (const c of TOUR) {
@@ -151,6 +157,7 @@ function placeBubble() {
     const pr = el.getBoundingClientRect(), sr = stage.getBoundingClientRect(); if (!pr.width) continue;
     if (pr.left - sr.left > s.x) hi = Math.min(hi, pr.left - sr.left - 8); else lo = Math.max(lo, pr.right - sr.left + 8);
   }
+  if (phone() && state.view === "3d") { bubble.hidden = true; subsEl.classList.remove("dup"); return; }   // the map stays clear; the subtitle bar shows the line
   if (s.y - bh - 22 >= 6) {
     // above his head, the tail down to it
     const cx = hi - lo >= bw ? Math.min(Math.max(s.x, lo + bw / 2), hi - bw / 2) : s.x;
@@ -159,9 +166,10 @@ function placeBubble() {
     bubble.style.transform = `translate(${cx.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, calc(-100% - 14px))`;
     return;
   }
-  // beside his head, on the side with more room, the tail toward his face; a phone with no room there: the subtitle bar only
+  // beside his head, on the side with more room, the tail toward his face (the 2D view); a phone with no room there: the subtitle bar only
   const fw = g.x1 - g.x0, room0 = g.x0 + fw * 0.2 - lo, room1 = hi - (g.x1 - fw * 0.2);
-  if (phone() && Math.max(room0, room1) < bw * 0.9) { bubble.hidden = true; subsEl.classList.remove("dup"); return; }
+  // in 3D he stands beside the table: a bubble beside his head would cover the map, so the subtitle bar alone shows the line
+  if (state.view === "3d" || (phone() && Math.max(room0, room1) < bw * 0.9)) { bubble.hidden = true; subsEl.classList.remove("dup"); return; }
   const right = room1 >= bw || room1 >= room0, y = Math.min(stage.clientHeight - bh - 8, Math.max(8, g.y0 + (g.y1 - g.y0) * 0.12));
   const x = right ? Math.min(hi - bw, g.x1 - fw * 0.2) : Math.max(lo, g.x0 + fw * 0.2 - bw);
   bubble.dataset.side = right ? "right" : "left";
@@ -313,9 +321,12 @@ initZayed($("#zayed"), {
 // (the third paragraph in two, at its pause after «الخليجي،»)
 const WELCOME_T: Array<[number, number]> = [[0.3, 3.5], [3.8, 8.0], [8.5, 14.3], [14.75, 21.95], [22.5, 30.6]];
 const WELCOME = (["zW1", "zW2", "zW3a", "zW3b", "zW4"] as const).map((k, i) => ({ ar: t2(k, "ar"), en: t2(k, "en"), t0: WELCOME_T[i][0], t1: WELCOME_T[i][1] }));
-function followWelcome() { guide.talking(true); narrator.follow(WELCOME, figure.clock).then(() => { if (!figure.welcoming()) guide.talking(false); }); }
+// a country's clip: its cues (scene/src/lib/script.ts), the Arabic he says and its English subtitle
+const CUES: Record<string, typeof WELCOME> = { [V_HOME]: WELCOME };
+for (const c of Object.values(CLIPS)) if (c.id !== "home") CUES[c.src] = c.cues.map((q) => ({ ar: q.text[0], en: q.text[1], t0: q.t0, t1: q.t1 }));
+function followWelcome() { const src = figure.speaking() || V_HOME; guide.talking(true); narrator.follow(CUES[src] || WELCOME, figure.clock).then(() => { if (!figure.welcoming()) guide.talking(false); }); }
 figure.onWelcome((on) => {
-  if (on) { stopTour(); followWelcome(); } else { if (narrator.speaking && !state.touring) narrator.clear(); guide.talking(false); }
+  if (on) { if (figure.speaking() === V_HOME) stopTour(); followWelcome(); } else { if (narrator.speaking && !state.touring) narrator.clear(); guide.talking(false); }
   paintHear();
 });
 const hearStrip = $(".j-ctl .btn-hear");

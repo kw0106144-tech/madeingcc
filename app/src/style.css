@@ -360,6 +360,8 @@ a.chip:hover, a.chip:focus-visible { border-color: var(--gold, #d9a35e); backgro
 .zh-fig { position: absolute; left: 0; top: 0; width: 300px; height: 260px; z-index: 1; will-change: transform; }
 .zh-body { position: absolute; inset: 0; pointer-events: auto; cursor: pointer; transition: opacity .5s, filter .4s; }
 .zh-body img, .zh-body canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+/* the full-body clips in the 2D view's head-and-shoulders box: cropped to his upper body */
+.zh-body img, .zh-body canvas { object-fit: cover; object-position: 50% 4%; }
 .zh-body canvas { display: none; }
 .zh-body.on canvas { display: block; }
 .zh-body.on .zh-still { visibility: hidden; }
