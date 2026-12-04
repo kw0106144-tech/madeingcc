@@ -33,11 +33,11 @@ live captions, the AI note); without the key it says «قريباً». The menu 
 |---|---|---|---|
 | `public/media/zayed/zayed-full-idle.mp4` | the avatar's idle video (`idling_video.mp4`, 1152×768, 17.24 s, 723,262 B, `355fc58d…a073dc`) | 763,676 | `231761d617a5730bb866b21ecd4b66398dd5723b7dd1884a0a79f637c8d25f78` |
 | `public/media/zayed/zayed-full-home.mp4` | the greeting, avatar video `avv_eb1d5f7d-1920-4801-ba32-4019a731543d` (made earlier for `app/`; 11,429,658 B, `36a6ff3d…19e8a4`), trimmed 1.2–32.2 s | 1,652,269 | `f31616346ce1660561e5d15007436975be63e2d6fce70045adfd84308dcdf367` |
-| `public/media/zayed/zayed-full-saudi.mp4` | Saudi Arabia, `avv_e58790d4-2e4e-40d1-8c27-37995ae6329e` (2026-12-03; 16,118,682 B, `3ff2ad4b…5d59371`), trimmed 0.9–46.8 s | 2,430,748 | `8a54d855b16ba05c1241fb1e0da0e00a67a4dc8bdefcb062ec615e96c3bce0f5` |
-| `public/media/zayed/zayed-full-uae.mp4` | the UAE, `avv_f40ccc47-98d1-444f-b27d-1c42d7326c64` (2026-12-04; 12,776,951 B, `17b44073…ce2241`), trimmed 1.2–36.2 s | 1,852,790 | `db038e2bf7ab230e8a0d5f7ec008de3cc9882145774b99724790a9cf6eaca09b` |
+| `public/media/zayed/zayed-full-saudi.mp4` | Saudi Arabia, `avv_b743d3b9-07c6-42bf-8c62-28c4e3c6c24a` (2026-12-04, today's counts; 16,960,181 B, `1056bd4e…de7f74`), trimmed 0.9–48.8 s | 2,028,116 | `593c4428b675eb526f7aca4291abd0146ef576aff9732e47c7cb229b0f7b653a` |
+| `public/media/zayed/zayed-full-uae.mp4` | the UAE, `avv_5964aaed-4055-4fdd-ae02-0d2a08fa62f3` (2026-12-04, today's counts; 13,122,023 B, `4625a4fd…aeb9b0b`), trimmed 1.0–37.2 s | 1,581,749 | `cf0c1be6736fe22b35cfc665ea7caf980a7c931b200fcfc076ab7ed58601a1e0` |
 | `public/media/zayed/zayed-full-qatar.mp4` | Qatar, `avv_2ac38d85-08e2-4808-b4b6-9635b1d968cf` (2026-12-04; 11,749,914 B, `077adc05…045410`), trimmed 0.85–33.1 s | 1,720,697 | `4bdf115c2325acd2908fc04de56796b13565b291422ad0b4479ea03bcf34067b` |
-| `public/media/zayed/zayed-full-kuwait.mp4` | Kuwait, `avv_91843774-2973-4ec1-ab1c-c8eaf013689a` (2026-12-04; 12,599,784 B, `e306e9ec…69ce350a`), trimmed 1.0–36.0 s | 1,885,588 | `bdc23cc893411cd1ddfa7ca8b6dfc29be34ed15b2989563cdcc2a3ee5276275b` |
-| `public/media/zayed/zayed-full-oman.mp4` | Oman, `avv_acbf5d98-d470-4bca-9eac-5a42c3172805` (2026-12-04; 11,921,253 B, `55edd738…e6ff`), trimmed 0.85–34.3 s | 1,788,413 | `2cb40b65d1c10072e9535130a6f63754bce32c91d8773056533a1159f7161f15` |
+| `public/media/zayed/zayed-full-kuwait.mp4` | Kuwait, `avv_e210ea52-5aaf-4906-9abb-620b766b4e07` (2026-12-04, today's counts; 12,941,768 B, `377a5e31…2104f7`), trimmed 1.1–36.75 s | 1,514,935 | `c594c53b744a74d0b1135036248d4e3ed865540050d7d258ea05dcbeeadeebdd` |
+| `public/media/zayed/zayed-full-oman.mp4` | Oman, `avv_295d6ef8-3cd2-4f08-9023-dea280222592` (2026-12-04, today's counts; 11,929,696 B, `f338ffdc…a55e6`), trimmed 0.9–33.15 s | 1,421,289 | `1dd9f056b2b6f90764cb1446bfecfb9e4bbb154da8a9d5dcdb1113657d1cb6f0` |
 | `public/img/zayed-full.webp` | the still (loading frame, the live screen's cover) | 37,010 | `b7d06c1bcf9ed80779ed0cb3d1e45c118518337eba4548d206b6b1eb5d250299` |
 | `public/img/zayed-full-small.webp` | the same, small | 8,758 | `4ad050a1c2e084531a929e784e5c5f6062dacf471add22e8f1a37be97ee02b13` |
 | `public/img/room-poster.webp` | the poster of the no-WebGL / lost-context page (`src/components/Fallback.tsx`): the room's establishing shot, Arabic map names, 1600×1000 | 42,812 | `f2ccaf543cd399a4f72425a7f1a93ce5ed52db45643c252991dc7d9fe3a34b58` |
@@ -46,7 +46,7 @@ live captions, the AI note); without the key it says «قريباً». The menu 
 | `public/img/room-poster-phone-en.webp` | the same for phones, English | 34,174 | `1981c0939769088304b7a0f148cd463842820b4ff02fb67ce5bd5433c198d708` |
 | full body | `docs/scene-refs/ref2-zayed-full-body.jpg` (the owner's reference picture of Zayed) | | |
 
-All seven clips: 12,094,181 bytes (the budget is 12,600,000 bytes, checked by `scripts/build-site.sh`). Only the idle loop loads with the page; each talking clip is fetched when it is
+All seven clips: 10,682,731 bytes (the budget is 12,600,000 bytes, checked by `scripts/build-site.sh`). Only the idle loop loads with the page; each talking clip is fetched when it is
 about to play (the tour preloads the next country's clip into the player that is not speaking; two players, both unlocked for sound
 in the visitor's first gesture, `src/components/ZayedCharacter.tsx`).
 
