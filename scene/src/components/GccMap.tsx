@@ -2,7 +2,7 @@
 // The map ON the table: the six GCC countries extruded from Natural Earth's admin-0 borders (app/public/data/gcc-geo.json), the
 // neighbours as dim low context, real relief (NOAA ETOPO1) and city lights (NASA Black Marble) on the land, glowing coasts and
 // borders, the six capitals joined by glowing arcs. A country is picked on the table itself (its land, or its name on the table).
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { bindUniforms } from "@/lib/three-util";
 import { useFrame, useLoader, type ThreeEvent } from "@react-three/fiber";
@@ -149,7 +149,8 @@ function CountryLabel({ code }: { code: Code }) {
   const hov = useRoom((s) => s.hover === code);
   const phase = useRoom((s) => s.phase);
   const c = byCode(code);
-  const [x, z] = project(c.label[0], c.label[1]);
+  const at = c.tag ?? c.label;
+  const [x, z] = project(at[0], at[1]);
   if (phase === "intro") return null;
   return (
     <Html position={[x, TABLE_Y + GCC_H + 0.02, z]} center zIndexRange={[20, 10]} style={{ pointerEvents: "auto" }}>
@@ -183,13 +184,17 @@ function Capitals() {
   );
 }
 
+/** the industrial cities and zones of the country whose screen is open (snapshot.json, each with its source) */
 function Zones({ data }: { data: SceneData | null }) {
-  const on = useRoom((s) => s.selected === "SA");
+  const sel = useRoom((s) => s.selected);
+  const [code, setCode] = useState<Code | null>(null);
+  if (sel && sel !== code && data?.countries[sel]?.zones?.length) setCode(sel);
   const ref = useRef<THREE.InstancedMesh>(null);
   const mat = useRef<THREE.MeshBasicMaterial>(null);
-  const zones = data?.countries.SA && (data.countries.SA as { zones?: { lat: number; lon: number }[] }).zones || [];
+  const zones = (code && data?.countries[code]?.zones) || [];
   useFrame((_, dt) => {
     const m = ref.current; if (!m || !mat.current) return;
+    const on = room.get().selected === code;
     mat.current.opacity += ((on ? 1 : 0) - mat.current.opacity) * Math.min(1, dt * 3);
     m.visible = mat.current.opacity > 0.01;
     const o = new THREE.Object3D();
@@ -198,7 +203,7 @@ function Zones({ data }: { data: SceneData | null }) {
   });
   if (!zones.length) return null;
   return (
-    <instancedMesh ref={ref} args={[undefined, undefined, zones.length]} renderOrder={6}>
+    <instancedMesh key={code ?? ""} ref={ref} args={[undefined, undefined, zones.length]} renderOrder={6}>
       <cylinderGeometry args={[0.0028, 0.0028, 0.05, 6]} />
       <meshBasicMaterial ref={mat} color={hot("gold", 2.6)} transparent opacity={0} toneMapped={false} depthWrite={false} />
     </instancedMesh>
@@ -206,7 +211,7 @@ function Zones({ data }: { data: SceneData | null }) {
 }
 
 export function GccMap({ geo, data }: { geo: Geo; data: SceneData | null }) {
-  const maps = useLoader(THREE.TextureLoader, ["textures/relief-tone.jpg", "textures/relief-normal.jpg", "textures/lights.jpg"]);
+  const maps = useLoader(THREE.TextureLoader, ["/textures/relief-tone.jpg", "/textures/relief-normal.jpg", "/textures/lights.jpg"]);
   useMemo(() => {
     maps[0].colorSpace = THREE.SRGBColorSpace; maps[2].colorSpace = THREE.SRGBColorSpace;
     maps.forEach((t) => { t.anisotropy = 4; t.needsUpdate = true; });

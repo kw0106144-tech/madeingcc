@@ -56,3 +56,26 @@ His figure on the page is made from his own Anam renders, like Reem's and Sheikh
 - Only one avatar video was made (the idle loop is the avatar's own idle video). The render stays in the Anam organisation (no
   retention limit was set); it can be deleted there only with the owner's word.
 
+
+## The presentation room's clips (owner: «كمل كده», 2026-12-04)
+
+The homepage of www.madeingcc.org is now the 3D presentation room (`scene/`), where Zayed stands beside the GCC map table and
+presents each country. Every country clip is an Anam avatar video made with the ZAYED `personaId` only
+(`f1d379df-763d-413f-8cb3-656b81ea4d62`): his own avatar and voice, no voice id, voice options or speed passed, no persona, voice or
+avatar changed, nothing deleted. Metadata `{"use":"scene <country> clip","site":"www.madeingcc.org","persona":"zayed","approved_by_owner":<date>}`.
+Each script is the Arabic of that country's cues in `scene/src/lib/script.ts`, word for word: only facts of `system-prompt.md` and the
+counts of `app/public/data/snapshot.json` (2026-12-03), introduced by «حسب ما تعرضه المنصة اليوم». A count of 0 is not spoken.
+
+| When | Avatar video | Anam session | Render length (the room trims the silence) | Idempotency key | Room file |
+|---|---|---|---|---|---|
+| 2026-12-03 | `avv_e58790d4-2e4e-40d1-8c27-37995ae6329e` (Saudi Arabia) | `e2b32315-27e8-41e1-bd35-28e92ca5dde6` | 48.6 s | | `zayed-full-saudi.mp4` |
+| 2026-12-04 | `avv_f40ccc47-98d1-444f-b27d-1c42d7326c64` (UAE) | `57ed3cd0-b98a-4fde-80ef-1062713c2e23` | 38.6 s | `madeingcc-zayed-scene-uae-2026-12-04` | `zayed-full-uae.mp4` |
+| 2026-12-04 | `avv_2ac38d85-08e2-4808-b4b6-9635b1d968cf` (Qatar) | `f57ef254-170a-46f1-b7ed-190dd304f965` | 35.7 s | `madeingcc-zayed-scene-qatar-2026-12-04` | `zayed-full-qatar.mp4` |
+| 2026-12-04 | `avv_91843774-2973-4ec1-ab1c-c8eaf013689a` (Kuwait) | `eb20dda8-facb-4d99-b9e1-38e01d22af6d` | 38.2 s | `madeingcc-zayed-scene-kuwait-2026-12-04` | `zayed-full-kuwait.mp4` |
+| 2026-12-04 | `avv_acbf5d98-d470-4bca-9eac-5a42c3172805` (Oman) | `7e497e31-bbbc-46df-8268-2ee8b76b76dd` | 36.1 s | `madeingcc-zayed-scene-oman-2026-12-04` | `zayed-full-oman.mp4` |
+
+The welcome is the page clip above (`avv_eb1d5f7d-…`). Bahrain has no clip («قريباً»: a caption only). The renders stay in the Anam
+organisation; they can be deleted there only with the owner's word. How they are composited: `scene/ASSETS.md`.
+
+The room's live call («🎥 كلّم زايد مباشرة») uses the same Pages Function `/api/zayed/session` and the same persona as the map app
+(now under `/explore/`).

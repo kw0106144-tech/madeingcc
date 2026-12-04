@@ -14,12 +14,13 @@ export interface CountryData {
   links?: Record<string, string>;
   source?: { name_ar: string; name_en: string; url: string; data_updated: string; commit?: string };
   sample_factories?: SampleFactory[];
+  zones?: Array<{ name_ar: string; name_en: string; lat: number; lon: number; approx: boolean }>;
 }
 export interface SceneData { generated_at: string; method: string; countries: Partial<Record<Code, CountryData>> }
 
 export async function loadSceneData(): Promise<SceneData | null> {
   try {
-    const r = await fetch("data/scene-data.json", { cache: "no-cache" });
+    const r = await fetch("/data/scene-data.json", { cache: "no-cache" });
     if (!r.ok) return null;
     return (await r.json()) as SceneData;
   } catch { return null; }
@@ -31,3 +32,7 @@ export function fmtDate(iso: string | undefined, lang: Lang): string {
   const d = new Date(iso.slice(0, 10) + "T00:00:00Z");
   return d.toLocaleDateString(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
+
+/** a count the screen may show: a number of the snapshot above zero. Zero (a list the platform does not have, or an empty one)
+ *  is not shown as a figure: the screen gives the link to that list instead. */
+export const shown = (n: number | undefined): n is number => typeof n === "number" && Number.isFinite(n) && n > 0;

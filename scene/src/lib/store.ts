@@ -1,7 +1,9 @@
 // The room's shared state (a tiny external store: React reads it with useRoom, the 3D components read room.get() every frame).
 import { useSyncExternalStore } from "react";
-import type { Code, Lang } from "./countries";
-import type { Focus } from "./script";
+import type { Code, L2, Lang } from "./countries";
+import type { ClipId, Focus } from "./script";
+
+export type LivePhase = "off" | "soon" | "connecting" | "live" | "ended" | "error" | "busy";
 
 export type Phase = "intro" | "entering" | "greeting" | "free";
 export interface RoomState {
@@ -9,7 +11,10 @@ export interface RoomState {
   phase: Phase;
   selected: Code | null;            // the country whose screen is open
   hover: Code | null;
-  speaking: "home" | "saudi" | null;
+  speaking: ClipId | null;
+  tour: boolean;                    // the guided tour (Saudi → … → Bahrain) is running
+  line: L2 | null;                  // a caption without a clip (Bahrain's «قريباً»)
+  live: LivePhase;                  // the live call's screen (off: closed)
   clipTime: number;
   focus: Focus | null;
   lit: number;                      // 0..1: the countries lighting up one after the other (the greeting's gesture)
@@ -19,7 +24,7 @@ export interface RoomState {
   dataReady: boolean;
 }
 
-let state: RoomState = { lang: "ar", phase: "intro", selected: null, hover: null, speaking: null, clipTime: 0, focus: null, lit: 0, muted: false, phone: false, ready: false, dataReady: false };
+let state: RoomState = { lang: "ar", phase: "intro", selected: null, hover: null, speaking: null, tour: false, line: null, live: "off", clipTime: 0, focus: null, lit: 0, muted: false, phone: false, ready: false, dataReady: false };
 const subs = new Set<() => void>();
 
 export const room = {

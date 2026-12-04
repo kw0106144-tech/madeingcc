@@ -97,6 +97,7 @@ const DICT = {
   redSea: ["البحر الأحمر", "Red Sea"],
   arabianSea: ["بحر العرب", "Arabian Sea"],
   // layout (redesign 2026-12-03)
+  navRoom: ["قاعة العرض", "The room"],
   navAbout: ["من نحن", "About Us"],
   navCountries: ["الدول", "Countries"],
   navIndustries: ["القطاعات", "Industries"],

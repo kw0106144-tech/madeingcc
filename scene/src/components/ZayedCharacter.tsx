@@ -3,7 +3,7 @@
 //
 // TODAY: a video figure. His clips (scripts/zayed-fullbody.py) are his full-body picture (docs/scene-refs/ref2) with his own
 // talking head from his Anam avatar laid over it, packed side by side (colour left, alpha right). This component draws them on
-// one vertical plane in the room: his idle loop always runs; a talking clip (his welcome, his presentation of Saudi Arabia) cross-
+// one vertical plane in the room, in the clip's own colours (see FRAG): his idle loop always runs; a talking clip (his welcome, a country) cross-
 // fades in over it with his own voice and back out when it ends. Whole-figure motion only: he turns toward what he talks about
 // (a yaw of the figure, limited, because the camera only looks from the front), a subtle lean and a short step, a breath; and a
 // holographic pointer beam from his hand to the screen he explains. A video figure cannot raise its arm or point.
@@ -11,13 +11,14 @@
 // LATER: a rigged 3D GLB of Zayed (made from his photos) replaces the plane behind the SAME API (ZayedApi below: idle, talk,
 // stop, turnTo, pointAt, hand, head), so the room, the camera and the flow do not change: talk() would drive the GLB's visemes
 // from the same audio and pointAt() its arm (an IK target), instead of the beam.
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { bindUniforms } from "@/lib/three-util";
 import { useFrame, useLoader } from "@react-three/fiber";
 import type { Clip } from "@/lib/script";
 import { C, hot } from "@/lib/palette";
 import { room } from "@/lib/store";
+import { FIGURE_LAYER } from "./layout";
 
 export interface ZayedApi {
   /** back to his idle loop (a talking clip, if any, stops) */
@@ -32,8 +33,8 @@ export interface ZayedApi {
   setMuted(m: boolean): void;
   /** inside a user gesture: lets the talking clips play with sound later (Safari) */
   unlock(): void;
-  /** start loading a talking clip before it is needed */
-  preload(id: string): void;
+  /** start loading a talking clip (its src) before it is needed */
+  preload(src: string): void;
   hand(): THREE.Vector3;
   head(): THREE.Vector3;
   /** checks only (?shot): jump within the clip he is speaking */
@@ -41,16 +42,20 @@ export interface ZayedApi {
 }
 
 // his figure: 1.78 m from the top of the ghutra to the soles; the clip's frame is a little larger (scripts/zayed-fullbody.py FIG)
-const FIG_H = 1.829, FIG_AR = 496 / 1408, FOOT = -0.021;
+const FIG_H = 1.829, FIG_AR = 560 / 1600, FOOT = -0.021;
 const HAND_UV = new THREE.Vector2(0.15, 0.445);    // his right hand (on the table's side) in the frame, 0..1 from the bottom-left
 
 const VERT = /* glsl */ `
 varying vec2 vUv;
 void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+// He is drawn as a real person: his clip's own colours, full opacity (only the matte cuts him out), no tint, rim, glow, fog or
+// bloom. The scene's last pass applies ACES tone mapping (exposure uToneExp) to everything; for his pixels this shader applies its
+// exact inverse first (three's ACESFilmicToneMapping: input matrix, RRT+ODT fit, output matrix), so the screen shows the clip's
+// colours unchanged. He is drawn after the bloom (Effects, FIGURE_LAYER), so his white kandura never glows.
 const FRAG = /* glsl */ `
 uniform sampler2D uIdle; uniform sampler2D uTalk; uniform sampler2D uStill;
-uniform float uMix, uStillMix, uAlpha, uExposure, uSide, uTalking, uTime;
-uniform vec3 uWarm, uRim; uniform vec2 uTexel;
+uniform float uMix, uStillMix, uAlpha, uSharp, uToneExp;
+uniform mat3 uAcesInInv, uAcesOutInv; uniform vec2 uTexel;
 varying vec2 vUv;
 vec4 figTex(sampler2D t, vec2 uv) {
   float x = clamp(uv.x, 0.004, 0.996) * 0.5;
@@ -63,23 +68,29 @@ vec4 figure(vec2 uv) {
   vec4 s = texture2D(uStill, uv);
   return mix(v, s, uStillMix);
 }
+// the inverse of y = (x(x + a) - b) / (x(c x + d) + e), per channel, for 0 <= y < 1
+vec3 invFit(vec3 y) {
+  vec3 A = y * 0.983729 - 1.0, B = y * 0.4329510 - 0.0245786, C = y * 0.238081 + 0.000090537;
+  return (-B - sqrt(max(B * B - 4.0 * A * C, 0.0))) / (2.0 * A);
+}
+vec3 unAces(vec3 lin) {
+  vec3 y = clamp(uAcesOutInv * lin, 0.0, 0.985);
+  return max(uAcesInInv * invFit(y), 0.0) * (0.6 / uToneExp);
+}
 void main(){
   vec4 c = figure(vUv);
   if (c.a < 0.01) discard;
-  vec3 col = c.rgb * uExposure * uWarm;
-  // the table's warm light on the side of him that faces it (the left of his frame), strongest at the table's height
-  float side = pow(1.0 - vUv.x, 1.6) * smoothstep(0.15, 0.5, vUv.y) * (1.0 - smoothstep(0.62, 0.95, vUv.y) * 0.6);
-  col += uRim * side * uSide * 0.22 * (0.4 + 0.6 * dot(c.rgb, vec3(0.33)));
-  // a thin rim of that light on his outline
-  float n = min(figure(vUv + vec2(uTexel.x * 3.0, 0.0)).a, figure(vUv - vec2(uTexel.x * 3.0, 0.0)).a);
-  float rim = clamp((c.a - n) * 2.0, 0.0, 1.0) * (1.0 - vUv.x * 0.7);
-  col += uRim * rim * (0.35 + 0.25 * uTalking);
-  // the floor is dark: his feet and the hem sit a little in shadow
-  col *= mix(0.72, 1.0, smoothstep(0.0, 0.12, vUv.y));
-  gl_FragColor = vec4(col, c.a * uAlpha);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
+  // a light sharpening (the clips are H.264 at 1600 px; the room often draws him larger in its close shots)
+  vec2 dx = vec2(uTexel.x, 0.0), dy = vec2(0.0, uTexel.y);
+  vec4 nb = figure(vUv + dx) + figure(vUv - dx) + figure(vUv + dy) + figure(vUv - dy);
+  if (nb.a > 3.6) c.rgb = clamp(c.rgb + (c.rgb * 4.0 - nb.rgb) * uSharp, 0.0, 1.0);
+  gl_FragColor = vec4(unAces(c.rgb), c.a * uAlpha);
 }`;
+
+// three's ACES matrices (ToneMapping shader chunk; GLSL column-major), inverted once
+const acesInv = (cols: number[][]) => new THREE.Matrix3().set(cols[0][0], cols[1][0], cols[2][0], cols[0][1], cols[1][1], cols[2][1], cols[0][2], cols[1][2], cols[2][2]).invert();
+const ACES_IN_INV = acesInv([[0.59719, 0.07600, 0.02840], [0.35458, 0.90834, 0.13383], [0.04823, 0.01566, 0.83777]]);
+const ACES_OUT_INV = acesInv([[1.60475, -0.10208, -0.00327], [-0.53108, 1.10813, -0.07276], [-0.07367, -0.00605, 1.07602]]);
 
 function makeVideo(src: string, loop: boolean): HTMLVideoElement {
   const v = document.createElement("video");
@@ -89,7 +100,7 @@ function makeVideo(src: string, loop: boolean): HTMLVideoElement {
 }
 function videoTex(v: HTMLVideoElement) {
   const t = new THREE.VideoTexture(v);
-  // mipmaps: the figure is drawn far smaller than the clip's 1408 px, without them it shimmers
+  // mipmaps: the figure is drawn far smaller than the clip's 1600 px, without them it shimmers
   t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true;
   return t;
 }
@@ -105,33 +116,33 @@ void main(){
   gl_FragColor = vec4(uCol * (1.0 + pulse * 2.0), (core * 0.55 + pulse * core * 0.8) * ends * uOn);
 }`;
 
-export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, number]; baseYaw?: number; reducedMotion: boolean }>(function ZayedCharacter({ position, baseYaw = 0, reducedMotion }, ref) {
+export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, number]; presentAt?: [number, number, number]; baseYaw?: number; reducedMotion: boolean }>(function ZayedCharacter({ position, presentAt, baseYaw = 0, reducedMotion }, ref) {
   const grp = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
-  const still = useLoader(THREE.TextureLoader, "img/zayed-full.webp");
+  const still = useLoader(THREE.TextureLoader, "/img/zayed-full.webp");
   useMemo(() => { still.colorSpace = THREE.SRGBColorSpace; still.anisotropy = 4; }, [still]);
 
+  // his idle loop, and two players for the talking clips: a clip is loaded only when it is about to be needed (the tour preloads
+  // the next one into the player that is not speaking), and both players are unlocked for sound in the visitor's first gesture
+  // (Safari), so a later clip can play with his voice.
   const vids = useMemo(() => {
     if (typeof document === "undefined") return null;
-    const idle = makeVideo("media/zayed/zayed-full-idle.mp4", true);
-    // one element per talking clip, so the next one is already loaded when he starts it
-    const home = makeVideo("media/zayed/zayed-full-home.mp4", false); home.preload = "auto";
-    const saudi = makeVideo("media/zayed/zayed-full-saudi.mp4", false);
-    const talks: Record<string, { v: HTMLVideoElement; tex: THREE.VideoTexture }> = { home: { v: home, tex: videoTex(home) }, saudi: { v: saudi, tex: videoTex(saudi) } };
-    return { idle, idleTex: videoTex(idle), talks, talk: home as HTMLVideoElement };
+    const idle = makeVideo("/media/zayed/zayed-full-idle.mp4", true);
+    const players = [0, 1].map(() => { const v = makeVideo("", false); v.removeAttribute("src"); v.preload = "auto"; return { v, tex: videoTex(v), id: "" as string, used: 0 }; });
+    return { idle, idleTex: videoTex(idle), players, talk: players[0] };
   }, []);
-
   const W = FIG_H * FIG_AR;
   const geo = useMemo(() => { const g = new THREE.PlaneGeometry(W, FIG_H); g.translate(0, FIG_H / 2 + FOOT, 0); return g; }, [W]);
   const uniforms = useMemo(() => ({
-    uIdle: { value: vids?.idleTex ?? still }, uTalk: { value: (vids?.talks.home.tex as THREE.Texture | undefined) ?? still }, uStill: { value: still },
-    uMix: { value: 0 }, uStillMix: { value: 1 }, uAlpha: { value: 0 }, uExposure: { value: 0.8 }, uSide: { value: 1 }, uTalking: { value: 0 }, uTime: { value: 0 },
-    uWarm: { value: new THREE.Color(1.0, 0.93, 0.84) }, uRim: { value: hot("gold", 1.5) }, uTexel: { value: new THREE.Vector2(1 / 496, 1 / 1408) },
+    uIdle: { value: vids?.idleTex ?? still }, uTalk: { value: (vids?.players[0].tex as THREE.Texture | undefined) ?? still }, uStill: { value: still },
+    uMix: { value: 0 }, uStillMix: { value: 1 }, uAlpha: { value: 0 }, uSharp: { value: 0.28 }, uToneExp: { value: 1 },
+    uAcesInInv: { value: ACES_IN_INV }, uAcesOutInv: { value: ACES_OUT_INV }, uTexel: { value: new THREE.Vector2(1 / 560, 1 / 1600) },
   }), [vids, still]);
 
   const st = useRef({
     talking: false, mix: 0, idleReady: false, turn: 0, turnWant: 0, lookAt: null as THREE.Vector3 | null,
     point: null as THREE.Vector3 | null, beam: 0, step: 0, stepFrom: 0, stepTo: 0, stepT: 1, resolve: null as ((b: boolean) => void) | null, muted: false,
+    px: position[0], pz: position[2], walk: 0,
   });
 
   useEffect(() => {
@@ -142,25 +153,38 @@ export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, 
     idle.addEventListener("loadeddata", onIdle);
     idle.play().catch(() => { /* muted autoplay may still wait for the first gesture */ });
     const ended = () => { st.current.talking = false; room.set({ speaking: null }); const r = st.current.resolve; st.current.resolve = null; r?.(true); };
-    Object.values(vids.talks).forEach(({ v }) => v.addEventListener("ended", ended));
+    vids.players.forEach(({ v }) => v.addEventListener("ended", ended));
     const kick = () => { if (idle.paused) idle.play().catch(() => {}); };
     window.addEventListener("pointerdown", kick, { once: true });
     return () => {
       idle.pause(); idle.removeEventListener("playing", onIdle); idle.removeEventListener("loadeddata", onIdle); vids.idleTex.dispose();
-      Object.values(vids.talks).forEach(({ v, tex }) => { v.pause(); v.removeEventListener("ended", ended); tex.dispose(); });
+      vids.players.forEach(({ v, tex }) => { v.pause(); v.removeEventListener("ended", ended); tex.dispose(); });
     };
   }, [vids]);
 
   const tmpV = useMemo(() => new THREE.Vector3(), []);
+  /** the player that holds this clip: loaded into the least recently used player that is not speaking, if none holds it */
+  const load = useCallback((src: string, forTalk: boolean) => {
+    const P = vids!.players, now = performance.now();
+    let p = P.find((x) => x.id === src);
+    if (!p) {
+      const speaking = st.current.talking ? vids!.talk : null;
+      p = P.filter((x) => x !== speaking).sort((a, b) => a.used - b.used)[0];
+      p.id = src; p.v.src = src; p.v.load();
+    }
+    p.used = forTalk ? now + 1e9 : now;   // the speaking player stays the most recently used
+    return p;
+  }, [vids]);
   const api: ZayedApi = useMemo(() => ({
     idle() { api.stop(); },
     talk(clip) {
       if (!vids) return Promise.resolve(false);
       const s = st.current;
-      if (!vids.talk.paused) vids.talk.pause();
+      if (!vids.talk.v.paused) vids.talk.v.pause();
       s.resolve?.(false); s.resolve = null;
-      const slot = vids.talks[clip.id], t = slot.v;
-      vids.talk = t; uniforms.uTalk.value = slot.tex;
+      const slot = load(clip.src, true);
+      vids.talk = slot; uniforms.uTalk.value = slot.tex;
+      const t = slot.v;
       try { t.currentTime = 0; } catch { /* not loaded yet */ }
       t.muted = s.muted;
       if (vids.idle.paused) vids.idle.play().catch(() => {});
@@ -177,27 +201,27 @@ export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, 
     },
     stop() {
       const s = st.current;
-      if (vids && !vids.talk.paused) vids.talk.pause();
+      if (vids && !vids.talk.v.paused) vids.talk.v.pause();
       if (s.talking) { s.talking = false; room.set({ speaking: null }); }
       const r = s.resolve; s.resolve = null; r?.(false);
     },
     turnTo(p) { st.current.lookAt = p ? p.clone() : null; },
     pointAt(p) { st.current.point = p ? p.clone() : null; },
-    setMuted(m) { st.current.muted = m; if (vids) Object.values(vids.talks).forEach(({ v }) => { v.muted = m; }); },
+    setMuted(m) { st.current.muted = m; if (vids) vids.players.forEach(({ v }) => { v.muted = m; }); },
     unlock() {
       if (!vids) return;
       if (vids.idle.paused) vids.idle.play().catch(() => {});
-      Object.values(vids.talks).forEach(({ v }) => {
-        if (!v.paused) return;
+      vids.players.forEach(({ v }) => {
+        if (!v.paused || !v.src) return;
         const vol = v.volume; v.volume = 0; v.muted = false;
-        v.play().then(() => { if (vids.talk !== v || !st.current.talking) { v.pause(); try { v.currentTime = 0; } catch { /* */ } } v.volume = vol; v.muted = st.current.muted; }).catch(() => { v.volume = vol; });
+        v.play().then(() => { if (vids.talk.v !== v || !st.current.talking) { v.pause(); try { v.currentTime = 0; } catch { /* */ } } v.volume = vol; v.muted = st.current.muted; }).catch(() => { v.volume = vol; });
       });
     },
-    preload(id: string) { const t = vids?.talks[id]; if (t && t.v.preload !== "auto") { t.v.preload = "auto"; t.v.load(); } },
-    seek(t) { if (vids && st.current.talking) { try { vids.talk.currentTime = t; } catch { /* */ } } },
+    preload(src: string) { load(src, false); },
+    seek(t) { if (vids && st.current.talking) { try { vids.talk.v.currentTime = t; } catch { /* */ } } },
     hand() { return body.current ? body.current.localToWorld(new THREE.Vector3((HAND_UV.x - 0.5) * W, FOOT + HAND_UV.y * FIG_H, 0.04)) : new THREE.Vector3(...position); },
     head() { return body.current ? body.current.localToWorld(new THREE.Vector3(0, FOOT + FIG_H * 0.985, 0)) : new THREE.Vector3(...position); },
-  }), [vids, W, position, uniforms]);
+  }), [vids, W, position, uniforms, load]);
   useImperativeHandle(ref, () => api, [api]);
   useEffect(() => { if (new URLSearchParams(location.search).has("shot")) (window as unknown as Record<string, unknown>).__zdbg = { vids, uniforms, grp, body }; }, [vids, uniforms]);
 
@@ -214,27 +238,31 @@ export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, 
     const t = new THREE.CanvasTexture(c); return t;
   }, []);
 
-  useFrame(({ camera, clock }, dtRaw) => {
+  useFrame(({ camera, clock, gl }, dtRaw) => {
     const dt = Math.min(dtRaw, 0.25), s = st.current, g = grp.current, b = body.current;
     if (!g || !b) return;
     const u = uniforms;
     // which picture: the still until the idle loop draws; the talking clip cross-faded over the loop while he speaks
-    const tv = vids?.talk;
+    const tv = vids?.talk.v;
     const talkDrawn = !!tv && s.talking && tv.readyState >= 2 && tv.currentTime > 0.02;
     s.mix += ((talkDrawn ? 1 : 0) - s.mix) * Math.min(1, dt * 7);
     u.uMix.value = s.mix;
     const idleOk = s.idleReady && !!vids && vids.idle.readyState >= 2;
     u.uStillMix.value += ((idleOk || talkDrawn ? 0 : 1) - u.uStillMix.value) * Math.min(1, dt * 6);
     u.uAlpha.value += (1 - u.uAlpha.value) * Math.min(1, dt * 2.5);
-    u.uTalking.value += ((s.talking ? 1 : 0) - u.uTalking.value) * Math.min(1, dt * 3);
-    u.uTime.value = clock.elapsedTime;
+    u.uToneExp.value = gl.toneMappingExposure;
     if (s.talking && tv) room.set({ clipTime: Math.round(tv.currentTime * 10) / 10 });
 
     // he faces the visitor; turned toward what he talks about (limited: a flat figure must stay frontal to the camera)
-    const camYaw = Math.atan2(camera.position.x - position[0], camera.position.z - position[2]);
+    // where he stands: his place, or (phone) the presenting place under an open screen, reached with a short walk
+    const rs = room.get(), spot = presentAt && (rs.selected || rs.live !== "off") ? presentAt : position;
+    const dx = spot[0] - s.px, dz = spot[2] - s.pz, far = Math.hypot(dx, dz);
+    if (reducedMotion || far < 0.002) { s.px = spot[0]; s.pz = spot[2]; s.walk = 0; }
+    else { const v = Math.min(far, dt * Math.min(0.9, 0.4 + far)); s.px += dx / far * v; s.pz += dz / far * v; s.walk += dt; }
+    const camYaw = Math.atan2(camera.position.x - s.px, camera.position.z - s.pz);
     let want = 0;
     if (s.lookAt) {
-      const toT = Math.atan2(s.lookAt.x - position[0], s.lookAt.z - position[2]);
+      const toT = Math.atan2(s.lookAt.x - s.px, s.lookAt.z - s.pz);
       let d = toT - camYaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
       want = Math.max(-0.42, Math.min(0.42, d * 0.5));
     }
@@ -244,8 +272,9 @@ export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, 
     const stepWant = s.lookAt ? -0.07 : 0;
     if (Math.abs(stepWant - s.stepTo) > 0.001) { s.stepFrom = s.step; s.stepTo = stepWant; s.stepT = 0; }
     if (s.stepT < 1) { s.stepT = Math.min(1, s.stepT + dt / 0.9); const k = s.stepT < 0.5 ? 2 * s.stepT * s.stepT : 1 - Math.pow(-2 * s.stepT + 2, 2) / 2; s.step = s.stepFrom + (s.stepTo - s.stepFrom) * k; }
-    g.position.set(position[0] + s.step, position[1], position[2]);
-    const bob = reducedMotion ? 0 : Math.sin(s.stepT * Math.PI) * 0.012;
+    g.position.set(s.px + s.step, position[1], s.pz);
+    const walking = far >= 0.002 && !reducedMotion;
+    const bob = reducedMotion ? 0 : Math.sin(s.stepT * Math.PI) * 0.012 + (walking ? Math.abs(Math.sin(s.walk * 6.5)) * 0.014 : 0);
     // a breath, a slight lean toward what he points at
     const breath = reducedMotion ? 0 : Math.sin(clock.elapsedTime * 1.25) * 0.0022;
     b.scale.set(1, 1 + breath, 1);
@@ -293,8 +322,8 @@ export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, 
     <>
       <group ref={grp} position={position}>
         <group ref={body}>
-          <mesh geometry={geo} renderOrder={4} frustumCulled={false}>
-            <shaderMaterial vertexShader={VERT} fragmentShader={FRAG} ref={bindUniforms(uniforms)} transparent depthWrite={false} />
+          <mesh geometry={geo} renderOrder={7.5} frustumCulled={false} layers={FIGURE_LAYER}>
+            <shaderMaterial vertexShader={VERT} fragmentShader={FRAG} ref={bindUniforms(uniforms)} transparent depthWrite={false} fog={false} toneMapped={false} />
           </mesh>
         </group>
         {/* his contact shadow on the floor and the soft shadow cast away from the table's light */}
@@ -307,6 +336,7 @@ export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, 
           <meshBasicMaterial map={shadowTex} transparent depthWrite={false} opacity={0.4} />
         </mesh>
       </group>
+      {/* the pointer beam and the glow at his hand are drawn with the room (before his figure): where they cross him, he covers them */}
       <mesh ref={beamMesh} geometry={beamGeo} renderOrder={8} visible={false} frustumCulled={false}>
         <shaderMaterial vertexShader={VERT} fragmentShader={BEAM_FRAG} ref={bindUniforms(beamUni)} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>

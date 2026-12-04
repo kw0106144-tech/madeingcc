@@ -5,6 +5,14 @@ Opportunities.* This folder is the first working prototype of the home page: a h
 country panels built from the national «Made in …» platforms' real data, and a text assistant. It is a static site (Vite +
 TypeScript + three.js) with no backend.
 
+**Where it runs (2026-12-04).** The homepage of www.madeingcc.org is now the 3D presentation room (`../scene/`); this app is served
+under **`/explore/`** (the room's menu links to its sections, `/explore/?lang=…#sec-…`). `scripts/build-site.sh` at the repository
+root builds it with `VITE_BASE=/explore/` and puts both parts in one folder; `.github/workflows/deploy-site.yml` uploads that folder
+from `app/`, so `functions/` (`/api/zayed/session`) stays at the site root. Data, textures and media are read relative to the page
+(`/explore/data/…`); the live call's API is absolute (`/api/zayed/session`). The logo is the owner's official Made in GCC logo
+(`public/brand/`, made by `../docs/brand/make-assets.py` from `../docs/brand/logo.png`; the light variant has a cream wordmark on the dark
+header, the emblem keeps its colours).
+
 ## Run it
 
 Node 22 (22.12 or newer).
@@ -14,7 +22,7 @@ cd app
 npm ci              # three 0.187.0, typescript 6.0.3, vite 8.3.8, @types/three (pinned, lockfile committed)
 npm run snapshot    # optional: re-read the five national repos → public/data/snapshot.json + search-index.json
 npm run dev         # http://localhost:5173
-npm run build       # type check + static build → dist/
+npm run build       # type check + static build → dist/ (relative paths; VITE_BASE=/explore/ for the production site)
 npm run preview     # serves dist/ on http://localhost:4173 (no Pages Function: live Zayed shows «قريباً»)
 npm test            # the /api/zayed/session tests (mocked Anam)
 ```

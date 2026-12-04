@@ -26,7 +26,9 @@ a { color: var(--accent-2); }
 .top { position: sticky; top: 0; z-index: 40; height: var(--top-h); display: flex; align-items: center; gap: 14px; padding: 0 18px;
   background: rgba(2, 5, 12, .9); border-bottom: 1px solid rgba(95, 224, 255, .18); backdrop-filter: blur(12px); }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; text-decoration: none; color: var(--white); flex: none; }
-.logo { width: 36px; height: 36px; color: var(--gold); flex: none; filter: drop-shadow(0 0 10px rgba(217, 180, 95, .5)); }
+.logo { width: auto; height: 44px; flex: none; display: block; }
+.sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.foot-logo { display: inline-block; margin-bottom: 8px; } .foot-logo img { height: 44px; width: auto; display: block; }
 .brand-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .brand-txt b { font-size: 1.05rem; font-weight: 800; }
 .brand-txt small { color: var(--muted); font-size: .68rem; max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -306,7 +308,7 @@ a { color: var(--accent-2); }
 @media (max-width: 760px) {
   :root { --top-h: 56px; }
   .top { padding: 0 10px; gap: 8px; }
-  .brand-txt b { font-size: .92rem; } .logo { width: 30px; height: 30px; }
+  .brand-txt b { font-size: .92rem; } .logo { height: 34px; }
   .tools .btn { min-height: 36px; padding: 0 10px; font-size: .8rem; }
   .burger { width: 38px; }
   .hero { height: auto; min-height: 0; }
@@ -381,7 +383,7 @@ a { color: var(--accent-2); }
 .v3d .zh-top small { max-width: none; }
 [dir="ltr"] .v3d .zh-top { translate: -50% 0; }
 .v2d .zh-top { bottom: 28%; }
-.zh-logo { width: 18px; height: 18px; flex: none; color: var(--gold); filter: drop-shadow(0 0 6px rgba(217, 180, 95, .6)); }
+.zh-logo { width: auto; height: 18px; flex: none; display: block; }
 .zh-top b { display: block; font-size: .9rem; line-height: 1.15; color: #f4fbff; text-shadow: 0 0 12px rgba(95, 224, 255, .7); }
 .zh-top small { display: block; font-size: .58rem; color: var(--blue-2); line-height: 1.3; max-width: 9.5rem; }
 .zh-wave { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; width: 0; overflow: hidden; opacity: 0; transition: opacity .3s, width .3s; }
@@ -436,7 +438,7 @@ a { color: var(--accent-2); }
   .links .btn-live { margin: 8px 0 0; }
   .j-ctl .btn-live, .j-ctl .btn-hear:not([hidden]) { display: inline-flex; }
   /* a phone: his name only; the buttons are in the hero strip; a call's controls run along the bottom of the map */
-  .zh-top { padding: 2px 6px; gap: 4px; border-radius: 8px; } .zh-logo { width: 12px; height: 12px; }
+  .zh-top { padding: 2px 6px; gap: 4px; border-radius: 8px; } .zh-logo { height: 12px; }
   .zh-top b { font-size: .66rem; } .zh-top small { display: none; }
   .zh.talk .zh-wave { width: 14px; height: 10px; }
   .zh-ctl { display: none; }

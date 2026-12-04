@@ -3,7 +3,7 @@
 // public/data/scene-data.json) and the screen names its source and dates; an item the data has nothing for is a link to the
 // platform, without a number. Tenders, RFQs and projects: counts only, never an issuer, a value or a reference (members only).
 import { byCode, L, TENDERS_GATE, type Code } from "@/lib/countries";
-import { fmtDate, fmtNum, type SceneData } from "@/lib/data";
+import { fmtDate, fmtNum, shown, type SceneData } from "@/lib/data";
 import { tr } from "@/lib/i18n";
 import { useRoom } from "@/lib/store";
 import type { Focus } from "@/lib/script";
@@ -22,18 +22,19 @@ function Tile({ focus, cur, title, children, wide, opt }: { focus: Focus | Focus
   );
 }
 
-export function SaudiPanel({ data, compact }: { data: SceneData | null; compact?: boolean }) {
+export function CountryPanel({ code, data, compact }: { code: Code; data: SceneData | null; compact?: boolean }) {
   const lang = useRoom((s) => s.lang);
-  const focus = useRoom((s) => (s.speaking === "saudi" ? s.focus : null));
-  const c = byCode("SA");
-  const d = data?.countries.SA;
+  const focus = useRoom((s) => (s.speaking === code ? s.focus : null));
+  const c = byCode(code);
+  const d = data?.countries[code];
   const k = d?.counts, links = d?.links || {};
   const home = links.home || c.url!;
   const name = (ar?: string, en?: string) => (lang === "ar" ? ar : en) || "";
+  const rfqsOk = shown(k?.open_rfqs), tendOk = shown(k?.open_tenders);
   return (
     <div className={"panel panel-full" + (compact ? " is-compact" : "")}>
       <header className={"ph" + (focus === "platform" || focus === "register" ? " is-focus" : "")}>
-        <img className="flag" src="flags/sa.svg" alt="" width={72} height={54} />
+        <img className="flag" src={`/flags/${code.toLowerCase()}.svg`} alt="" width={72} height={54} />
         <div className="ph-names">
           <div className="kicker">{tr("nationalPlatform", lang)}</div>
           <h2>{L(c.official, lang)}</h2>
@@ -50,7 +51,7 @@ export function SaudiPanel({ data, compact }: { data: SceneData | null; compact?
 
       <div className="grid">
         <Tile focus="factories" cur={focus} title={tr("factories", lang)}>
-          {k ? <div className="big"><b>{fmtNum(k.factories)}</b><span>{tr("factoriesUnit", lang)}</span></div> : null}
+          {shown(k?.factories) ? <div className="big"><b>{fmtNum(k!.factories)}</b><span>{tr("factoriesUnit", lang)}</span></div> : null}
           {d?.sample_factories?.length ? (
             <ul className="samples" aria-label={tr("samples", lang)}>
               {d.sample_factories.slice(0, 2).map((f) => <li key={f.url}><Ext href={f.url}>{name(f.name_ar, f.name_en)}</Ext></li>)}
@@ -60,28 +61,24 @@ export function SaudiPanel({ data, compact }: { data: SceneData | null; compact?
         </Tile>
 
         <Tile focus="products" cur={focus} title={tr("products", lang)}>
-          {k ? <div className="big"><b>{fmtNum(k.products)}</b><span>{tr("productsUnit", lang)}</span></div> : null}
+          {shown(k?.products) ? <div className="big"><b>{fmtNum(k!.products)}</b><span>{tr("productsUnit", lang)}</span></div> : <p className="txt">{tr("productsLink", lang)}</p>}
           <Ext className="more" href={links.market || home}>{tr("market", lang)}</Ext>
         </Tile>
 
         <Tile focus="tenders" cur={focus} title={tr("tenders", lang)}>
-          {k ? (
-            <div className="pair">
-              <div className="big"><b>{fmtNum(k.open_tenders)}</b><span>{tr("openTenders", lang)}</span></div>
-              <div className="big sm"><b>{fmtNum(k.open_rfqs)}</b><span>{tr("openRfqs", lang)}</span></div>
-            </div>
-          ) : null}
+          <div className="pair">
+            {tendOk ? <div className="big"><b>{fmtNum(k!.open_tenders)}</b><span>{tr("openTenders", lang)}</span></div> : <Ext className="lnk" href={links.tenders || home}>{tr("tendersLink", lang)}</Ext>}
+            {rfqsOk ? <div className="big sm"><b>{fmtNum(k!.open_rfqs)}</b><span>{tr("openRfqs", lang)}</span></div> : <Ext className="lnk" href={links.rfqs || home}>{tr("rfqsLink", lang)}</Ext>}
+          </div>
           <div className="lock"><span aria-hidden>🔒</span> {tr("membersOnly", lang)}</div>
-          <Ext className="more" href={links.tenders || home}>{tr("visit", lang)}</Ext>
+          {tendOk && rfqsOk ? <Ext className="more" href={links.tenders || home}>{tr("visit", lang)}</Ext> : null}
         </Tile>
 
         <Tile focus="tenders" cur={focus} title={tr("projects", lang)}>
-          {k ? (
-            <div className="pair">
-              <div className="big"><b>{fmtNum(k.projects)}</b><span>{tr("projectsUnit", lang)}</span></div>
-              <div className="big sm"><b>{fmtNum(k.zones)}</b><span>{tr("zonesUnit", lang)}</span></div>
-            </div>
-          ) : null}
+          <div className="pair">
+            {shown(k?.projects) ? <div className="big"><b>{fmtNum(k!.projects)}</b><span>{tr("projectsUnit", lang)}</span></div> : null}
+            {shown(k?.zones) ? <div className="big sm"><b>{fmtNum(k!.zones)}</b><span>{tr("zonesUnit", lang)}</span></div> : null}
+          </div>
           <Ext className="more" href={links.projects || home}>{tr("visit", lang)}</Ext>
         </Tile>
 
@@ -89,7 +86,7 @@ export function SaudiPanel({ data, compact }: { data: SceneData | null; compact?
           <div className="note">{tr("sectorsNote", lang)}</div>
           <ul className="bars">
             {(d?.top_sectors || []).slice(0, 5).map((s, i, arr) => (
-              <li key={s.en}>
+              <li key={s.en + i}>
                 <span className="bl">{lang === "ar" ? s.ar : s.en}</span>
                 <span className="bb"><i style={{ width: `${Math.round((s.count / arr[0].count) * 100)}%` }} /></span>
                 <span className="bn">{fmtNum(s.count)}</span>
@@ -122,7 +119,7 @@ export function SaudiPanel({ data, compact }: { data: SceneData | null; compact?
         {d?.source ? (
           <div className="pf-src">
             {tr("todayShows", lang)} · {tr("source", lang)}: <Ext href={d.source.url}>{lang === "ar" ? d.source.name_ar : d.source.name_en}</Ext> · {tr("dataUpdated", lang)} {fmtDate(d.source.data_updated, lang)} · {tr("counted", lang)} {fmtDate(d.today, lang)}
-            {k ? <> · {fmtNum(k.regions)} {tr("regionsUnit", lang)}</> : null}
+            {shown(k?.regions) ? <> · {fmtNum(k!.regions)} {L(c.regionUnit, lang)}</> : null}
           </div>
         ) : null}
       </footer>
@@ -136,7 +133,7 @@ export function SimplePanel({ code }: { code: Code }) {
   return (
     <div className="panel panel-simple">
       <header className="ph">
-        <img className="flag" src={`flags/${code.toLowerCase()}.svg`} alt="" width={64} height={48} />
+        <img className="flag" src={`/flags/${code.toLowerCase()}.svg`} alt="" width={64} height={48} />
         <div className="ph-names">
           <div className="kicker">{tr("nationalPlatform", lang)}</div>
           <h2>{L(c.official, lang)}</h2>
@@ -146,7 +143,6 @@ export function SimplePanel({ code }: { code: Code }) {
         <div className="simple-body">
           <div className="platform"><strong>{L(c.platform, lang)}</strong></div>
           <Ext className="btn btn-gold" href={c.url}>{c.site}</Ext>
-          <p className="note">{tr("simpleNote", lang)}</p>
         </div>
       ) : (
         <div className="simple-body">

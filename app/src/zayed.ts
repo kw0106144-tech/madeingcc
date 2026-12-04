@@ -21,7 +21,8 @@ interface AnamClientLike {
   unmuteInputAudio(): unknown;
 }
 
-const API = () => new URL("api/zayed/session", document.baseURI).href;
+// absolute: the app is served under /explore/ and the function lives at the site root
+const API = () => new URL("/api/zayed/session", location.origin).href;
 let avail: Avail = "unknown", phase: Phase = "idle", muted = false, micDenied = false;
 let client: AnamClientLike | null = null, callId = 0;
 let capPersona = "", capUser = "";

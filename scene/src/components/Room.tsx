@@ -1,6 +1,6 @@
 "use client";
 // The executive room: warm darks (deep bronze, charcoal brown), a polished dark stone floor that reflects the table's light,
-// a back wall of vertical bronze panels with recessed warm light slits, a large dark wall display carrying the Made in GCC mark,
+// a back wall of vertical bronze panels with recessed warm light slits, a large dark wall display carrying the Made in GCC logo,
 // a ceiling cove of cream light over the table and small downlights. No blue anywhere (ref5, the Gulf desert palette).
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
@@ -38,18 +38,20 @@ function wallDisplayTexture(): THREE.CanvasTexture {
     for (let x = 0; x <= w; x += 20) { const y = y0 + Math.sin(x / 230 + k * 0.6) * 26 + Math.sin(x / 90 + k) * 6; if (x === 0) g.moveTo(x, y); else g.lineTo(x, y); }
     g.strokeStyle = `rgba(217,163,94,${0.05 + 0.03 * (k % 3)})`; g.lineWidth = 1.2; g.stroke();
   }
-  // the mark: a hexagon and the two names
-  g.save(); g.translate(w / 2, h * 0.36);
-  g.strokeStyle = "rgba(217,163,94,.85)"; g.lineWidth = 5; g.beginPath();
-  for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; const x = Math.cos(a) * 70, y = Math.sin(a) * 70; if (i === 0) g.moveTo(x, y); else g.lineTo(x, y); }
-  g.closePath(); g.stroke();
-  g.fillStyle = "rgba(217,163,94,.9)"; g.beginPath(); g.arc(0, 0, 16, 0, Math.PI * 2); g.fill();
-  g.restore();
-  g.textAlign = "center"; g.fillStyle = "rgba(247,237,229,.92)";
-  g.font = "700 92px Tajawal, 'Segoe UI', Arial, sans-serif"; g.direction = "rtl"; g.fillText("صنع في الخليج", w / 2, h * 0.36 + 190);
-  g.direction = "ltr"; g.font = "500 44px Tajawal, 'Segoe UI', Arial, sans-serif"; g.fillStyle = "rgba(217,163,94,.85)";
-  g.fillText("M A D E   I N   G C C", w / 2, h * 0.36 + 262);
+  // the Made in GCC logo (the owner's, docs/brand: its light variant, the wordmark in cream; the emblem in its own colours) on a
+  // soft warm glow, a gold rule and the address
+  const glow = g.createRadialGradient(w / 2, h * 0.4, 0, w / 2, h * 0.4, w * 0.36);
+  glow.addColorStop(0, "rgba(247,237,229,.16)"); glow.addColorStop(0.55, "rgba(217,163,94,.06)"); glow.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = glow; g.fillRect(0, 0, w, h);
+  const rule = g.createLinearGradient(w * 0.3, 0, w * 0.7, 0);
+  rule.addColorStop(0, "rgba(217,163,94,0)"); rule.addColorStop(0.5, "rgba(217,163,94,.8)"); rule.addColorStop(1, "rgba(217,163,94,0)");
+  g.fillStyle = rule; g.fillRect(w * 0.3, h * 0.64, w * 0.4, 2);
+  g.textAlign = "center"; g.fillStyle = "rgba(217,163,94,.9)"; g.direction = "ltr";
+  g.font = "500 38px Tajawal, 'Segoe UI', Arial, sans-serif"; g.fillText("www.madeingcc.org", w / 2, h * 0.64 + 62);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const logo = new Image();
+  logo.onload = () => { const lh = 300, lw = logo.width * lh / logo.height; g.drawImage(logo, (w - lw) / 2, h * 0.4 - lh / 2 - 20, lw, lh); t.needsUpdate = true; };
+  logo.src = "/brand/logo-light-256.webp";
   return t;
 }
 
@@ -60,7 +62,7 @@ export function Room({ phone, reflect }: { phone: boolean; reflect: boolean }) {
   const slits = [-4.6, -3.2, 3.6, 5.0];
   // the wall's mark steps back while a screen is open, so that the screen reads alone
   const disp = useRef<THREE.MeshBasicMaterial>(null);
-  const full = useMemo(() => new THREE.Color("#d8c6b4"), []);
+  const full = useMemo(() => new THREE.Color("#e6ddd4"), []);
   const dim = useMemo(() => new THREE.Color("#4a3e33"), []);
   useFrame((_, dt) => {
     if (!disp.current) return;
@@ -108,7 +110,7 @@ export function Room({ phone, reflect }: { phone: boolean; reflect: boolean }) {
       {/* the wall display: dark glass with the mark, a gold frame */}
       <group position={[-0.35, 2.45, BACK + 0.02]}>
         <mesh position={[0, 0, -0.005]}><planeGeometry args={[3.3, 1.92]} /><meshStandardMaterial color={"#2a1d12"} metalness={0.9} roughness={0.3} /></mesh>
-        <mesh><planeGeometry args={[3.2, 1.8]} /><meshBasicMaterial ref={disp} map={display} toneMapped={false} color={"#d8c6b4"} /></mesh>
+        <mesh><planeGeometry args={[3.2, 1.8]} /><meshBasicMaterial ref={disp} map={display} toneMapped={false} color={"#e6ddd4"} /></mesh>
       </group>
       {/* the ceiling cove over the table and its downlights */}
       <mesh position={[0.15, H - 0.02, -0.1]} rotation-x={Math.PI / 2}>

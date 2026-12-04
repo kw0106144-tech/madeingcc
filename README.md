@@ -11,6 +11,19 @@ A GCC platform for the six countries: an interactive 3D map, an AI guide that wa
 المرحلة الأولى قيد التنفيذ (phase 1 in progress):
 
 - `docs/` — التحليل والمعمارية وقاعدة البيانات وقاعدة معرفة المساعد (architecture, database schema, AI knowledge base, roadmap)
-- `app/` — النموذج الأولي للصفحة الرئيسية (the working homepage prototype: 3D GCC map, 2D fallback, AR RTL / EN LTR)
+- `scene/` — الصفحة الرئيسية: قاعة العرض ثلاثية الأبعاد، زايد بجوار طاولة خريطة الخليج يعرض كل دولة بصوته (the homepage `/`: the 3D presentation room, Next.js static export; `scene/ASSETS.md`)
+- `app/` — الخريطة التفاعلية والمساعد والأقسام، على `/explore/` (the interactive map app under `/explore/`, Vite; `app/README.md`), ومعه دالة مكالمة زايد المباشرة `/api/zayed/session` (`app/functions/`)
+- `docs/brand/` — شعار «صنع في الخليج» الرسمي من المالك (the owner's official logo; `make-assets.py` makes the site's sized variants)
+
+## البناء والنشر · Build and deploy
+
+```bash
+bash scripts/build-site.sh          # app tests + app build (base /explore/) + scene build → site-dist/ (checks: files, clips ≤ 12 MB, Pages limits)
+node scene/scripts/serve.mjs site-dist 4321    # look at it locally (no Pages Function: the live call says «قريباً»)
+```
+
+A push to `main` runs `.github/workflows/deploy-site.yml`: it builds `site-dist/` and uploads it from `app/` (so `app/functions/` goes
+with it) to the Cloudflare Pages project `madeingcc`, branch `main` (www.madeingcc.org), then checks `/`, `/explore/`, the data, the
+clips and `/api/zayed/session` (200 or 503). «Run workflow» can build only, or upload to the preview branch `scene`.
 
 البيانات حقيقية فقط من مصادرها، بدون أرقام أو صفوف تجريبية. (Real data only: no sample rows or invented numbers.)

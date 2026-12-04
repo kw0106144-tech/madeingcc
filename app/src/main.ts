@@ -234,7 +234,11 @@ onLang(() => {
   guide.relayout(); guide.present(state.selected, { duration: 0 });
   paintHear(); if (figure.welcoming()) followWelcome();
   const u = new URL(location.href); u.searchParams.set("lang", getLang()); history.replaceState(null, "", u);
+  roomLinks();
 });
+// the links back to the presentation room (the homepage, /) keep the language
+function roomLinks() { document.querySelectorAll<HTMLAnchorElement>(".nav-room, .foot-logo").forEach((a) => { a.href = "/?lang=" + getLang(); }); }
+roomLinks();
 
 const top = $(".top"), menuBtn = $("#btn-menu");
 function openMenu(o: boolean) { top.classList.toggle("open", o); menuBtn.setAttribute("aria-expanded", String(o)); }

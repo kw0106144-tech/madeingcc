@@ -1,7 +1,8 @@
 // Every visible string of the room, Arabic first and its English twin.
 import type { L2, Lang } from "./countries";
 
-export const SITE = "https://www.madeingcc.org/";
+// the site's sections: the existing Made in GCC site (app/) is served under /explore/ (the room is the homepage)
+export const EXPLORE = "/explore/";
 
 export const S = {
   brand: ["صنع في الخليج", "Made in GCC"],
@@ -12,6 +13,7 @@ export const S = {
   navTenders: ["المناقصات والمشاريع", "Tenders & Projects"],
   navSuppliers: ["الموردون", "Suppliers"],
   navHome: ["الموقع", "Website"],
+  navExplore: ["استكشف المنصة", "Explore the platform"],
   langSwitch: ["English", "العربية"],
   langSwitchAria: ["Switch to English", "التبديل إلى العربية"],
 
@@ -28,6 +30,10 @@ export const S = {
   unmute: ["تشغيل الصوت", "Unmute"],
   replay: ["أعد الترحيب", "Replay the welcome"],
   skip: ["تخطَّ", "Skip"],
+  next: ["التالي", "Next"],
+  stopTour: ["أوقف الجولة", "Stop the tour"],
+  startTour: ["ابدأ الجولة", "Start the tour"],
+  tourOf: ["الجولة", "Tour"],
   closeScreen: ["إغلاق الشاشة", "Close the screen"],
   countriesAria: ["الدول الست على الطاولة", "The six countries on the table"],
 
@@ -53,7 +59,7 @@ export const S = {
   zonesUnit: ["مدينة ومنطقة صناعية", "industrial cities & zones"],
   regionsUnit: ["منطقة إدارية", "administrative regions"],
   export: ["فرص التصدير", "Export opportunities"],
-  exportText: ["على المنصة", "On the platform"],
+  exportText: ["للمصدّرين والمستثمرين: تعرّفوا على المصانع والمنتجات الوطنية وتواصلوا عبر المنصة.", "For exporters and investors: discover the national factories and products and connect through the platform."],
   links: ["روابط", "Links"],
   tendersGate: ["المناقصات الخليجية", "Gulf tenders"],
   samples: ["من الدليل (مصادر عامة)", "From the directory (public sources)"],
@@ -65,6 +71,32 @@ export const S = {
   soonText: ["لا توجد منصة وطنية بعد.", "No national platform yet."],
   simpleNote: ["الشاشة الكاملة لهذه الدولة قريباً.", "The full screen of this country is coming soon."],
   explains: ["زايد يشرح", "Zayed explains"],
+  regions: ["المناطق", "Regions"],
+  productsLink: ["سوق المنتجات على المنصة", "The products market on the platform"],
+  rfqsLink: ["طلبات الأسعار على المنصة", "Requests for quotation on the platform"],
+  tendersLink: ["المناقصات على المنصة", "Tenders on the platform"],
+  zones: ["المدن والمناطق الصناعية", "Industrial cities & zones"],
+  bahrainLine: ["ومملكة البحرين: منصتها الوطنية قريباً.", "And the Kingdom of Bahrain: its national platform is coming soon."],
+
+  // the live call (Anam): the same words as the site's (app/src/i18n.ts)
+  live: ["كلّم زايد مباشرة", "Talk to Zayed live"],
+  liveSoon: ["زايد المباشر قريباً", "Live Zayed coming soon"],
+  liveSoonText: ["المكالمة المباشرة مع زايد قريباً. حتى ذلك الحين، استمعوا لجولته على الطاولة أو استكشفوا المنصة.", "The live call with Zayed is coming soon. Until then, listen to his tour of the table or explore the platform."],
+  liveConnecting: ["جارٍ الاتصال بزايد…", "Connecting to Zayed…"],
+  liveNow: ["متصل الآن", "Live now"],
+  liveEnded: ["انتهت المكالمة", "Call ended"],
+  liveError: ["تعذّر الاتصال بزايد. حاول مرة أخرى.", "Could not reach Zayed. Please try again."],
+  liveBusy: ["طلبات كثيرة من هذا الجهاز؛ حاول بعد دقائق.", "Too many calls from this device; try again in a few minutes."],
+  liveStart: ["ابدأ المكالمة", "Start the call"],
+  liveEnd: ["إنهاء المكالمة", "End call"],
+  liveMute: ["كتم الميكروفون", "Mute"],
+  liveUnmute: ["تشغيل الميكروفون", "Unmute"],
+  liveClose: ["إغلاق", "Close"],
+  liveNote: ["زايد شخصية رقمية بالذكاء الاصطناعي (Anam). تحتاج المكالمة إذن الميكروفون.", "Zayed is an AI digital persona (Anam). The call needs your microphone."],
+  liveMicDenied: ["لم يُسمح بالميكروفون، فلن يسمعك زايد. اسمح به من إعدادات المتصفح ثم أعد المكالمة.", "The microphone is blocked, so Zayed cannot hear you. Allow it in the browser settings and call again."],
+  liveYou: ["أنت", "You"],
+  zayed: ["زايد", "Zayed"],
+  logoAlt: ["صنع في الخليج · Made in GCC", "Made in GCC · صنع في الخليج"],
 } satisfies Record<string, L2>;
 
 export type Key = keyof typeof S;

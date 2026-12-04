@@ -32,17 +32,22 @@ function extrude(shape: THREE.Shape, depth: number, yTop: number, bevel = 0, seg
 }
 
 function plateTexture(): THREE.CanvasTexture {
-  const c = document.createElement("canvas"); c.width = 1024; c.height = 128;
+  // the name plate: a cream enamel plate carrying the Made in GCC logo in its own colours (docs/brand), a gold rule under it
+  const W = 1024, H = 160, c = document.createElement("canvas"); c.width = W; c.height = H;
   const g = c.getContext("2d")!;
-  g.clearRect(0, 0, 1024, 128);
-  const gr = g.createLinearGradient(0, 0, 1024, 0);
+  g.clearRect(0, 0, W, H);
+  const pw = 520, ph = 128, px = (W - pw) / 2, py = 6, r = 18;
+  g.beginPath(); g.moveTo(px + r, py); g.arcTo(px + pw, py, px + pw, py + ph, r); g.arcTo(px + pw, py + ph, px, py + ph, r); g.arcTo(px, py + ph, px, py, r); g.arcTo(px, py, px + pw, py, r); g.closePath();
+  const fill = g.createLinearGradient(0, py, 0, py + ph); fill.addColorStop(0, "#fbf4ec"); fill.addColorStop(1, "#ead8c4");
+  g.fillStyle = fill; g.fill();
+  g.strokeStyle = "rgba(217,163,94,.95)"; g.lineWidth = 4; g.stroke();
+  const gr = g.createLinearGradient(0, 0, W, 0);
   gr.addColorStop(0, "rgba(217,163,94,0)"); gr.addColorStop(0.5, "rgba(217,163,94,.9)"); gr.addColorStop(1, "rgba(217,163,94,0)");
-  g.fillStyle = gr; g.fillRect(80, 118, 864, 2);
-  g.strokeStyle = "rgba(247,237,229,.95)"; g.lineWidth = 5; g.beginPath(); g.arc(250, 60, 30, 0, Math.PI * 2); g.stroke();
-  g.beginPath(); g.moveTo(250, 38); g.lineTo(269, 49); g.lineTo(269, 71); g.lineTo(250, 82); g.lineTo(231, 71); g.lineTo(231, 49); g.closePath(); g.lineWidth = 3; g.stroke();
-  g.fillStyle = "rgba(247,237,229,.95)"; g.font = "600 54px Tajawal, 'Segoe UI', Arial, sans-serif"; g.textBaseline = "middle";
-  g.fillText("MADE IN GCC", 300, 64);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  g.fillStyle = gr; g.fillRect(80, H - 6, W - 160, 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const logo = new Image();
+  logo.onload = () => { const lh = 100, lw = logo.width * lh / logo.height; g.drawImage(logo, (W - lw) / 2, py + (ph - lh) / 2, lw, lh); t.needsUpdate = true; };
+  logo.src = "/brand/logo-256.webp";
   return t;
 }
 
@@ -138,8 +143,8 @@ export function HoloTable({ phone }: { phone: boolean }) {
       </mesh>
       {/* the name plate on the pedestal's front face */}
       <mesh position={[R.cx, TABLE_Y - 0.36, oz1 - 0.3 + 0.004]}>
-        <planeGeometry args={[1.1, 0.1375]} />
-        <meshBasicMaterial map={plate} transparent toneMapped={false} color={hot("cream", 1.35)} depthWrite={false} />
+        <planeGeometry args={[1.1, 0.172]} />
+        <meshBasicMaterial map={plate} transparent toneMapped={false} color={"#d9d0c6"} depthWrite={false} />
       </mesh>
       {/* lit control panels on the bezel's front corners */}
       {[-1, 1].map((sx) => (

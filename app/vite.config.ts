@@ -1,8 +1,9 @@
 import { defineConfig } from "vite";
 
-// Static build: relative asset paths so dist/ can be served from any folder or host.
+// Static build. Relative asset paths by default (dist/ works from any folder); the production site serves the app under /explore/
+// (the 3D room is the homepage), so its build sets VITE_BASE=/explore/ (scripts/build-site.sh at the repository root).
 export default defineConfig({
-  base: "./",
+  base: process.env.VITE_BASE || "./",
   build: {
     target: "es2020",
     chunkSizeWarningLimit: 800,
