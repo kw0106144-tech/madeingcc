@@ -32,8 +32,6 @@ export const COUNTRIES = [
     fees: { values: ["4,000", "10,000", "25,000", "50,000", "100,000"], cur: ["ريال سعودي", "SAR"], vat: ["غير شاملة ضريبة القيمة المضافة", "VAT not included"] },
     regionUnit: ["منطقة إدارية", "administrative regions"],
     overview: ["المملكة العربية السعودية أكبر دول مجلس التعاون مساحةً، وعاصمتها الرياض. منصة «صنع في السعودية» تعرض دليل المصانع والمنتجات والمناقصات وطلبات الأسعار والمشاريع حسب المناطق الإدارية.", "The Kingdom of Saudi Arabia is the largest GCC country by area; its capital is Riyadh. Made in Saudi Gate lists factories, products, tenders, RFQs and projects by administrative region."],
-    // the brief: never confuse Made in Saudi Gate with an official Saudi government initiative or certification programme
-    disclaimer: ["منصة صنع في السعودية (Made in Saudi Gate) منصة أعمال رقمية خاصة. هي ليست جهة حكومية ولا برنامجاً حكومياً، ولا تمنح علامة أو شهادة منشأ أو اعتماداً رسمياً، ولا تتبع أي مبادرة حكومية.", "Made in Saudi Gate is a private digital business platform. It is not a government body or a government programme, it grants no official mark, certificate of origin or accreditation, and it is not part of any government initiative."],
     title: ["دليل المصانع السعودية والموردين | منصة صنع في السعودية", "Saudi Factories & Suppliers Directory | Made in Saudi Gate"],
     h1: ["دليل المصانع السعودية والموردين في المملكة: منصة صنع في السعودية", "Saudi factories and suppliers directory: Made in Saudi Gate"],
     kw: {

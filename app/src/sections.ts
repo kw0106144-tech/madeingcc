@@ -60,7 +60,7 @@ export function renderSections(el: HTMLElement, s: Snapshot) {
   el.innerHTML = [
     sec("sec-about", t("navAbout"), t("aboutP1"), `<p class="txt">${esc(t("aboutP2"))}</p><p class="txt gold">${esc(umb)}.</p><p class="txt">${esc(t("gccTendersNote"))}</p>`),
     sec("sec-countries", t("navCountries"), t("countriesP"), per((c, d) => `<p class="txt">${esc(byCode(c).overview[ar ? 0 : 1])}</p><div class="links"><button type="button" class="btn btn-gold" data-pick="${c}">${esc(t("cardMap"))}</button>${ext(d.links.home, host(d.links.home) + " ↗")}</div>`)),
-    sec("sec-industries", t("navIndustries"), t("industriesP"), per((_c, d) => `<div class="chips">${d.top_sectors.map((x) => `<span class="chip">${esc(tx(x.ar, x.en))}<i>${fmtNum(x.count)}</i></span>`).join("")}</div>`)),
+    sec("sec-industries", t("navIndustries"), t("industriesP"), per((_c, d) => `<div class="chips">${d.top_sectors.map((x) => `<a class="chip" href="${esc(d.links.factories)}" target="_blank" rel="noopener noreferrer" title="${esc(t("linkFactories"))}">${esc(tx(x.ar, x.en))}<i>${fmtNum(x.count)}</i></a>`).join("")}</div><div class="links">${ext(d.links.factories, t("linkFactories"))}</div>`)),
     sec("sec-products", t("navProducts"), t("productsP"), per((_c, d) => d.counts.products ? `<div class="mini"><div><b>${fmtNum(d.counts.products)}</b><span>${esc(t("products"))}</span></div></div><div class="links">${ext(d.links.market, t("linkMarket"))}</div>` : `<p class="note">${esc(t("productsNone"))}</p>`) + `<p class="soonline">${esc(t("exportSoon"))}</p>`),
     sec("sec-tenders", t("navTenders"), t("tendersP"), per((c, d) => {
       const list = (d.samples?.opportunities || []).filter((o) => isOpen(c, o.closing)).slice(0, 2);

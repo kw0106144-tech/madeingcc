@@ -143,7 +143,7 @@ ${bidiDates(body)}
 </div>
 <p class="ident">${esc(L(IDENTITY.umbrella, lang))} · ${esc(L(IDENTITY.operator, lang))}</p>
 <p class="small">${esc(L(IDENTITY.address, lang))} · ${contactLinks().tels} · ${contactLinks().mail}</p>
-<p class="small">${bidiDates(">" + (lang === "ar" ? `البيانات: المنصات الوطنية «صنع في»، لقطة ${snapDate}. المنصة ليست جهة حكومية، ولا تضمن عقداً أو ترسية.` : `Data: the national «Made in» platforms, snapshot of ${snapDate}. The platform is not a government body and guarantees no contract or award.`) + "<").slice(1, -1)}</p>
+<p class="small">${bidiDates(">" + (lang === "ar" ? `البيانات: المنصات الوطنية «صنع في»، لقطة ${snapDate}.` : `Data: the national «Made in» platforms, snapshot of ${snapDate}.`) + "<").slice(1, -1)}</p>
 </div>
 </footer>
 ${TRACK_JS}
