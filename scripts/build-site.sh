@@ -4,7 +4,8 @@
 #   /explore/    the interactive map app (app/, Vite, built with VITE_BASE=/explore/)
 #   /en/, /countries/…, /about/ … and their /en/ twins, sitemap.xml, robots.txt, 404.html: the SEO layer (seo/build.mjs, checked by
 #                seo/check.mjs; seo/README.md)
-# The Pages Function /api/zayed/session lives in app/functions: deploy from app/ so wrangler picks it up:
+# The Pages Functions /api/zayed/session and /api/register (D1 binding DB, app/schema.sql) live in app/functions: deploy from app/
+# so wrangler picks them up:
 #   cd app && npx wrangler@4.164.0 pages deploy ../site-dist --project-name madeingcc --branch main
 # (CI does this: .github/workflows/deploy-site.yml.) Usage: bash scripts/build-site.sh [out dir] ; SKIP_INSTALL=1 skips npm ci.
 set -euo pipefail
@@ -43,7 +44,7 @@ for f in index.html data/scene-data.json data/gcc-geo.json brand/icon-32.png bra
          media/zayed/zayed-full-uae.mp4 media/zayed/zayed-full-qatar.mp4 media/zayed/zayed-full-kuwait.mp4 media/zayed/zayed-full-oman.mp4 \
          explore/index.html explore/data/snapshot.json explore/data/search-index.json explore/brand/logo-light-128.webp \
          en/index.html sitemap.xml robots.txt 404.html _headers countries/index.html countries/uae/index.html en/countries/uae/index.html \
-         about/index.html en/about/index.html membership/index.html faq/index.html protect/guard.js protect/guard.css; do
+         about/index.html en/about/index.html membership/index.html register/index.html en/register/index.html faq/index.html protect/guard.js protect/guard.css; do
   test -s "$OUT/$f" || { echo "missing $f"; exit 1; }
 done
 grep -q '/explore/assets/' "$OUT/explore/index.html" || { echo "explore/index.html does not load /explore/assets/"; exit 1; }

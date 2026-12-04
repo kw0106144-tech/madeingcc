@@ -4,6 +4,11 @@ name: deploy-site
 #   /           the 3D presentation room with Zayed (scene/, Next.js static export)
 #   /explore/   the interactive map app (app/, Vite, base /explore/)
 #   /api/zayed/session   the Pages Function of Zayed's live call (app/functions: the upload runs from app/ so wrangler takes it)
+#   /api/register        the Pages Function of /register/ (app/functions/api/register.js): D1 database madeingcc-db, binding DB.
+#                        Each upload creates the database once (when the token may), applies app/schema.sql (CREATE … IF NOT EXISTS
+#                        only: additive, safe to re-run) and binds it to the production project through the Pages API. Without D1
+#                        permission the upload goes on without it and /api/register answers 503 db_off (the page then shows the
+#                        platform's e-mail and phones); the job summary says which.
 # The project is created on the first run. Needs the repository secret CLOUDFLARE_API_TOKEN (Pages edit on the account);
 # ANAM_API_KEY, when present as a repository secret, is copied to the project as a Pages secret (Zayed's live call). Without the
 # token the run builds and tests only and says so. The domain www.madeingcc.org is attached by the owner in Cloudflare.
@@ -77,6 +82,34 @@ jobs:
           else
             echo "- ANAM_API_KEY: not a repository secret (Zayed's live call shows «قريباً» unless it is set on the Pages project)" >> "$GITHUB_STEP_SUMMARY"
           fi
+          # the registrations database (D1 madeingcc-db → binding DB of /api/register); never stops the deploy
+          db_id=""; db_note=""
+          d1_id() { node -e 'let s="";process.stdin.on("data",(d)=>(s+=d)).on("end",()=>{try{const a=JSON.parse(s.slice(s.indexOf("[")));const d=a.find((x)=>x&&x.name==="madeingcc-db");process.stdout.write(d?String(d.uuid||d.id||""):"")}catch{}})'; }
+          # (the d1 commands run in an empty folder: app/ must not gain a wrangler config, Pages would read it)
+          d1dir=$(mktemp -d)
+          if list=$(cd "$d1dir" && $WR d1 list --json 2>/dev/null); then
+            db_id=$(printf '%s' "$list" | d1_id)
+            if [ -z "$db_id" ]; then
+              if (cd "$d1dir" && $WR d1 create madeingcc-db >/dev/null 2>&1); then db_id=$( (cd "$d1dir" && $WR d1 list --json 2>/dev/null) | d1_id || true); echo "- D1 madeingcc-db: created" >> "$GITHUB_STEP_SUMMARY"
+              else db_note="could not be created"; fi
+            fi
+          else db_note="could not list the D1 databases (the token may lack D1 permission)"; fi
+          if [ -n "$db_id" ]; then
+            rm -rf "$d1dir"; d1dir=$(mktemp -d)
+            printf '[[d1_databases]]\nbinding = "DB"\ndatabase_name = "madeingcc-db"\ndatabase_id = "%s"\n' "$db_id" > "$d1dir/wrangler.toml"
+            if (cd "$d1dir" && $WR d1 execute madeingcc-db --remote --file "$GITHUB_WORKSPACE/app/schema.sql" >/dev/null 2>&1); then
+              echo "- D1 madeingcc-db: schema applied (app/schema.sql, additive)" >> "$GITHUB_STEP_SUMMARY"
+            else db_note="schema not applied (wrangler d1 execute failed)"; fi
+            body=$(printf '{"deployment_configs":{"production":{"d1_databases":{"DB":{"id":"%s"}}}}}' "$db_id")
+            res=$(printf 'Authorization: Bearer %s\n' "$CLOUDFLARE_API_TOKEN" | curl -sS -X PATCH -H @- -H "Content-Type: application/json" --data "$body" \
+              "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PAGES_PROJECT" 2>/dev/null || true)
+            if printf '%s' "$res" | grep -q '"success":[[:space:]]*true'; then echo "- D1 madeingcc-db: bound to the Pages project as DB (production)" >> "$GITHUB_STEP_SUMMARY"
+            else db_note="${db_note:+$db_note; }could not be bound to the Pages project (Pages API)"; fi
+          fi
+          rm -rf "$d1dir"
+          if [ -n "$db_note" ]; then
+            echo "- **D1 madeingcc-db: $db_note.** Deployed without it where it is missing: /api/register answers 503 db_off and /register/ shows the platform's e-mail and phones" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
           if [ "$PREVIEW" = "true" ]; then branch=scene; host="scene.$PAGES_PROJECT.pages.dev"; else branch=main; host="$PAGES_PROJECT.pages.dev"; fi
           # from app/: its functions/ folder (the /api/zayed/session function) goes up with the combined site
           $WR pages deploy ../site-dist --project-name "$PAGES_PROJECT" --branch "$branch" --commit-dirty=true
@@ -89,7 +122,7 @@ jobs:
         run: |
           set -euo pipefail
           sleep 20
-          for p in / /en/ /countries/ /countries/uae/ /en/countries/saudi-arabia/ /membership/ /sitemap.xml /robots.txt \
+          for p in / /en/ /countries/ /countries/uae/ /en/countries/saudi-arabia/ /membership/ /register/ /en/register/ /sitemap.xml /robots.txt \
                    /explore/ /data/scene-data.json /explore/data/snapshot.json /brand/og.jpg \
                    /media/zayed/zayed-full-idle.mp4 /media/zayed/zayed-full-home.mp4 /media/zayed/zayed-full-uae.mp4; do
             code=$(curl -sL -o /dev/null -w '%{http_code}' "https://$HOST$p")
@@ -100,3 +133,5 @@ jobs:
           echo "a missing page -> $code"; test "$code" = 404
           code=$(curl -s -o /dev/null -w '%{http_code}' "https://$HOST/api/zayed/session")
           echo "/api/zayed/session -> $code (200 live, 503 key missing)"; case "$code" in 200|503) ;; *) exit 1 ;; esac
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' --data '' "https://$HOST/api/register")
+          echo "POST /api/register (empty) -> $code (400 with the database, 503 db_off without it)"; case "$code" in 400|503) ;; *) exit 1 ;; esac

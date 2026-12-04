@@ -16,6 +16,7 @@ import { SITE, pages, pathOf, urlOf } from "./meta.mjs";
 import { shell, head, esc, L, CSS, TRACK_JS, platformsList, analyticsInvalid } from "./layout.mjs";
 import { byCode } from "./countries.mjs";
 import { BODIES, homeSummary, HOME_SUMMARY_CSS, faqItems } from "./content.mjs";
+import { registerBody, registerJs, REGISTER_CSS } from "./register.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(here, "..");
@@ -34,7 +35,7 @@ const snapDate = snap.generated_at.slice(0, 10);
 function gitDate(paths) {
   try { return execFileSync("git", ["log", "-1", "--format=%cs", "--", ...paths], { cwd: ROOT, encoding: "utf8" }).trim(); } catch { return ""; }
 }
-const contentDate = gitDate(["seo/content.mjs", "seo/meta.mjs", "seo/countries.mjs", "seo/layout.mjs"]) || new Date().toISOString().slice(0, 10);
+const contentDate = gitDate(["seo/content.mjs", "seo/meta.mjs", "seo/countries.mjs", "seo/layout.mjs", "seo/register.mjs"]) || new Date().toISOString().slice(0, 10);
 const lastmodOf = (p) => (p.data && snapDate > contentDate ? snapDate : contentDate);
 
 const trailOf = (p) => { const t = []; for (let x = p; x; x = x.parent ? reg.find((y) => y.key === x.parent) : null) t.unshift(x); return t; };
@@ -46,12 +47,13 @@ for (const p of reg) {
   if (p.key === "home") continue;
   for (const lang of ["ar", "en"]) {
     const ctx = { reg, snap, lang, p };
-    const body = (p.country ? BODIES.country : BODIES[p.key])(ctx);
+    const body = p.key === "register" ? registerBody(ctx) : (p.country ? BODIES.country : BODIES[p.key])(ctx);
+    const page = p.key === "register" ? { css: REGISTER_CSS, tail: registerJs(lang) } : {};
     const extraLd = [];
     if (p.key === "faq") extraLd.push({ __mergeIntoPage: { mainEntity: faqItems(ctx).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) } });
     if (p.key === "countries" || p.key === "about") extraLd.push(platformsList(lang));
     if (p.country) extraLd.push({ __mergeIntoPage: { about: [{ "@id": SITE.origin + "/#organization" }, { "@type": "Country", name: byCode(p.country).official[1] }] } });
-    write(fileOf(pathOf(p, lang)), shell(p, lang, reg, { trail: trailOf(p), lastmod: lastmodOf(p), body, extraLd, cfg, snapDate }));
+    write(fileOf(pathOf(p, lang)), shell(p, lang, reg, { trail: trailOf(p), lastmod: lastmodOf(p), body, extraLd, cfg, snapDate, ...page }));
     n++;
   }
 }

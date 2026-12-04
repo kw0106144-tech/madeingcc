@@ -21,6 +21,7 @@ node seo/registry.mjs            # the registry as JSON (docs/seo/make-keyword-m
 | `content.mjs` | The page bodies, Arabic and English written for each language. Every number comes from `app/public/data/snapshot.json`, with its platform and date |
 | `layout.mjs` | `<head>` (canonical, hreflang ar/en/x-default, Open Graph, Twitter, JSON-LD), header, breadcrumbs, footer, the inlined CSS (the room's desert-gold palette), analytics |
 | `build.mjs` | Writes everything; the homepage's head is injected into the scene's static `index.html` (its old title/description/robots tags are removed: `scene/src/app/layout.tsx` sets none) together with a visually hidden summary (real H1/H2 and links; it shows as a panel when a keyboard user tabs into it), and `/en/index.html` is the same room in English (the room reads the `/en` path) |
+| `register.mjs` | `/register/`: the plans grid, the "company data only" row and the six-step form (ES5 page script, strings per language), built like Made in UAE Gate's `/register`. Fees: the membership page's 4,000 · 10,000 · 25,000 · 50,000 · 100,000 AED a year + 5 % VAT; the server keeps its own table (`app/functions/_lib/register.js`, `app/test/register.test.mjs` checks both agree) |
 | `check.mjs` | Titles and descriptions present and unique, one H1, canonical, reciprocal hreflang, sitemap URLs = built indexable pages, robots, internal links, JSON-LD (parses, expected types, no ratings/reviews/awards/addresses/sameAs), no Arabic in English pages and no English-only blocks in Arabic ones, image alt/width/height, outbound links only to the national platforms (registration CTAs = the snapshot's `/register` links), no Egypt |
 | `analytics.json` | GA4, GTM, Search Console and Bing verification ids: **all empty**; nothing loads while they are empty |
 
@@ -28,7 +29,8 @@ node seo/registry.mjs            # the registry as JSON (docs/seo/make-keyword-m
 
 `/` and `/en/` (the room), `/about/`, `/countries/` and `/countries/{uae,saudi-arabia,qatar,oman,kuwait,bahrain}/`, `/industries/`,
 `/suppliers-procurement/`, `/export-trade/`, `/investment-projects/`, `/membership/`, `/how-it-works/`, `/faq/` (FAQPage),
-`/platform-facts/`, `/contact/`, each with its `/en/` twin. `/countries/bahrain/` is `noindex, follow` (and out of the sitemap)
+`/platform-facts/`, `/contact/`, `/register/` (Made in GCC's own packages and the six-step registration form, `register.mjs`; it posts
+to the Pages Function `/api/register`, `app/functions/api/register.js`), each with its `/en/` twin. `/countries/bahrain/` is `noindex, follow` (and out of the sitemap)
 until Bahrain's platform exists: set `index` in `meta.mjs` and give the country its platform in `countries.mjs` then.
 
 Not made, on purpose: a GCC-wide directory (the directories are the national platforms'), a News & Insights hub (no reviewed

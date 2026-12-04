@@ -77,6 +77,13 @@ export function pages(snap) {
       crumb: ["العضوية والتسجيل", "Membership"],
     },
     {
+      key: "register", path: "/register/", parent: "membership", type: "WebPage", index: true, priority: 0.8, changefreq: "monthly",
+      title: ["التسجيل في صنع في الخليج | الباقات واستمارة تسجيل الشركات", "Register on Made in GCC | Packages & Company Registration Form"],
+      desc: ["سجّل مصنعك أو شركتك في باقات صنع في الخليج: خمس باقات سنوية من 4,000 إلى 100,000 درهم غير شاملة الضريبة، واستمارة تسجيل في ست خطوات تصدر رقم الطلب والفاتورة.", "Register your factory or company on Made in GCC: five yearly packages from AED 4,000 to 100,000 (VAT not included) and a six-step form that issues your request number and invoice."],
+      h1: ["التسجيل في منصة صنع في الخليج", "Register on Made in GCC"],
+      crumb: ["التسجيل", "Register"],
+    },
+    {
       key: "how", path: "/how-it-works/", parent: "home", type: "WebPage", index: true, priority: 0.7, changefreq: "monthly",
       title: ["كيف تعمل منصة صنع في الخليج | من المصنع إلى التصدير", "How Made in GCC Works | From Factory to Export"],
       desc: ["خطوة بخطوة: كيف تربط منصة صنع في الخليج المصانع بالمشترين والموردين، من الدليل وطلب عرض السعر والمناقصة إلى التعاقد والتصدير، عبر المنصات الوطنية.", "Step by step: how Made in GCC connects factories with buyers and suppliers, from the directory, the RFQ and the tender to the contract and export, through the national platforms."],

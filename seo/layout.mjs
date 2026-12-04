@@ -97,9 +97,10 @@ export function head(p, lang, { trail, lastmod, extraLd = [], cfg, robots }) {
 }
 
 // ---------- the page shell ----------
-const NAV = [["countries", ["دول الخليج", "GCC countries"]], ["industries", ["القطاعات", "Industries"]], ["suppliers", ["الموردون والمشتريات", "Suppliers & procurement"]], ["export", ["التصدير", "Export"]], ["membership", ["التسجيل", "Register"]], ["about", ["من نحن", "About"]]];
+const NAV = [["countries", ["دول الخليج", "GCC countries"]], ["industries", ["القطاعات", "Industries"]], ["suppliers", ["الموردون والمشتريات", "Suppliers & procurement"]], ["export", ["التصدير", "Export"]], ["membership", ["العضوية", "Membership"]], ["register", ["التسجيل", "Register"]], ["about", ["من نحن", "About"]]];
 
-export function shell(p, lang, reg, { trail, lastmod, body, extraLd, cfg, snapDate, robots, noTwin }) {
+// css: extra CSS of the page (appended to the shared CSS); tail: HTML after <main> (a page script; not passed through bidiDates)
+export function shell(p, lang, reg, { trail, lastmod, body, extraLd, cfg, snapDate, robots, noTwin, css = "", tail = "" }) {
   const byKey = (k) => reg.find((x) => x.key === k);
   const twin = noTwin ? (lang === "ar" ? "/en/" : "/") : pathOf(p, lang === "ar" ? "en" : "ar");
   const crumbs = trail.length > 1
@@ -117,7 +118,7 @@ ${head(p, lang, { trail, lastmod, extraLd, cfg, robots })}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap"></noscript>
-<style>${CSS}</style>
+<style>${CSS}${css}</style>
 </head>
 <body>
 <a class="skip" href="#main">${lang === "ar" ? "تخطَّ إلى المحتوى" : "Skip to content"}</a>
@@ -132,13 +133,13 @@ ${head(p, lang, { trail, lastmod, extraLd, cfg, robots })}
 <main id="main" class="wrap">
 ${crumbs}
 ${bidiDates(body)}
-</main>
+</main>${tail}
 <footer class="foot">
 <div class="wrap">
 <div class="cols">
 <div><h2>${lang === "ar" ? "المنظومة" : "The ecosystem"}</h2><ul><li><a href="${lang === "ar" ? "/" : "/en/"}">${lang === "ar" ? "قاعة العرض مع زايد" : "The presentation room with Zayed"}</a></li>${["about", "how", "facts", "faq", "contact"].map(foot).join("")}</ul></div>
 <div><h2>${lang === "ar" ? "دول الخليج" : "GCC countries"}</h2><ul>${COUNTRIES.map((c) => foot("c-" + c.code)).join("")}</ul></div>
-<div><h2>${lang === "ar" ? "الخدمات" : "Services"}</h2><ul>${["industries", "suppliers", "export", "investment", "membership"].map(foot).join("")}</ul></div>
+<div><h2>${lang === "ar" ? "الخدمات" : "Services"}</h2><ul>${["industries", "suppliers", "export", "investment", "membership", "register"].map(foot).join("")}</ul></div>
 <div><h2>${lang === "ar" ? "المنصات الوطنية" : "National platforms"}</h2><ul>${LIVE.map((c) => `<li>${out(c.url, esc(L(c.platform, lang)), { track: "platform_click", country: c.code })}</li>`).join("")}<li>${out(TENDERS_GATE.url, esc(L(TENDERS_GATE.name, lang)), { track: "platform_click", country: "GCC" })}</li></ul></div>
 </div>
 <p class="ident">${esc(L(IDENTITY.umbrella, lang))} · ${esc(L(IDENTITY.operator, lang))}</p>

@@ -24,7 +24,7 @@ npm run snapshot    # optional: re-read the five national repos → public/data/
 npm run dev         # http://localhost:5173
 npm run build       # type check + static build → dist/ (relative paths; VITE_BASE=/explore/ for the production site)
 npm run preview     # serves dist/ on http://localhost:4173 (no Pages Function: live Zayed shows «قريباً»)
-npm test            # the /api/zayed/session tests (mocked Anam)
+npm test            # the /api/zayed/session tests (mocked Anam) and the /api/register tests (node:sqlite stand-in for D1)
 ```
 
 `npm run snapshot` expects the national repositories next to this one, in `/home/user/madeinsaudigate`, `madeinuaegate`,
@@ -48,6 +48,18 @@ URL switches: `?lang=en`, `?view=2d`, `?country=SA` (or AE, QA, KW, BH, OM), `?e
 | Languages | Arabic by default (RTL), English (LTR). The toggle switches every string, the map labels and the document direction, and the choice is remembered. Font: Tajawal. |
 | Accessibility and fallback | **Menu and keyboard.** A normal top menu; the country list works with the keyboard (arrow keys, Home/End, Enter).<br>**2D map: the static layered table.** An SVG map drawn as the table top (a card with a bezel, gold and cyan edges, a slight tilt) in front of Zayed, whose picture stands behind its far edge, his bottom hidden by it. It is chosen from the menu, used automatically when WebGL is missing or the device is low-end (under 2 GB of memory or a single CPU core; a notice explains the switch), and it is the default with reduced motion. His clips and welcome play there too (not with reduced motion); the live call shows over his picture.<br>**Reduced motion.** `prefers-reduced-motion` opens the static layered view with his still picture (`public/img/zayed-cut.webp`): no clips, no camera moves, no slide, no animations. The 3D view stays available from the menu, without motion.<br>**Phone (390 px).** The same scene, the camera fitted so that Zayed and the table both fit (he is smaller; room above him for the speech bubble); the country window and the sections below the map, no horizontal scroll. |
 | Performance | The first load is about 1.3 MB before compression (JS 752 KB, about 200 KB gzip; CSS 48 KB; Zayed's still picture and call mask 26 KB; his idle loop 312 KB; geo 62 KB; snapshot 24 KB; textures 360 KB). His welcome clip (1.1 MB) loads only when it is asked for (the first tap or the button). The Anam SDK (122 KB, about 31 KB gzip, only when a live call starts) and the chat's search index (1.2 MB, about 236 KB gzip) load lazily. The canvas unpacks his clip at 20–25 frames a second and the scene uploads only new frames; the pixel ratio is capped at 1.5 on phones and 1.75 on desktops; phones get no bloom. |
+
+## Registration: `/api/register`
+
+The page `/register/` (built by `seo/register.mjs`) posts its six-step form to `functions/api/register.js` (logic in
+`functions/_lib/register.js`, tests in `test/register.test.mjs`). POST only: every field is validated on the server, the fee comes
+from the server's own plan table (4,000 · 10,000 · 25,000 · 50,000 · 100,000 AED a year, VAT 5 %), and the answer is
+`201 {ref: "MGCC-YYYY-NNNNNN", invoice: {no, plan, net, vat, total, currency}}`. A repeated send with the same `idem` key returns the
+first answer; senders are rate-limited by keyed hashes (no raw IP is stored); no files and no card data are accepted; nothing of a
+request is logged. The requests are stored in the D1 binding `DB` (database `madeingcc-db`, table `registrations`, `schema.sql`:
+`CREATE … IF NOT EXISTS` only). Without the binding or the schema the function answers `503 {code: "db_off"}` and the page shows the
+platform's e-mail and phones. CI creates the database, applies `schema.sql` and binds it (`.github/workflows/deploy-site.yml`). No
+e-mail is sent by the function: the team reads new rows in Cloudflare → D1 → `madeingcc-db` and e-mails the invoice and payment details.
 
 ## Live Zayed: the session-token endpoint
 
