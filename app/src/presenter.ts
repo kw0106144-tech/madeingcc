@@ -105,7 +105,7 @@ export function createPresenter(o: PresenterOpts): PresenterApi {
 
   // the light where he rises over the table: a soft cyan glow along the back edge behind him (its lower half hidden by the table)
   const gc = document.createElement("canvas"); gc.width = gc.height = 128;
-  { const g = gc.getContext("2d")!, gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(120,225,255,.75)"); gr.addColorStop(0.35, "rgba(70,170,255,.25)"); gr.addColorStop(1, "rgba(40,120,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
+  { const g = gc.getContext("2d")!, gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(228,185,147,.75)"); gr.addColorStop(0.35, "rgba(218,159,107,.25)"); gr.addColorStop(1, "rgba(212,143,83,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
   const glowTex = new THREE.CanvasTexture(gc); glowTex.colorSpace = THREE.SRGBColorSpace;
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.5, W * 0.42), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5, toneMapped: false }));
   glow.position.set(0, o.hidden, -0.4); glow.renderOrder = 1;

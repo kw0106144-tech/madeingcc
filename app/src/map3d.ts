@@ -62,10 +62,10 @@ const TEX_FRAME = [31, 10, 64, 36];   // lon0, lat0, lon1, lat1 of the relief an
 const TABLE = [33.5, 14, 61, 33];      // lon0, lat0, lon1, lat1 of the table top (the map inside its bezel)
 const CAPITALS: Record<Code, [number, number]> = { SA: [46.68, 24.71], AE: [54.37, 24.45], QA: [51.53, 25.29], KW: [47.98, 29.38], BH: [50.59, 26.23], OM: [58.41, 23.59] };
 const COL = {
-  top: new THREE.Color("#aeb8c9"), topHover: new THREE.Color("#d2dae6"), topSelMade: new THREE.Color("#f0cf86"), topSelTend: new THREE.Color("#9cc8ff"),
-  side: new THREE.Color("#141c2b"), ctxTop: new THREE.Color("#4f5867"), ctxSide: new THREE.Color("#0a1120"), water: new THREE.Color("#030916"),
-  gold: new THREE.Color("#d9b45f"), gold2: new THREE.Color("#ffe3a0"), blue: new THREE.Color("#6fb6ff"), blue2: new THREE.Color("#bfe2ff"),
-  lights: new THREE.Color("#ffb54d"), lightsT: new THREE.Color("#bfe3ff"), cyan: new THREE.Color("#46e0ff"),
+  top: new THREE.Color("#d3baa4"), topHover: new THREE.Color("#e6dbd2"), topSelMade: new THREE.Color("#f0cf86"), topSelTend: new THREE.Color("#e9ccb2"),
+  side: new THREE.Color("#291f16"), ctxTop: new THREE.Color("#7b593b"), ctxSide: new THREE.Color("#1e140c"), water: new THREE.Color("#120c07"),
+  gold: new THREE.Color("#d9b45f"), gold2: new THREE.Color("#ffe3a0"), blue: new THREE.Color("#e2b48c"), blue2: new THREE.Color("#f1decd"),
+  lights: new THREE.Color("#ffb54d"), lightsT: new THREE.Color("#f1decd"), cyan: new THREE.Color("#da9f6b"),
 };
 // the table (scene units; 1 unit ≈ 1° of latitude on the map): its bezel, its edge's thickness, the apron and the pedestal
 const BZ = 1.0, TOP_Y = 0.12, SLAB = 1.2, APRON = 1.75, APRON_IN = 0.45, PED_IN = 4.6, FLOOR_Y = -8.5;
@@ -108,14 +108,14 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
   renderer.domElement.tabIndex = -1;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x040a18, 40, 110);
+  scene.fog = new THREE.Fog(0x140e08, 40, 110);
   const camera = new THREE.PerspectiveCamera(opts.phone ? 40 : 34, 1, 0.1, 300);
   camera.position.set(0, 24, 40);
 
   /* ---------- light: a low cool moonlight, a warm key from the west, a blue rim ---------- */
-  scene.add(new THREE.HemisphereLight(0x9cb8e8, 0x03060f, 0.9));
-  const key = new THREE.DirectionalLight(0xdfe8ff, 2.2); key.position.set(-14, 9, 6); scene.add(key);   // low sun angle: the relief reads
-  const rim = new THREE.DirectionalLight(0x3f8cff, 1.1); rim.position.set(12, 6, -14); scene.add(rim);
+  scene.add(new THREE.HemisphereLight(0xd9c0ab, 0x0d0905, 0.9));
+  const key = new THREE.DirectionalLight(0xf8eee6, 2.2); key.position.set(-14, 9, 6); scene.add(key);   // low sun angle: the relief reads
+  const rim = new THREE.DirectionalLight(0xd99b65, 1.1); rim.position.set(12, 6, -14); scene.add(rim);
   const glow = new THREE.PointLight(0xd9b45f, 0, 7, 1.6); scene.add(glow);
 
   /* ---------- the table: the map is its top, inside a bevelled bezel; an apron, a pedestal, a glow on the floor ---------- */
@@ -130,13 +130,13 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
   const table = new THREE.Group(); scene.add(table);
   let envTex: THREE.Texture | null = null;
   {
-    const water = new THREE.Mesh(new THREE.PlaneGeometry(TW, TD), new THREE.MeshStandardMaterial({ color: COL.water, roughness: 0.32, metalness: 0.6, emissive: new THREE.Color("#04142c"), emissiveIntensity: 0.6 }));
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(TW, TD), new THREE.MeshStandardMaterial({ color: COL.water, roughness: 0.32, metalness: 0.6, emissive: new THREE.Color("#23170d"), emissiveIntensity: 0.6 }));
     water.rotation.x = -Math.PI / 2; water.position.set(TCX, -0.01, TCZ); table.add(water);
     // brushed dark metal with soft reflections of a room (an environment map on the table only, not on the map)
     const pm = new THREE.PMREMGenerator(renderer), env = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose();
     envTex = env;
-    const metal = new THREE.MeshStandardMaterial({ color: 0x18243a, roughness: 0.32, metalness: 0.9, envMap: env, envMapIntensity: 0.55 });
-    const dark = new THREE.MeshStandardMaterial({ color: 0x0a1222, roughness: 0.5, metalness: 0.8, envMap: env, envMapIntensity: 0.32 });
+    const metal = new THREE.MeshStandardMaterial({ color: 0x37281b, roughness: 0.32, metalness: 0.9, envMap: env, envMapIntensity: 0.55 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x20150c, roughness: 0.5, metalness: 0.8, envMap: env, envMapIntensity: 0.32 });
     const extrude = (sh: THREE.Shape, depth: number, yTop: number, bevel: number, mat: THREE.Material) => {
       const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments: 6 });
       g.rotateX(-Math.PI / 2); g.translate(0, yTop - depth - bevel, 0);
@@ -163,20 +163,20 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
     {
       const c = document.createElement("canvas"); c.width = 512; c.height = 64;
       const g = c.getContext("2d")!, gr = g.createLinearGradient(0, 0, 0, 64);
-      gr.addColorStop(0, "rgba(60,120,200,.34)"); gr.addColorStop(0.45, "rgba(20,50,100,.12)"); gr.addColorStop(1, "rgba(10,25,60,.05)");
+      gr.addColorStop(0, "rgba(174,127,86,.34)"); gr.addColorStop(0.45, "rgba(86,58,34,.12)"); gr.addColorStop(1, "rgba(50,34,20,.05)");
       g.fillStyle = gr; g.fillRect(0, 0, 512, 64);
-      g.fillStyle = "rgba(120,200,255,.07)"; for (let y = 6; y < 58; y += 6) g.fillRect(0, y, 512, 1);
-      const hz = g.createLinearGradient(0, 0, 512, 0); hz.addColorStop(0, "rgba(95,224,255,0)"); hz.addColorStop(0.5, "rgba(95,224,255,.9)"); hz.addColorStop(1, "rgba(95,224,255,0)");
+      g.fillStyle = "rgba(228,185,147,.07)"; for (let y = 6; y < 58; y += 6) g.fillRect(0, y, 512, 1);
+      const hz = g.createLinearGradient(0, 0, 512, 0); hz.addColorStop(0, "rgba(223,172,127,0)"); hz.addColorStop(0.5, "rgba(223,172,127,.9)"); hz.addColorStop(1, "rgba(223,172,127,0)");
       g.fillStyle = hz; g.fillRect(0, 60, 512, 2);
       const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
       const aw = ox1 - ox0 - APRON_IN * 2 - 1.6, face = new THREE.Mesh(new THREE.PlaneGeometry(aw, APRON * 0.86), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false }));
       face.position.set(TCX, TOP_Y - SLAB - APRON * 0.48, oz1 - APRON_IN + 0.02); table.add(face);
     }
     // the floor: dark, with the table's glow round its foot and a faint ring
-    const fl = new THREE.Mesh(new THREE.PlaneGeometry(TW * 3.2, TD * 3.2), new THREE.MeshBasicMaterial({ map: glowTexture([[0, "rgba(60,170,255,.55)"], [0.28, "rgba(30,90,180,.22)"], [0.6, "rgba(10,30,70,.08)"], [1, "rgba(0,0,0,0)"]]), transparent: true, depthWrite: false, toneMapped: false }));
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(TW * 3.2, TD * 3.2), new THREE.MeshBasicMaterial({ map: glowTexture([[0, "rgba(216,154,99,.55)"], [0.28, "rgba(150,102,60,.22)"], [0.6, "rgba(58,39,22,.08)"], [1, "rgba(0,0,0,0)"]]), transparent: true, depthWrite: false, toneMapped: false }));
     fl.rotation.x = -Math.PI / 2; fl.position.set(TCX, FLOOR_Y, TCZ); table.add(fl);
     // the room behind him: a deep blue glow, so his figure stands out of the dark
-    const halo = new THREE.Mesh(new THREE.PlaneGeometry(TW * 1.5, TW * 0.9), new THREE.MeshBasicMaterial({ map: glowTexture([[0, "rgba(40,110,200,.42)"], [0.45, "rgba(20,55,120,.16)"], [1, "rgba(0,0,0,0)"]]), transparent: true, depthWrite: false, toneMapped: false, fog: false }));
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(TW * 1.5, TW * 0.9), new THREE.MeshBasicMaterial({ map: glowTexture([[0, "rgba(168,117,72,.42)"], [0.45, "rgba(100,68,40,.16)"], [1, "rgba(0,0,0,0)"]]), transparent: true, depthWrite: false, toneMapped: false, fog: false }));
     halo.position.set(TCX, 2.5, oz0 - Z_BACK - 9); table.add(halo);
   }
   // the map's grid, on the table only
@@ -184,7 +184,7 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
   for (let lo = 35; lo < TABLE[2]; lo += 2.5) { const a = project(lo, TABLE[1]), b = project(lo, TABLE[3]); grid.push(a[0], 0, a[1], b[0], 0, b[1]); }
   for (let la = 15; la < TABLE[3]; la += 2.5) { const a = project(TABLE[0], la), b = project(TABLE[2], la); grid.push(a[0], 0, a[1], b[0], 0, b[1]); }
   const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.Float32BufferAttribute(grid, 3));
-  scene.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x2c8fc0, transparent: true, opacity: 0.14 })));
+  scene.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0xa2734a, transparent: true, opacity: 0.14 })));
 
   /* ---------- Zayed, behind the far edge, at the table's centre ---------- */
   const HOME_X = TCX;
@@ -258,7 +258,7 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
     countries.push({ code: meta.code, mesh, top, side, edges, edgeMat, lift: 0, liftTo: 0, label, labelPos: new THREE.Vector3(lx, GCC_DEPTH + 0.25, lz), box: g.boundingBox!.clone() });
   }
   const ce = new THREE.BufferGeometry(); ce.setAttribute("position", new THREE.Float32BufferAttribute(ctxEdge, 3));
-  scene.add(new THREE.LineSegments(ce, new THREE.LineBasicMaterial({ color: 0x55708f, transparent: true, opacity: 0.3, clippingPlanes: clip })));
+  scene.add(new THREE.LineSegments(ce, new THREE.LineBasicMaterial({ color: 0x9a6f4a, transparent: true, opacity: 0.3, clippingPlanes: clip })));
   const surf = (c?: CountryObj) => GCC_DEPTH + BEVEL * 2 + (c ? c.lift : 0);
 
   /* ---------- the six capitals as one network (arcs flow while the scene is idle) ---------- */
@@ -385,7 +385,7 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
       c.top.emissiveIntensity = texReady ? (sel ? 1.15 : hov ? 1.3 : 1.0) : sel ? 0.12 : 0;
       c.edgeMat.color.copy(sel ? (eco === "made" ? COL.gold2 : COL.blue2) : hov ? COL.gold2 : COL.gold).multiplyScalar(sel ? 1.45 : 1.35);
       c.edgeMat.linewidth = sel ? 2.6 : hov ? 2 : 1.4;
-      c.side.emissive.set(sel ? (eco === "tenders" ? "#1a4f99" : "#8a6420") : "#3a2a0a");
+      c.side.emissive.set(sel ? (eco === "tenders" ? "#805733" : "#8a6420") : "#3a2a0a");
       c.liftTo = sel ? 0.34 : hov ? 0.07 : 0;
     }
     ctxTop.emissiveIntensity = texReady ? 0.16 : 0;
@@ -447,7 +447,7 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
     const h = fit(homePts(), opts.phone ? EL_PHONE : EL_HOME, 0);
     homeDist = h.dist;
     controls.maxDistance = homeDist * 1.4;
-    scene.fog = new THREE.Fog(0x040a18, homeDist * 1.05, homeDist * 2.6);
+    scene.fog = new THREE.Fog(0x140e08, homeDist * 1.05, homeDist * 2.6);
     if (!code) return h;
     // the country and Zayed where he will stand, from a little higher and turned a little toward the country; never closer than
     // about two thirds of the home shot (a gentle move, not a flight away from him)

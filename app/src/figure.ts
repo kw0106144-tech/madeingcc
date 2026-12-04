@@ -67,7 +67,7 @@ export function createFigure(fig: HTMLElement, o: { reducedMotion: boolean; auto
       const b = document.createElement("canvas"); b.width = w; b.height = h * 2;
       bx = b.getContext("2d", { willReadFrequently: true }); out = cx!.createImageData(w, h);
       const p = document.createElement("canvas"); p.width = 2; p.height = 3;
-      const px = p.getContext("2d")!; px.fillStyle = "rgba(120, 230, 255, .16)"; px.fillRect(0, 0, 2, 1);
+      const px = p.getContext("2d")!; px.fillStyle = "rgba(228, 185, 147, .16)"; px.fillRect(0, 0, 2, 1);
       scan = cx!.createPattern(p, "repeat");
     }
     if (!cx || !bx || !out) return false;
@@ -83,7 +83,7 @@ export function createFigure(fig: HTMLElement, o: { reducedMotion: boolean; auto
     const k = (performance.now() % 9000) / 9000;   // the sweep: a band of light down his figure, once every 9 s
     if (k < 0.4) {
       const y = (k / 0.4) * h * 1.4 - h * 0.2, g = cx.createLinearGradient(0, y - h * 0.12, 0, y + h * 0.12);
-      g.addColorStop(0, "rgba(170, 240, 255, 0)"); g.addColorStop(0.5, "rgba(200, 248, 255, .22)"); g.addColorStop(1, "rgba(170, 240, 255, 0)");
+      g.addColorStop(0, "rgba(236, 211, 189, 0)"); g.addColorStop(0.5, "rgba(243, 226, 212, .22)"); g.addColorStop(1, "rgba(236, 211, 189, 0)");
       cx.fillStyle = g; cx.fillRect(0, y - h * 0.12, w, h * 0.24);
     }
     cx.globalCompositeOperation = "source-over";
