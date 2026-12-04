@@ -32,7 +32,7 @@ const text = (html) => html.replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, "
 
 // ---------- the registry pages ----------
 const seenTitle = new Map(), seenDesc = new Map();
-const OUT_HOSTS = new Set(LIVE.map((c) => new URL(c.url).host).concat(["gcctendersgate.org"]));
+const OUT_HOSTS = new Set(LIVE.map((c) => new URL(c.url).host).concat(["gcctendersgate.org", "gccstat.org"]));
 const REGISTER = new Set(LIVE.map((c) => snap.countries[c.code].links.register));
 const pagesHtml = [];
 for (const p of reg) for (const lang of ["ar", "en"]) {

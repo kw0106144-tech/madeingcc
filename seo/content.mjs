@@ -60,6 +60,42 @@ export function homeSummary(reg, snap, lang) {
 // visually hidden until a keyboard user tabs into it (then it shows as a panel): the room's look does not change
 export const HOME_SUMMARY_CSS = `<style>.mig-seo{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:normal;border:0}.mig-seo:focus-within{position:fixed!important;z-index:200;inset:auto 12px 12px 12px;width:auto;height:auto;max-height:70vh;overflow:auto;margin:0;padding:16px 20px;clip:auto;clip-path:none;background:rgba(14,9,5,.96);color:#f7ede5;border:1px solid rgba(217,163,94,.6);border-radius:12px;font-size:15px;line-height:1.6}.mig-seo a{color:#f1e1d2}.mig-seo h1,.mig-seo h2{font-size:17px;color:#d9a35e;margin:8px 0}</style>`;
 
+// ============================== the GCC industry in figures (About page) ==============================
+// Official figures only, each with its source (researched 2026-12-04 on gccstat.org): GCC-Stat Weekly Bulletin No. 343
+// (6 Oct 2026, data to the end of July 2026), «آفاق الأداء الاقتصادي لمجلس التعاون 2025» and the GCC-Stat release of 9 Nov 2026.
+const STAT_SRC = {
+  b343: ["https://gccstat.org/publications/download/1921", "المركز الإحصائي لدول مجلس التعاون (GCC-Stat)، النشرة الأسبوعية رقم 343 «الصناعة في دول مجلس التعاون»، 6 أكتوبر 2026 (البيانات حتى نهاية يوليو 2026)", "GCC-Stat (the GCC Statistical Center), Weekly Bulletin No. 343 “Industry in the GCC countries”, 6 October 2026 (data to the end of July 2026)"],
+  outlook: ["https://gccstat.org/publications/download/1920", "المركز الإحصائي لدول مجلس التعاون، «آفاق الأداء الاقتصادي لمجلس التعاون 2025»", "GCC-Stat, “GCC Economic Performance Outlook 2025”"],
+  news: ["https://gccstat.org/news/1196", "المركز الإحصائي لدول مجلس التعاون، بيان 9 نوفمبر 2026 عن أداء اقتصاد المجلس في 2025", "GCC-Stat, release of 9 November 2026 on the GCC economy in 2025"],
+};
+const GCC_FACTORIES = [["SA", 9904], ["AE", 7330], ["OM", 1932], ["QA", 1015], ["BH", 927], ["KW", 856]];
+function gccNumbers(ctx) {
+  const { reg, snap, lang } = ctx, a = AR(lang);
+  const tile = (v, ar, en, src) => `<div class="stat"><b${a ? "" : ' class="ltr"'}>${v}</b><span>${esc(a ? ar : en)}<sup><a href="#src-${src}">${Object.keys(STAT_SRC).indexOf(src) + 1}</a></sup></span></div>`;
+  const tiles = [
+    tile(a ? "نحو 22,000" : "≈ 22,000", "مصنع في دول مجلس التعاون (حتى يوليو 2026)", "factories in the GCC countries (to July 2026)", "b343"),
+    tile(a ? "425.9 مليار دولار" : "$425.9 bn", "استثمارات صناعية (2026)", "industrial investment (2026)", "b343"),
+    tile(a ? "أكثر من 1.7 مليون" : "1.7 m+", "عامل في المصانع الخليجية", "workers in GCC factories", "b343"),
+    tile("13.0%", "مساهمة الصناعات التحويلية في الناتج المحلي (2025)", "manufacturing's share of GDP (2025)", "b343"),
+    tile(a ? "217.7 مليار دولار" : "$217.7 bn", "القيمة المضافة للصناعات التحويلية (2025)", "manufacturing value added (2025)", "outlook"),
+    tile("4.6%", "النمو الحقيقي للصناعات التحويلية (2025)", "real growth of manufacturing (2025)", "news"),
+    tile(a ? "177.4 مليار دولار" : "$177.4 bn", "التجارة السلعية البينية الخليجية (2025، بنمو 21.5%)", "intra-GCC merchandise exports (2025, +21.5%)", "news"),
+    tile(a ? "263.1 مليار دولار" : "$263.1 bn", "صادرات سلعية غير نفطية إلى العالم (2025)", "non-oil merchandise exports to the world (2025)", "outlook"),
+  ].join("");
+  const max = GCC_FACTORIES[0][1];
+  const rows = GCC_FACTORIES.map(([code, n]) => { const c = byCode(code); return `<tr><td>${cLink(reg, c, lang, esc(L(c.name, lang)))}</td><td class="num">${num(n)}</td><td aria-hidden="true"><span class="bar" style="width:${Math.max(4, Math.round(n / max * 100))}%"></span></td></tr>`; }).join("");
+  const total = LIVE.reduce((s, c) => s + snap.countries[c.code].counts.factories, 0);
+  const prods = LIVE.reduce((s, c) => s + (snap.countries[c.code].counts.products || 0), 0);
+  const srcs = Object.entries(STAT_SRC).map(([k, [u, ar, en]], i) => `<li id="src-${k}">${i + 1}. <a href="${u}" target="_blank" rel="noopener">${esc(a ? ar : en)}</a></li>`).join("");
+  return `<h2>${a ? "الصناعة الخليجية بالأرقام" : "Gulf industry in figures"}</h2>
+<p>${a ? "أرقام رسمية منشورة عن الصناعة في دول مجلس التعاون الست، كل رقم بمصدره وتاريخه." : "Published official figures on industry in the six GCC countries, each with its source and date."}</p>
+<div class="stats gn">${tiles}</div>
+<h3>${a ? "عدد المصانع في كل دولة (2026، حتى نهاية يوليو)" : "Factories per country (2026, to the end of July)"}<sup><a href="#src-b343">1</a></sup></h3>
+<div class="tbl"><table class="bars"><thead><tr><th>${a ? "الدولة" : "Country"}</th><th>${a ? "المصانع" : "Factories"}</th><th aria-hidden="true"></th></tr></thead><tbody>${rows}</tbody></table></div>
+<p>${a ? `وفي أدلة المنصات الوطنية الخمس العاملة اليوم ${num(total)} مصنعاً وشركة${prods ? ` و${num(prods)} منتجاً` : ""}، لقطة ${date(snap)} من بيانات المنصات نفسها.` : `The directories of the five national platforms live today hold ${num(total)} factories and companies${prods ? ` and ${num(prods)} products` : ""}, snapshot of ${date(snap)}, from the platforms' own data.`}</p>
+<ol class="srcs">${srcs}</ol>`;
+}
+
 // ============================== pages ==============================
 export const BODIES = {
   about(ctx) {
@@ -80,6 +116,7 @@ ${A.who.map((x) => `<p>${T(x)}</p>`).join("\n")}
 ${map}
 <div class="grid">${A.six.map(card).join("")}</div>
 <p>${T(A.sixAfter)}</p>
+${gccNumbers(ctx)}
 <div class="grid"><div class="card"><h2>${T(A.visionH)}</h2><p>${T(A.vision)}</p></div><div class="card"><h2>${T(A.missionH)}</h2><p>${T(A.mission)}</p></div></div>
 <h2>${T(A.goalsH)}</h2>
 <ol class="list">${A.goals.map(([hA, dA, hE, dE]) => `<li><strong>${esc(a ? hA : hE)}:</strong> ${esc(a ? dA : dE)}</li>`).join("")}</ol>
@@ -215,7 +252,7 @@ ${LIVE.map((c) => { const S = snap.countries[c.code]; return `<h2>${a ? `الق�
 <div class="tbl"><table><thead><tr><th>${a ? "الدولة" : "Country"}</th><th>${a ? "المشروعات" : "Projects"}</th><th>${a ? "المدن والمناطق الصناعية والحرة" : "Industrial cities & zones"}</th></tr></thead><tbody>${LIVE.map((c) => { const S = snap.countries[c.code]; return `<tr><td>${cLink(reg, c, lang)}</td><td>${out(S.links.projects, num(S.counts.projects), { track: "platform_click", country: c.code })}</td><td>${num(S.counts.zones)}<br><span class="note">${zoneSummary(S, lang)}</span></td></tr>`; }).join("")}</tbody></table></div>
 ${LIVE.map((c) => { const S = snap.countries[c.code]; const z = (S.zones || []).slice(0, 6).map((x) => esc(a ? x.name_ar : (x.name_en || x.name_ar))).join(a ? "، " : ", "); return `<h2>${a ? `فرص الأعمال والمناطق الصناعية ${esc(c.inName[0])}` : `Business opportunities and industrial zones ${esc(c.inName[1])}`}</h2><p>${a ? `من المدن والمناطق التي ترصدها ${esc(c.platform[0])}: ${z}.` : `Among the cities and zones ${esc(c.platform[1])} lists: ${z}.`}</p><p class="note">${srcLine(S, c, lang)}</p>`; }).join("\n")}
 <h2>${a ? "ملاحظة للمستثمرين" : "A note for investors"}</h2>
-<p>${a ? "تفاصيل المشروعات والمشتريات والترسيات للأعضاء فقط. المنصات لا تقدّم استشارة استثمارية ولا تَعِد بعائد أو عقد؛ هي نافذة على المعلومات والفرص المنشورة ومدخل للتواصل." : "Project, procurement and award details are for members only. The platforms give no investment advice and promise no return or contract; they are a window on published information and opportunities and a way to connect."} <a href="${P(reg, "membership", lang)}">${a ? "العضوية" : "Membership"}</a> · <a href="${P(reg, "countries", lang)}">${a ? "دول الخليج" : "GCC countries"}</a></p>`;
+<p>${a ? "تفاصيل المشروعات والمشتريات والترسيات للأعضاء فقط. المنصات نافذة على المعلومات والفرص المنشورة ومدخل للتواصل." : "Project, procurement and award details are for members only. The platforms are a window on published information and opportunities and a way to connect."} <a href="${P(reg, "membership", lang)}">${a ? "العضوية" : "Membership"}</a> · <a href="${P(reg, "countries", lang)}">${a ? "دول الخليج" : "GCC countries"}</a></p>`;
   },
 
   membership(ctx) {

@@ -44,6 +44,7 @@ export function gccMap({ href, name, soon, label }) {
   return `<figure class="gccmap"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group" aria-label="${label}">${shapes}<g class="m-l" aria-hidden="true">${names}</g></svg><figcaption>${label}</figcaption></figure>`;
 }
 
-export const MAP_CSS = `.gccmap{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.gccmap svg{display:block;width:100%;height:auto}.card h2{margin-top:0}.gccmap figcaption{font-size:14px;color:var(--ink3);margin-top:6px;text-align:center}
+export const MAP_CSS = `.gccmap{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.gccmap svg{display:block;width:100%;height:auto}.card h2{margin-top:0}
+.bars td:last-child{width:45%}.bars .bar{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,#d9a35e,#b8742f)}.srcs{list-style:none;padding:0;font-size:13.5px;color:var(--ink2)}.srcs li{margin:4px 0}.gn .stat b{font-size:23px}.stat sup a{font-size:11px;margin-inline-start:3px}.gccmap figcaption{font-size:14px;color:var(--ink3);margin-top:6px;text-align:center}
 .m-c path{fill:rgba(217,163,94,.30);stroke:var(--gold);stroke-width:1.2;stroke-linejoin:round;transition:fill .2s}.m-c:hover path,.m-c:focus path{fill:rgba(217,163,94,.6)}.m-soon path{fill:rgba(217,163,94,.12);stroke-dasharray:3 2}
 .m-l text{fill:currentColor;font-size:22px;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:var(--room1);stroke-width:4px}.m-l line{stroke:var(--gold);stroke-width:1}.m-l circle{fill:var(--gold)}`;
