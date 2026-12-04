@@ -1,0 +1,15 @@
+/* Made in GCC — content protection (security/guard.js). No text is hidden from the HTML: selection and dragging only. */
+html,body{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *,[data-allow-copy],[data-allow-copy] *{-webkit-user-select:text;-moz-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,video,svg,a{-webkit-user-drag:none}
+.mig-guard-toast{position:fixed;left:50%;bottom:24px;z-index:2147483647;max-width:calc(100vw - 32px);box-sizing:border-box;padding:10px 16px;border-radius:12px;
+  background:rgba(20,13,8,.92);color:#f4e7c8;border:1px solid rgba(212,175,55,.55);font:500 14px/1.5 Tajawal,system-ui,sans-serif;text-align:center;
+  box-shadow:0 8px 28px rgba(0,0,0,.35);pointer-events:none;opacity:0;transform:translate(-50%,12px);transition:opacity .2s,transform .2s}
+.mig-guard-toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.mig-guard-toast{transition:none}}
+@media print{
+  html body *{display:none!important}
+  html body{background:#fff!important}
+  html body::before{display:block!important;content:"المحتوى محمي — حقوق النشر محفوظة لمنصة صنع في الخليج · Protected content — © Made in GCC · www.madeingcc.org";
+    padding:40px;font:600 16px/1.8 Tajawal,Arial,sans-serif;color:#000;text-align:center}
+}

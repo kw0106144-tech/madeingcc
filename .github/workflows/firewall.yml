@@ -1,0 +1,45 @@
+name: firewall
+
+# Cloudflare firewall of www.madeingcc.org (deploy/firewall.py; owner 2026-12-04 «متنساش تعمل ال firewall لصنع في الخليج»):
+# "check" reads only, "apply" sets the layers, "remove" takes our MGC- rules away, "lint" checks the rule set offline.
+# A change of the rules reaches the zone right after it is merged (main only: the token is given to main alone); weekly
+# (Monday 03:41 UTC) "apply" runs again so the rules stay as written here.
+# Needs CLOUDFLARE_API_TOKEN with Zone WAF + Zone Settings edit on madeingcc.org (and Account Filter Lists read); without those
+# permissions the run says so and changes nothing (docs/security/FIREWALL.md has the same rules to paste in the dashboard).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check (read only), apply, remove or lint (offline)"
+        type: choice
+        options: [check, apply, remove, lint]
+        default: check
+  schedule:
+    - cron: "41 3 * * 1"
+  push:
+    branches: [main]
+    paths: [deploy/firewall.py, .github/workflows/firewall.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firewall
+  cancel-in-progress: false
+
+jobs:
+  firewall:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint (offline)
+        env:
+          MODE: lint
+        run: python3 deploy/firewall.py
+      - name: Firewall
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ github.ref == 'refs/heads/main' && secrets.CLOUDFLARE_API_TOKEN || '' }}
+          CLOUDFLARE_ACCOUNT_ID: 88c77c2b7595dd0ce510270175f69143
+          MODE: ${{ (github.event_name == 'schedule' || github.event_name == 'push') && 'apply' || inputs.mode }}
+        run: python3 deploy/firewall.py

@@ -15,10 +15,19 @@ export const RATE = { max: 5, windowMs: 10 * 60 * 1000 };   // per IP and per is
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// the site's security headers (security/_headers covers the static files; Pages does not apply that file to Functions)
+export const SECURITY = {
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "strict-transport-security": "max-age=31536000",
+};
+
 function json(status, body, extra = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", ...extra },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...SECURITY, ...extra },
   });
 }
 
@@ -39,6 +48,21 @@ export function originAllowed(origin, env = {}) {
   return host.endsWith(`.${project}.pages.dev`) && /^[a-z0-9-]+$/.test(pre);    // one label: a deployment or branch preview
 }
 
+/* a request a browser sent from another website: Sec-Fetch-Site cross-site, or an Origin / Referer that is not the site's own */
+export function foreign(request, env = {}) {
+  const h = request.headers;
+  if ((h.get("sec-fetch-site") || "").toLowerCase() === "cross-site") return true;
+  const origin = h.get("origin");
+  if (origin && !originAllowed(origin, env)) return true;
+  const ref = h.get("referer");
+  if (ref) {
+    let o = "";
+    try { o = new URL(ref).origin; } catch { return true; }
+    if (!originAllowed(o, env)) return true;
+  }
+  return false;
+}
+
 export function createZayed({ now = () => Date.now(), fetchImpl } = {}) {
   const hits = new Map();   // ip -> timestamps (ms) inside the window
 
@@ -51,8 +75,10 @@ export function createZayed({ now = () => Date.now(), fetchImpl } = {}) {
     return 0;
   }
 
-  // GET: is the live call available? (no token is made, Anam is not called)
-  function get({ env = {} }) {
+  // GET: is the live call available? (no token is made, Anam is not called). Scripts on other websites are refused; a request
+  // without any browser header (the deploy's smoke test) still gets its answer.
+  function get({ request, env = {} }) {
+    if (request && foreign(request, env)) return json(403, { code: "origin_refused" });
     if (!env.ANAM_API_KEY) return json(503, { code: "zayed_off" });
     return json(200, { live: true });
   }
@@ -61,7 +87,7 @@ export function createZayed({ now = () => Date.now(), fetchImpl } = {}) {
   async function post({ request, env = {} }) {
     if (!env.ANAM_API_KEY) return json(503, { code: "zayed_off" });
     const origin = request.headers.get("origin");
-    if (!originAllowed(origin, env)) return json(403, { code: "origin_refused" });
+    if (!originAllowed(origin, env) || foreign(request, env)) return json(403, { code: "origin_refused" });
     const ip = request.headers.get("cf-connecting-ip") || "unknown";
     const wait = limited(ip);
     if (wait) return json(429, { code: "rate_limited" }, { "retry-after": String(wait) });
