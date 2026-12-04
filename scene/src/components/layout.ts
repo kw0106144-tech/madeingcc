@@ -17,3 +17,9 @@ export const zayedPresent = (phone: boolean): [number, number, number] | undefin
   const o = typeof window !== "undefined" ? (window as unknown as { __tune?: Record<string, [number, number, number]> }).__tune?.presentP : undefined;
   return o ?? ZAYED_PRESENT_PHONE;
 };
+// his size: drawn larger than life on a phone, where he stands behind the table far from the camera (the owner, 2026-12-04:
+// «خلي حجمه كبير»), a little larger on a desktop; checks only (?shot): window.__tune.zscaleP|zscaleL
+export const zayedScale = (phone: boolean): number => {
+  const o = typeof window !== "undefined" ? (window as unknown as { __tune?: Record<string, number> }).__tune?.[phone ? "zscaleP" : "zscaleL"] : undefined;
+  return o ?? (phone ? 1.25 : 1.12);
+};

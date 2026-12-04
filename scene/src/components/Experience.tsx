@@ -24,7 +24,7 @@ import { HoloScreens, screenPlace } from "./HoloScreen";
 import { ZayedCharacter, type ZayedApi } from "./ZayedCharacter";
 import { CameraRig } from "./CameraRig";
 import { Effects } from "./Effects";
-import { zayedPos, zayedPresent } from "./layout";
+import { zayedPos, zayedPresent, zayedScale } from "./layout";
 import { Fallback } from "./Fallback";
 import { closeLive, endCall, mockLive, openLive, probe, sayText, start as startLive, toggleMic, useLive } from "./LiveCall";
 
@@ -61,7 +61,7 @@ function Scene({ geo, data, zayed, phone, reducedMotion }: { geo: Geo; data: Sce
       <HoloTable phone={phone} />
       <GccMap geo={geo} data={data} />
       <HoloScreens data={data} />
-      <ZayedCharacter ref={zayed} position={zayedPos(phone)} presentAt={zayedPresent(phone)} baseYaw={phone ? -0.15 : -0.35} reducedMotion={reducedMotion} />
+      <ZayedCharacter ref={zayed} position={zayedPos(phone)} presentAt={zayedPresent(phone)} scale={zayedScale(phone)} baseYaw={phone ? -0.15 : -0.35} reducedMotion={reducedMotion} />
       <CameraRig reducedMotion={reducedMotion} />
       <Effects strength={phone ? 0.5 : 0.62} />
       <Ready />

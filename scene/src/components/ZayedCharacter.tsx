@@ -53,14 +53,15 @@ void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(p
 // shows the clip's colours. The bloom (Effects) takes only what is brighter than 1.0 (luma): his values are kept under BLOOM_SAFE
 // (only the brightest folds of his white kandura are a touch darker, about 0.88 instead of 0.94 in sRGB), so he never glows.
 const FRAG = /* glsl */ `
-#define BLOOM_SAFE 0.93
+#define BLOOM_SAFE 0.975
 uniform sampler2D uIdle; uniform sampler2D uTalk; uniform sampler2D uStill;
-uniform float uMix, uStillMix, uAlpha, uSharp, uToneExp;
+uniform float uMix, uStillMix, uAlpha, uSharp, uToneExp, uBias;
 uniform mat3 uAcesInInv, uAcesOutInv; uniform vec2 uTexel;
 varying vec2 vUv;
 vec4 figTex(sampler2D t, vec2 uv) {
   float x = clamp(uv.x, 0.004, 0.996) * 0.5;
-  return vec4(texture2D(t, vec2(x, uv.y)).rgb, texture2D(t, vec2(x + 0.5, uv.y)).r);
+  // a sharper mip than the default (he is often drawn much smaller than the clip): crisp, not blurred
+  return vec4(texture2D(t, vec2(x, uv.y), uBias).rgb, texture2D(t, vec2(x + 0.5, uv.y), uBias).r);
 }
 vec4 figure(vec2 uv) {
   vec4 a = figTex(uIdle, uv);
@@ -88,6 +89,12 @@ void main(){
   vec2 dx = vec2(uTexel.x, 0.0), dy = vec2(0.0, uTexel.y);
   vec4 nb = figure(vUv + dx) + figure(vUv - dx) + figure(vUv + dy) + figure(vUv - dy);
   if (nb.a > 3.6) c.rgb = clamp(c.rgb + (c.rgb * 4.0 - nb.rgb) * uSharp, 0.0, 1.0);
+  // clearer, not washed out (the owner, 2026-12-04): a little more contrast and colour, in gamma space, as in his Anam picture
+  vec3 g = sqrt(c.rgb);
+  g = clamp((g - 0.5) * 1.1 + 0.5 + 0.012, 0.0, 1.0);
+  float gl = dot(g, vec3(0.299, 0.587, 0.114));
+  g = clamp(mix(vec3(gl), g, 1.08), 0.0, 1.0);
+  c.rgb = g * g;
   gl_FragColor = vec4(unAces(c.rgb), c.a * uAlpha);
 }`;
 
@@ -113,7 +120,7 @@ function makeVideo(src: string, loop: boolean): HTMLVideoElement {
 function videoTex(v: HTMLVideoElement) {
   const t = new THREE.VideoTexture(v);
   // mipmaps: the figure is drawn far smaller than the clip's 1600 px, without them it shimmers
-  t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true;
+  t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8;
   return t;
 }
 
@@ -144,11 +151,11 @@ void main(){
   gl_FragColor = vec4(uCol * (1.0 + spark * 1.6), (core * 0.6 + halo + spark * core * 0.9) * near * ends * uOn);
 }`;
 
-export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, number]; presentAt?: [number, number, number]; baseYaw?: number; reducedMotion: boolean }>(function ZayedCharacter({ position, presentAt, baseYaw = 0, reducedMotion }, ref) {
+export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, number]; presentAt?: [number, number, number]; baseYaw?: number; scale?: number; reducedMotion: boolean }>(function ZayedCharacter({ position, presentAt, baseYaw = 0, scale = 1, reducedMotion }, ref) {
   const grp = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
   const still = useLoader(THREE.TextureLoader, "/img/zayed-full.webp");
-  useMemo(() => { still.colorSpace = THREE.SRGBColorSpace; still.anisotropy = 4; }, [still]);
+  useMemo(() => { still.colorSpace = THREE.SRGBColorSpace; still.anisotropy = 8; }, [still]);
 
   // his idle loop, and two players for the talking clips: a clip is loaded only when it is about to be needed (the tour preloads
   // the next one into the player that is not speaking), and both players are unlocked for sound in the visitor's first gesture
@@ -163,7 +170,7 @@ export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, 
   const geo = useMemo(() => { const g = new THREE.PlaneGeometry(W, FIG_H); g.translate(0, FIG_H / 2 + FOOT, 0); return g; }, [W]);
   const uniforms = useMemo(() => ({
     uIdle: { value: vids?.idleTex ?? still }, uTalk: { value: (vids?.players[0].tex as THREE.Texture | undefined) ?? still }, uStill: { value: still },
-    uMix: { value: 0 }, uStillMix: { value: 1 }, uAlpha: { value: 0 }, uSharp: { value: 0.28 }, uToneExp: { value: 1 },
+    uMix: { value: 0 }, uStillMix: { value: 1 }, uAlpha: { value: 0 }, uSharp: { value: 0.45 }, uToneExp: { value: 1 }, uBias: { value: -0.7 },
     uAcesInInv: { value: ACES_IN_INV }, uAcesOutInv: { value: ACES_OUT_INV }, uTexel: { value: new THREE.Vector2(1 / 560, 1 / 1600) },
   }), [vids, still]);
 
@@ -305,6 +312,7 @@ export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, 
     if (Math.abs(stepWant - s.stepTo) > 0.001) { s.stepFrom = s.step; s.stepTo = stepWant; s.stepT = 0; }
     if (s.stepT < 1) { s.stepT = Math.min(1, s.stepT + dt / 0.9); const k = s.stepT < 0.5 ? 2 * s.stepT * s.stepT : 1 - Math.pow(-2 * s.stepT + 2, 2) / 2; s.step = s.stepFrom + (s.stepTo - s.stepFrom) * k; }
     g.position.set(s.px + s.step, position[1], s.pz);
+    g.scale.setScalar(scale);
     const walking = far >= 0.002 && !reducedMotion;
     const bob = reducedMotion ? 0 : Math.sin(s.stepT * Math.PI) * 0.012 + (walking ? Math.abs(Math.sin(s.walk * 6.5)) * 0.014 : 0);
     // a breath, a slight lean toward what he points at

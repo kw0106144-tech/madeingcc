@@ -37,7 +37,7 @@ export const SCREEN: Record<"full" | "simple" | "fullPhone" | "simplePhone" | "l
 export interface Place { anchor: THREE.Vector3; center: THREE.Vector3; bottom: number; size: Size; full: boolean }
 
 // phone: the screens rise behind the table's back edge, above Zayed's head (he stands behind the table, beside its right corner)
-const PHONE_SCREEN_DEF = { x: 0.15, z: -1.45, bottom: 1.97 };
+const PHONE_SCREEN_DEF = { x: 0.15, z: -1.45, bottom: 2.36 };
 // checks only (?shot): window.__tune.phoneScreen overrides it while composing
 const phoneScreen = () => (typeof window !== "undefined" ? (window as unknown as { __tune?: { phoneScreen?: typeof PHONE_SCREEN_DEF } }).__tune?.phoneScreen : undefined) ?? PHONE_SCREEN_DEF;
 

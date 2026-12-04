@@ -38,8 +38,9 @@ export function shotFor(name: ShotName, aspect: number, code?: Code | null): Sho
   const sc = p.center;
   if (portrait) {
     // the screen in the upper part of the frame (its top under the country strip), Zayed standing behind the table under its right
-    // side (ZAYED_PRESENT_PHONE), the map in front of him at the bottom: from just above the table's front, a little downward
-    return { pos: new THREE.Vector3(sc.x + 0.12, 2.05, sc.z + 3.45), target: new THREE.Vector3(sc.x + 0.1, 1.62, sc.z + 0.05), fov: 50 };
+    // side (ZAYED_PRESENT_PHONE, drawn larger than life: the screen hangs above his head), the map in front of him at the bottom:
+    // from above the table's front, a little downward
+    return { pos: new THREE.Vector3(sc.x + 0.12, 2.4, sc.z + 3.65), target: new THREE.Vector3(sc.x + 0.1, 1.88, sc.z + 0.05), fov: 60 };
   }
   // the frame holds the screen's left edge and Zayed's right side
   const left = sc.x - p.size.w / 2 - 0.1, right = z[0] + 0.52, tx = (left + right) / 2;
