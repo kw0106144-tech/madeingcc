@@ -33,11 +33,33 @@ FREE_MANAGED = "efb7b8c949ac4650a09736fc376e9aee"   # Cloudflare Free Managed Ru
 FEEDS = ["https://www.spamhaus.org/drop/drop.txt", "https://feodotracker.abuse.ch/downloads/ipblocklist.txt",
          "https://rules.emergingthreats.net/blockrules/compromised-ips.txt"]
 out = []
+failed = []   # (step, result) of every apply / remove step that did not succeed: the run then ends red
 
 
 def say(s=""):
     print(s, flush=True)
     out.append(s)
+
+
+def fail(step, res):
+    failed.append((step, res))
+
+
+def _gh(v, prop=False):
+    v = str(v).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    return v.replace(":", "%3A").replace(",", "%2C") if prop else v
+
+
+def finish(rc=1):
+    """0 when every step succeeded; else one GitHub ::error:: line per failed step (shown on the run) and exit code rc"""
+    if not failed:
+        return 0
+    say("")
+    say("#### %d step(s) FAILED: the run is red" % len(failed))
+    for step, res in failed:
+        say("- %s: %s" % (step, res))
+        print("::error title=%s::%s" % (_gh("firewall " + ZONE_NAME + ": " + step, True), _gh(res)), flush=True)
+    return rc
 
 
 def cf(method, path, body=None):
@@ -202,7 +224,8 @@ def main():
     z = cf("GET", "/zones?name=" + ZONE_NAME)
     if not z.get("success") or not z.get("result"):
         say("zone not reachable: " + errs(z))
-        return 2
+        fail("read zone " + ZONE_NAME, errs(z))
+        return finish(2)
     zid = z["result"][0]["id"]
     say("### firewall of %s (mode %s)" % (ZONE_NAME, MODE))
     for s in ("always_use_https", "min_tls_version", "tls_1_3", "security_level"):
@@ -212,13 +235,14 @@ def main():
     all_lists = (lists.get("result") or []) if lists.get("success") else []
     shared = next((l for l in all_lists if l.get("name") == SHARED), None)
     lst = shared or next((l for l in all_lists if l.get("name") == LIST), None)
-    say("- IP list %s: %s" % (lst["name"] if lst else LIST, ("%d items%s" % (lst.get("num_items", 0), " (the account's list, kept current by migate-shield: used, never rewritten here)" if shared else "")) if lst else ("not created yet" if lists.get("success") else "cannot read (" + errs(lists) + ")")))
+    say("- IP list %s: %s" % (lst["name"] if lst else LIST, ("%d items%s" % (lst.get("num_items", 0), " (the account's shared list, refreshed by the weekly firewall run of madeinuaegate: used, never rewritten here)" if shared else "")) if lst else ("not created yet" if lists.get("success") else "cannot read (" + errs(lists) + ")")))
     phases = {}
     for ph in ("http_request_firewall_custom", "http_ratelimit", "http_request_firewall_managed"):
         r = entry(zid, ph)
         if isinstance(r, tuple):
             say("- %s: cannot read (%s)" % (ph, r[1]))
-            return 2
+            fail("read " + ph, r[1])
+            return finish(2)
         phases[ph] = r or []
         say("- %s: %d rule(s)%s" % (ph, len(phases[ph]), "".join("\n  · " + (x.get("description") or x.get("action", "")) for x in phases[ph])))
     if MODE == "check":
@@ -228,23 +252,35 @@ def main():
     ours = lambda r: str(r.get("description") or "").startswith("MGC-")
     if MODE == "remove":
         for ph in ("http_request_firewall_custom", "http_ratelimit"):
-            say("- %s without our rules: %s" % (ph, put_phase(zid, ph, strip_ids([r for r in phases[ph] if not ours(r)]))))
+            res = put_phase(zid, ph, strip_ids([r for r in phases[ph] if not ours(r)]))
+            say("- %s without our rules: %s" % (ph, res))
+            if res != "ok":
+                fail("remove our rules from " + ph, res)
         say("- managed ruleset and zone settings left as they are")
-        return 0
+        return finish()
     say("")
     say("#### apply")
     for s, v in (("always_use_https", "on"), ("min_tls_version", "1.2"), ("tls_1_3", "on")):
         j = cf("PATCH", "/zones/%s/settings/%s" % (zid, s), {"value": v})
-        say("- %s = %s: %s" % (s, v, "ok" if j.get("success") else "FAILED " + errs(j)))
+        res = "ok" if j.get("success") else "FAILED " + errs(j)
+        say("- %s = %s: %s" % (s, v, res))
+        if res != "ok":
+            fail("zone setting %s = %s" % (s, v), res)
+    if not lists.get("success"):
+        fail("read the account's IP lists", "FAILED " + errs(lists) + " (rule 1, the IP block list, is left out of the custom rules)")
     if not lst and lists.get("success"):
         j = cf("POST", "/accounts/%s/rules/lists" % ACCOUNT, {"name": LIST, "kind": "ip", "description": "Made in GCC: public block lists (deploy/firewall.py)"})
         lst = j.get("result") if j.get("success") else None
         say("- create list %s: %s" % (LIST, "ok" if lst else "FAILED " + errs(j)))
+        if not lst:
+            fail("create IP list " + LIST, "FAILED " + errs(j) + " (rule 1, the IP block list, is left out of the custom rules)")
     if lst and not shared:
         ips = feed_ips()
         if len(ips) >= 50:
             j = cf("PUT", "/accounts/%s/rules/lists/%s/items" % (ACCOUNT, lst["id"]), [{"ip": ip} for ip in ips])
             say("- list %s: %d entries %s" % (LIST, len(ips), "sent" if j.get("success") else "FAILED " + errs(j)))
+            if not j.get("success"):
+                fail("IP list %s entries" % LIST, "FAILED " + errs(j))
         else:
             say("- list %s: feeds gave %d entries, list kept as it is" % (LIST, len(ips)))
     rules = [dict(r, expression=r["expression"].replace("$" + LIST, "$" + lst["name"]), description=r["description"].replace(LIST, lst["name"])) for r in RULES] if lst else RULES[1:]
@@ -253,7 +289,9 @@ def main():
     say("- custom rules (%d, ours: MGC-): %s" % (len(keep) + len(rules), res))
     if res != "ok":
         fb = [dict(r, expression=r.get("fallback", r["expression"])) for r in rules]
-        say("- custom rules, the narrower fallback set: %s" % put_phase(zid, "http_request_firewall_custom", keep + strip_ids(fb)))
+        fres = put_phase(zid, "http_request_firewall_custom", keep + strip_ids(fb))
+        say("- custom rules, the narrower fallback set: %s" % fres)
+        fail("custom rules", res + " (the narrower fallback set: " + fres + ")")
     rate = strip_ids([r for r in phases["http_ratelimit"] if not ours(r)])
     if rate:
         say("- rate limiting: kept (the zone already has its own rate-limit rule)")
@@ -261,17 +299,22 @@ def main():
         res = put_phase(zid, "http_ratelimit", strip_ids([RATE]))
         say("- rate limiting: %s" % res)
         if res != "ok":
-            say("- rate limiting, the narrower fallback: %s" % put_phase(zid, "http_ratelimit", strip_ids([dict(RATE, expression=RATE["fallback"])])))
+            fres = put_phase(zid, "http_ratelimit", strip_ids([dict(RATE, expression=RATE["fallback"])]))
+            say("- rate limiting, the narrower fallback: %s" % fres)
+            fail("rate limiting", res + " (the narrower fallback: " + fres + ")")
     rs = cf("GET", "/zones/%s/rulesets" % zid)
     avail = [r for r in (rs.get("result") or []) if r.get("kind") == "managed" and r.get("phase") == "http_request_firewall_managed"]
     say("- managed rulesets this zone may run: " + (", ".join("%s (%s)" % (r.get("name"), r.get("id")) for r in avail) or "none listed"))
     free = next((r["id"] for r in avail if "free" in str(r.get("name", "")).lower()), None) or (avail[0]["id"] if len(avail) == 1 else FREE_MANAGED)
     if not any((r.get("action_parameters") or {}).get("id") == free for r in phases["http_request_firewall_managed"]):
         managed = strip_ids(phases["http_request_firewall_managed"]) + [{"action": "execute", "expression": "true", "description": "MGC-M Cloudflare Free Managed Ruleset", "action_parameters": {"id": free}}]
-        say("- managed rules: %s" % put_phase(zid, "http_request_firewall_managed", managed))
+        res = put_phase(zid, "http_request_firewall_managed", managed)
+        say("- managed rules: %s" % res)
+        if res != "ok":
+            fail("managed rules", res)
     else:
         say("- managed rules: already deployed")
-    return 0
+    return finish()
 
 
 rc = main()
