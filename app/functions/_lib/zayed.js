@@ -6,11 +6,14 @@
 // Settings (Cloudflare dashboard → Pages project → Settings → Variables and Secrets):
 //   ANAM_API_KEY      secret, set by the owner. Without it: 503 { code: "zayed_off" } and the page shows «قريباً».
 //   ZAYED_PERSONA_ID  optional; default below (the owner's persona «زايد / Zayed»).
+//   ZAYED_DICTIONARY_ID optional; the Anam pronunciation dictionary of the call (default below: «صنع في الخليج», so that
+//                     «صنع» is said «صَنْع», not «صُنع»). "off" sends none. Anam applies it to this session only; the voice is the persona's.
 //   PAGES_PROJECT     optional; the Pages project name, for its *.pages.dev origins (default "madeingcc").
 // Nothing here is logged except a status number.
 
 export const ANAM_TOKEN_URL = "https://api.anam.ai/v1/auth/session-token";
 export const DEFAULT_PERSONA = "f1d379df-763d-413f-8cb3-656b81ea4d62";
+export const DEFAULT_DICTIONARY = "f4b7d0be-9137-47bb-a917-09e56af0902a";
 export const RATE = { max: 5, windowMs: 10 * 60 * 1000 };   // per IP and per isolate (in memory: a v1 limit, not a global one)
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -63,6 +66,14 @@ export function foreign(request, env = {}) {
   return false;
 }
 
+/* the persona, plus the pronunciation dictionary (Anam: personaConfig.voiceGenerationOptions.pronunciationDictionaryId, the only
+   voice option a saved persona takes; it changes how words are said, never the voice) */
+export function tokenConfig(personaId, env = {}) {
+  const d = String(env.ZAYED_DICTIONARY_ID || "").trim();
+  if (d.toLowerCase() === "off") return { personaId };
+  return { personaId, voiceGenerationOptions: { pronunciationDictionaryId: UUID.test(d) ? d : DEFAULT_DICTIONARY } };
+}
+
 export function createZayed({ now = () => Date.now(), fetchImpl } = {}) {
   const hits = new Map();   // ip -> timestamps (ms) inside the window
 
@@ -97,7 +108,7 @@ export function createZayed({ now = () => Date.now(), fetchImpl } = {}) {
       r = await (fetchImpl || fetch)(ANAM_TOKEN_URL, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${env.ANAM_API_KEY}` },
-        body: JSON.stringify({ personaConfig: { personaId } }),
+        body: JSON.stringify({ personaConfig: tokenConfig(personaId, env) }),
         signal: AbortSignal.timeout(10000),
       });
     } catch {

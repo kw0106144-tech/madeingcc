@@ -1,7 +1,7 @@
 // node --test test/  (no network: Anam is a mocked fetch)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createZayed, originAllowed, ANAM_TOKEN_URL, DEFAULT_PERSONA, RATE } from "../functions/_lib/zayed.js";
+import { createZayed, originAllowed, ANAM_TOKEN_URL, DEFAULT_PERSONA, DEFAULT_DICTIONARY, RATE } from "../functions/_lib/zayed.js";
 import * as route from "../functions/api/zayed/session.js";
 
 const KEY = "test-key-not-real";
@@ -50,13 +50,18 @@ test("happy path: the persona id goes to Anam with the key, only the token comes
   assert.equal(calls[0].url, ANAM_TOKEN_URL);
   assert.equal(calls[0].init.method, "POST");
   assert.equal(calls[0].init.headers.authorization, `Bearer ${KEY}`);
-  assert.deepEqual(JSON.parse(calls[0].init.body), { personaConfig: { personaId: DEFAULT_PERSONA } });
+  assert.deepEqual(JSON.parse(calls[0].init.body), { personaConfig: { personaId: DEFAULT_PERSONA, voiceGenerationOptions: { pronunciationDictionaryId: DEFAULT_DICTIONARY } } });
   // a persona id from the settings, when it is a UUID
   const other = "00000000-1111-2222-3333-444444444444";
   await z.post({ request: req("https://www.madeingcc.org", "198.51.100.1"), env: { ANAM_API_KEY: KEY, ZAYED_PERSONA_ID: other } });
-  assert.deepEqual(JSON.parse(calls[1].init.body), { personaConfig: { personaId: other } });
+  assert.deepEqual(JSON.parse(calls[1].init.body), { personaConfig: { personaId: other, voiceGenerationOptions: { pronunciationDictionaryId: DEFAULT_DICTIONARY } } });
   await z.post({ request: req("https://www.madeingcc.org", "198.51.100.2"), env: { ANAM_API_KEY: KEY, ZAYED_PERSONA_ID: "not-a-uuid" } });
-  assert.deepEqual(JSON.parse(calls[2].init.body), { personaConfig: { personaId: DEFAULT_PERSONA } });
+  assert.deepEqual(JSON.parse(calls[2].init.body), { personaConfig: { personaId: DEFAULT_PERSONA, voiceGenerationOptions: { pronunciationDictionaryId: DEFAULT_DICTIONARY } } });
+  // the dictionary from the settings, or none with "off"
+  await z.post({ request: req("https://www.madeingcc.org", "198.51.100.3"), env: { ANAM_API_KEY: KEY, ZAYED_DICTIONARY_ID: other } });
+  assert.deepEqual(JSON.parse(calls[3].init.body), { personaConfig: { personaId: DEFAULT_PERSONA, voiceGenerationOptions: { pronunciationDictionaryId: other } } });
+  await z.post({ request: req("https://www.madeingcc.org", "198.51.100.4"), env: { ANAM_API_KEY: KEY, ZAYED_DICTIONARY_ID: "off" } });
+  assert.deepEqual(JSON.parse(calls[4].init.body), { personaConfig: { personaId: DEFAULT_PERSONA } });
 });
 
 test("rate limit per IP, with Retry-After, and the window slides", async () => {
