@@ -44,9 +44,113 @@ export interface ZayedApi {
 const FIG_H = 1.829, FIG_AR = 560 / 1600, FOOT = -0.021;
 const HAND_UV = new THREE.Vector2(0.15, 0.445);    // his right hand (on the table's side) in the frame, 0..1 from the bottom-left
 
+// His arms move (the owner, 2026-12-04: «عايزه يحرك ايده وهو يمشي ميبقاش صوره ثابته»). Below the collar he is his picture, so his
+// arms are moved in the picture itself: each arm is a puppet of three rigid pieces in the frame's pixels (y down, 560 x 1600),
+// upper arm round the shoulder, forearm round the elbow, hand at the wrist. A swing forward or back, seen from the front, is a
+// shortening of the piece along its own axis (the hand rises); a turn in the picture's plane takes the arm out or in. The shader
+// (ARM_GLSL) draws his body without the arms (where an arm was: his kandura's side behind it, or the room), then each arm over
+// it, every arm pixel taken from where the inverse of its pose leads in the picture. He swings them when he walks, lifts his open hand toward what he presents (the light
+// leaves it) and moves them a little while he speaks. The frame is drawn wider than the picture (PAD) so a hand can leave it.
+// joints [shoulder, elbow, wrist, fingertips] of the arm on the frame's left (his right, the table's side) and on its right
+const ARM_L = [[108, 330], [84, 590], [85, 835], [88, 966]] as const;
+const ARM_R = [[452, 330], [480, 590], [477, 835], [462, 966]] as const;
+const PAD = 0.2;                                    // the frame's extra width on each side, in frame widths
+/** one arm's pose: a = turn of the whole arm out (+) in the picture's plane, k1 = upper arm's length on screen (1 = hanging),
+ *  b = extra turn of the forearm and hand, k2 = forearm's length on screen (a lifted forearm is shorter) */
+interface ArmPose { a: number; k1: number; b: number; k2: number }
+const REST: ArmPose = { a: 0, k1: 1, b: 0, k2: 1 };
+const rot2 = (x: number, y: number, a: number): [number, number] => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+const axs2 = (x: number, y: number, ux: number, uy: number, k: number): [number, number] => { const d = (x * ux + y * uy) * (k - 1); return [x + d * ux, y + d * uy]; };
+/** where a pixel of the hand of an arm lands for a pose (the shader's forward motion, for the light from his hand) */
+function handAt(J: typeof ARM_L, m: ArmPose, side: number, px: number, py: number): [number, number] {
+  const [S, E, W] = J, a = m.a * side, b = m.b * side;
+  const l1 = Math.hypot(E[0] - S[0], E[1] - S[1]), l2 = Math.hypot(W[0] - E[0], W[1] - E[1]);
+  const e1 = axs2(E[0] - S[0], E[1] - S[1], (E[0] - S[0]) / l1, (E[1] - S[1]) / l1, m.k1), r1 = rot2(e1[0], e1[1], a);
+  const E2 = [S[0] + r1[0], S[1] + r1[1]];
+  const w1 = axs2(W[0] - E[0], W[1] - E[1], (W[0] - E[0]) / l2, (W[1] - E[1]) / l2, m.k2), r2 = rot2(w1[0], w1[1], a + b);
+  const W2 = [E2[0] + r2[0], E2[1] + r2[1]], r3 = rot2(px - W[0], py - W[1], a + b);
+  return [W2[0] + r3[0], W2[1] + r3[1]];
+}
+const v2 = (p: readonly number[]) => `vec2(${p[0].toFixed(1)}, ${p[1].toFixed(1)})`;
+// the arms' edges in the picture (measured on img/zayed-full.webp): the line between each arm and his body (the crease, then the
+// inner side of the hand), and his body's own side behind the arm (the crease, then the kandura widening behind the hand)
+const pl = (name: string, pts: number[][]) => {
+  let body = `float ${name}(float y) {\n  float x = ${pts[0][1].toFixed(1)};\n`;
+  for (let k = 1; k < pts.length; k++) body += `  x = mix(x, ${pts[k][1].toFixed(1)}, clamp((y - ${pts[k - 1][0].toFixed(1)}) / ${(pts[k][0] - pts[k - 1][0]).toFixed(1)}, 0.0, 1.0));\n`;
+  return body + "  return x;\n}\n";
+};
+const ARM_GLSL = /* glsl */ `
+uniform vec4 uArmL, uArmR;
+${pl("innerL", [[320, 114], [380, 122], [480, 128], [540, 132], [620, 119], [800, 117], [830, 126], [850, 136], [950, 134]])}
+${pl("innerR", [[320, 420], [360, 436], [440, 436], [520, 430], [600, 436], [680, 442], [760, 447], [800, 440], [830, 436], [850, 418], [950, 422]])}
+${pl("bodyL", [[320, 114], [380, 122], [480, 128], [540, 132], [620, 119], [800, 117], [960, 86]])}
+${pl("bodyR", [[320, 420], [360, 436], [440, 436], [520, 430], [600, 436], [680, 442], [760, 447], [800, 440], [960, 462]])}
+vec2 rot2(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(v.x * c - v.y * s, v.x * s + v.y * c); }
+vec2 axs2(vec2 v, vec2 u, float k) { return v + (k - 1.0) * dot(v, u) * u; }
+float segD(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h); }
+vec2 toUv(vec2 p) { return vec2(p.x / 560.0, 1.0 - p.y / 1600.0); }
+// how much a picture pixel belongs to an arm (side 1: the frame's left arm, -1: its right one)
+float inArm(vec2 q, float side) {
+  float d = side > 0.0 ? innerL(q.y) - q.x : q.x - innerR(q.y);
+  return smoothstep(-1.5, 1.5, d) * smoothstep(305.0, 360.0, q.y) * (1.0 - smoothstep(962.0, 974.0, q.y));
+}
+// where in the picture the arm pixel drawn at p comes from (the inverse of the pose), and (z) how near p is to the moved arm
+vec3 armSrc(vec2 p, vec2 S, vec2 E, vec2 W, vec2 T, vec4 m, float side) {
+  float a = m.x * side, b = m.z * side;
+  vec2 u1 = normalize(E - S), u2 = normalize(W - E);
+  vec2 E2 = S + rot2(axs2(E - S, u1, m.y), a);
+  vec2 W2 = E2 + rot2(axs2(W - E, u2, m.w), a + b);
+  vec2 T2 = W2 + rot2(T - W, a + b);
+  vec2 q1 = S + axs2(rot2(p - S, -a), u1, 1.0 / m.y);
+  vec2 q2 = E + axs2(rot2(p - E2, -(a + b)), u2, 1.0 / m.w);
+  vec2 q3 = W + rot2(p - W2, -(a + b));
+  vec2 q = mix(q1, q2, smoothstep(-30.0, 30.0, dot(q2 - E, u2)));
+  q = mix(q, q3, smoothstep(-10.0, 10.0, dot(q3 - W, u2)));
+  float d = min(segD(p, S, E2), min(segD(p, E2, W2), segD(p, W2, T2)));
+  return vec3(q, 1.0 - smoothstep(64.0, 78.0, d));
+}
+// his picture with his arms in their poses: his body (where an arm was: his kandura behind it, always at the shoulder where the
+// arm joins him, lower down only inside his body's own side, never outside his outline; else the room), then each arm over it;
+// sel = the picture coordinates that give most of the pixel (the sharpening reads round them)
+vec4 posed(vec2 uv, out vec2 sel) {
+  vec2 p = vec2(uv.x * 560.0, (1.0 - uv.y) * 1600.0);
+  float cL = inArm(p, 1.0), cR = inArm(p, -1.0);
+  vec4 here = figure(uv);
+  vec4 base = here * (1.0 - cL - cR);
+  sel = uv;
+  if (cL > 0.0) {
+    vec2 f = toUv(vec2(innerL(p.y) + 12.0, p.y));
+    base += figure(f) * cL * here.a * smoothstep(-2.5, 2.5, p.x - mix(0.0, bodyL(p.y), smoothstep(400.0, 560.0, p.y)));
+    if (cL > 0.5) sel = f;
+  }
+  if (cR > 0.0) {
+    vec2 f = toUv(vec2(innerR(p.y) - 12.0, p.y));
+    base += figure(f) * cR * here.a * smoothstep(-2.5, 2.5, mix(560.0, bodyR(p.y), smoothstep(400.0, 560.0, p.y)) - p.x);
+    if (cR > 0.5) sel = f;
+  }
+  vec4 c = base;
+  vec3 aL = armSrc(p, ${v2(ARM_L[0])}, ${v2(ARM_L[1])}, ${v2(ARM_L[2])}, ${v2(ARM_L[3])}, uArmL, 1.0);
+  float wL = aL.z * inArm(aL.xy, 1.0);
+  if (wL > 0.0) {
+    vec4 a = figure(toUv(aL.xy)); a.a *= wL;
+    float o = a.a + c.a * (1.0 - a.a);
+    c = vec4((a.rgb * a.a + c.rgb * c.a * (1.0 - a.a)) / max(o, 1e-4), o);
+    if (a.a > 0.5) sel = toUv(aL.xy);
+  }
+  vec3 aR = armSrc(p, ${v2(ARM_R[0])}, ${v2(ARM_R[1])}, ${v2(ARM_R[2])}, ${v2(ARM_R[3])}, uArmR, -1.0);
+  float wR = aR.z * inArm(aR.xy, -1.0);
+  if (wR > 0.0) {
+    vec4 a = figure(toUv(aR.xy)); a.a *= wR;
+    float o = a.a + c.a * (1.0 - a.a);
+    c = vec4((a.rgb * a.a + c.rgb * c.a * (1.0 - a.a)) / max(o, 1e-4), o);
+    if (a.a > 0.5) sel = toUv(aR.xy);
+  }
+  return c;
+}`;
+
 const VERT = /* glsl */ `
 varying vec2 vUv;
-void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+void main(){ vUv = vec2(uv.x * ${(1 + 2 * PAD).toFixed(3)} - ${PAD.toFixed(3)}, uv.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 // He is drawn as a real person, in the normal scene pass: his clip's own colours, full opacity (only the matte cuts him out), no
 // tint, rim, glow or fog. The scene's last pass applies ACES tone mapping (exposure uToneExp) to everything; for his pixels this
 // shader applies its exact inverse first (three's ACESFilmicToneMapping: input matrix, RRT+ODT fit, output matrix), so the screen
@@ -68,8 +172,11 @@ vec4 figure(vec2 uv) {
   vec4 b = figTex(uTalk, uv);
   vec4 v = mix(a, b, uMix);
   vec4 s = texture2D(uStill, uv);
-  return mix(v, s, uStillMix);
+  // nothing outside the picture (the frame is drawn wider, for his hands)
+  float inside = step(0.0, uv.x) * step(uv.x, 1.0);
+  return mix(v, s, uStillMix) * inside;
 }
+${ARM_GLSL}
 // the inverse of y = (x(x + a) - b) / (x(c x + d) + e), per channel, for 0 <= y < 1
 vec3 invFit(vec3 y) {
   vec3 A = y * 0.983729 - 1.0, B = y * 0.4329510 - 0.0245786, C = y * 0.238081 + 0.000090537;
@@ -83,11 +190,12 @@ vec3 unAces(vec3 lin) {
   return l > BLOOM_SAFE ? pre * (BLOOM_SAFE / l) : pre;
 }
 void main(){
-  vec4 c = figure(vUv);
+  vec2 wv;
+  vec4 c = posed(vUv, wv);
   if (c.a < 0.01) discard;
   // a light sharpening (the clips are H.264 at 1600 px; the room often draws him larger in its close shots)
   vec2 dx = vec2(uTexel.x, 0.0), dy = vec2(0.0, uTexel.y);
-  vec4 nb = figure(vUv + dx) + figure(vUv - dx) + figure(vUv + dy) + figure(vUv - dy);
+  vec4 nb = figure(wv + dx) + figure(wv - dx) + figure(wv + dy) + figure(wv - dy);
   if (nb.a > 3.6) c.rgb = clamp(c.rgb + (c.rgb * 4.0 - nb.rgb) * uSharp, 0.0, 1.0);
   // clearer, not washed out (the owner, 2026-12-04): a little more contrast and colour, in gamma space, as in his Anam picture
   vec3 g = sqrt(c.rgb);
@@ -101,7 +209,8 @@ void main(){
 // his depth, written before his colour (renderOrder 7.49): only where he is solid (the matte above 0.6), so a hologram drawn after
 // him and behind him (a screen's glass, a beam) is hidden by him, and nothing is drawn over him from behind; his soft edge blends
 const DEPTH_FRAG = FRAG.replace(/void main\(\)\{[\s\S]*$/, `void main(){
-  vec4 c = figure(vUv);
+  vec2 wv;
+  vec4 c = posed(vUv, wv);
   if (c.a < 0.6 || uAlpha < 0.5) discard;
   gl_FragColor = vec4(0.0);
 }`);
@@ -167,17 +276,19 @@ export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, 
     return { idle, idleTex: videoTex(idle), players, talk: players[0] };
   }, []);
   const W = FIG_H * FIG_AR;
-  const geo = useMemo(() => { const g = new THREE.PlaneGeometry(W, FIG_H); g.translate(0, FIG_H / 2 + FOOT, 0); return g; }, [W]);
+  const geo = useMemo(() => { const g = new THREE.PlaneGeometry(W * (1 + 2 * PAD), FIG_H); g.translate(0, FIG_H / 2 + FOOT, 0); return g; }, [W]);
   const uniforms = useMemo(() => ({
     uIdle: { value: vids?.idleTex ?? still }, uTalk: { value: (vids?.players[0].tex as THREE.Texture | undefined) ?? still }, uStill: { value: still },
     uMix: { value: 0 }, uStillMix: { value: 1 }, uAlpha: { value: 0 }, uSharp: { value: 0.45 }, uToneExp: { value: 1 }, uBias: { value: -0.7 },
     uAcesInInv: { value: ACES_IN_INV }, uAcesOutInv: { value: ACES_OUT_INV }, uTexel: { value: new THREE.Vector2(1 / 560, 1 / 1600) },
+    uArmL: { value: new THREE.Vector4(0, 1, 0, 1) }, uArmR: { value: new THREE.Vector4(0, 1, 0, 1) },
   }), [vids, still]);
 
   const st = useRef({
     talking: false, mix: 0, idleReady: false, turn: 0, turnWant: 0, lookAt: null as THREE.Vector3 | null,
     point: null as THREE.Vector3 | null, beam: 0, grow: 0, step: 0, stepFrom: 0, stepTo: 0, stepT: 1, resolve: null as ((b: boolean) => void) | null, muted: false,
-    px: position[0], pz: position[2], walk: 0,
+    px: position[0], pz: position[2], walk: 0, moveK: 0, talkK: 0, gest: 0,
+    armL: { ...REST } as ArmPose, armR: { ...REST } as ArmPose,
   });
 
   useEffect(() => {
@@ -254,7 +365,11 @@ export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, 
     },
     preload(src: string) { load(src, false); },
     seek(t) { if (vids && st.current.talking) { try { vids.talk.v.currentTime = t; } catch { /* */ } } },
-    hand() { return body.current ? body.current.localToWorld(new THREE.Vector3((HAND_UV.x - 0.5) * W, FOOT + HAND_UV.y * FIG_H, 0.04)) : new THREE.Vector3(...position); },
+    hand() {
+      if (!body.current) return new THREE.Vector3(...position);
+      const [hx, hy] = handAt(ARM_L, st.current.armL, 1, HAND_UV.x * 560, (1 - HAND_UV.y) * 1600);
+      return body.current.localToWorld(new THREE.Vector3((hx / 560 - 0.5) * W, FOOT + (1 - hy / 1600) * FIG_H, 0.04));
+    },
     head() { return body.current ? body.current.localToWorld(new THREE.Vector3(0, FOOT + FIG_H * 0.985, 0)) : new THREE.Vector3(...position); },
   }), [vids, W, position, uniforms, load]);
   useImperativeHandle(ref, () => api, [api]);
@@ -321,6 +436,40 @@ export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, 
     b.position.y = bob;
     const lean = s.point ? -0.018 : 0;
     b.rotation.z += (lean - b.rotation.z) * Math.min(1, dt * 2);
+
+    // his arms (ARM_GLSL): a swing when he walks or steps, his open hand lifted toward what he presents, small moves as he speaks
+    const t = clock.elapsedTime;
+    const moving = walking || (s.stepT < 1 && Math.abs(s.stepTo - s.stepFrom) > 0.01);
+    if (moving && !walking) s.walk += dt;
+    s.moveK += ((moving ? 1 : 0) - s.moveK) * Math.min(1, dt * 4);
+    s.talkK += ((s.talking && s.mix > 0.5 ? 1 : 0) - s.talkK) * Math.min(1, dt * 2);
+    s.gest += ((s.point ? 1 : 0) - s.gest) * Math.min(1, dt * 3.2);
+    const L = s.armL, R = s.armR;
+    if (reducedMotion) { Object.assign(L, REST); Object.assign(R, REST); }
+    else {
+      const ph = s.walk * 3.25, sw = Math.sin(ph) * 0.5 * s.moveK;      // one arm forward while the other is back
+      const swingArm = (m: ArmPose, f: number) => {
+        // forward: shorter (the hand rises), a little in, the elbow bent; back: shorter, a little out
+        m.a = 0.05 * Math.max(-f, 0) - 0.06 * Math.max(f, 0);
+        m.k1 = Math.cos(f * 0.85);
+        m.b = -0.05 * Math.max(f, 0);
+        m.k2 = Math.cos(f * 1.15 + 0.3 * s.moveK * Math.max(f, 0) / 0.5);
+      };
+      swingArm(L, sw); swingArm(R, -sw);
+      // speaking: the free hand rises and settles with his words, now and then the other one too (never in step: two rhythms)
+      const n1 = 0.5 + 0.5 * Math.sin(t * 1.35) * Math.sin(t * 0.55 + 0.8), n2 = 0.5 + 0.5 * Math.sin(t * 1.1 + 2.1) * Math.sin(t * 0.43);
+      R.k2 *= 1 - s.talkK * (0.08 + 0.22 * n1); R.a += s.talkK * 0.012 * n1; R.b += s.talkK * 0.06 * n1;
+      L.k2 *= 1 - s.talkK * (1 - s.gest) * (0.05 + 0.15 * n2); L.a += s.talkK * (1 - s.gest) * 0.01 * n2;
+      // presenting: his right arm out toward the table, the forearm lifted, the open hand up: the light leaves it
+      const gk = s.gest * (1 - 0.6 * s.moveK);
+      L.a += 0.13 * gk; L.b += 0.2 * gk; L.k2 *= 1 - 0.36 * gk; L.k1 *= 1 - 0.04 * gk;
+      // a breath
+      const br = 0.012 * (1 + Math.sin(t * 1.25));
+      L.k2 *= 1 - br; R.k2 *= 1 - br;
+    }
+    L.k2 = Math.max(0.45, L.k2); R.k2 = Math.max(0.45, R.k2);
+    u.uArmL.value.set(L.a, L.k1, L.b, L.k2);
+    u.uArmR.value.set(R.a, R.k1, R.b, R.k2);
 
     // the beam
     const on = s.point && !reducedMotion ? 1 : 0;
