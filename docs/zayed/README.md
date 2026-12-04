@@ -21,6 +21,7 @@ The owner created the persona in Anam on 2026-12-03:
 |---|---|---|
 | 2026-12-03 | systemPrompt only (expectedUpdatedAt) | 2026-12-03T13:37:38.876Z → 2026-12-03T13:40:40.759Z |
 | 2026-12-03 16:18 UTC | systemPrompt + initialMessage (expectedUpdatedAt; owner «APPROVE ALL»: one greeting everywhere) | 2026-12-03T13:46:05.782Z → 2026-12-03T16:18:56.110Z |
+| 2026-12-04 02:06 UTC | systemPrompt «# LANGUAGE» → any language in the world (Arabic default, follows the visitor) + voiceDetectionOptions.sttLanguages ["auto-detect"] (owner «زايد يتكلم اي لغه مش عربي بس»). Voice, avatar, LLM, tools, greeting unchanged | 2026-12-03T16:18:56.110Z → 2026-12-04T02:06:34.695Z |
 
 Note: a save in Anam Lab at 13:46:05Z (the owner's voice change) had put back the owner's earlier prompt ("Made in Gulf", the old platform names) over the 13:40 change. The 16:18 update restores `system-prompt.md` word for word and sets `initialMessage` to its OPENING GREETING, the same text as the page clip. The previous initialMessage is in `archive/initial-message-2026-12-03.v1.txt`. Voice (`f1da0427-…`, speed 0, no options), avatar, LLM, tools and `skipGreeting` untouched. Before editing ZAYED in Anam Lab, reload the page there, or Lab saves its old copy over this.
 
