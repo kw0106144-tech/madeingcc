@@ -4,6 +4,8 @@
 import { COUNTRIES, LIVE, byCode, ZONE_TYPES, TENDERS_GATE, PACKAGES, IDENTITY } from "./countries.mjs";
 import { SITE, pathOf } from "./meta.mjs";
 import { esc, L, num, out, contactLinks } from "./layout.mjs";
+import { ABOUT } from "./about-text.mjs";
+import { gccMap } from "./map.mjs";
 
 const AR = (lang) => lang === "ar";
 const P = (reg, key, lang) => pathOf(reg.find((x) => x.key === key), lang);
@@ -61,27 +63,43 @@ export const HOME_SUMMARY_CSS = `<style>.mig-seo{position:absolute!important;wid
 // ============================== pages ==============================
 export const BODIES = {
   about(ctx) {
-    const { reg, snap, lang } = ctx, a = AR(lang);
-    return `<h1>${esc(L(ctx.p.h1, lang))}</h1>
-<p class="lead">${esc(L(IDENTITY.positioning, lang))}</p>
-<p>${a ? "صنع في الخليج (Made in GCC) منظومة أعمال رقمية لدول مجلس التعاون الخليجي الست. تربط المنصات الوطنية «صنع في» للصناعة والتوريد والمشتريات والتصدير، فيرى المشتري والمورد والمستثمر أسواق الخليج من مدخل واحد، ثم يصل إلى منصة الدولة التي تهمّه ويسجّل فيها." : "Made in GCC is a digital business ecosystem for the six Gulf Cooperation Council countries. It links the national «Made in» platforms for industry, supply, procurement and export, so that a buyer, a supplier or an investor sees the Gulf markets from one entrance, then reaches the platform of the country that matters to them and registers there."}</p>
-<h2>${a ? "الرؤية" : "Vision"}</h2>
-<p>${a ? "سوق صناعية وسوق مشتريات خليجية واحدة، تتصل فيها المنصات الوطنية للدول الست، ويصل فيها المصنع إلى المنفذ والمورد مباشرة." : "One Gulf industrial and procurement market, where the national platforms of the six countries are connected and a factory reaches the outlet and the supplier directly."}</p>
-<h2>${a ? "الرسالة" : "Mission"}</h2>
-<ul class="list">${(a ? ["ربط الأسواق الخليجية.", "إبراز المصانع والشركات الخليجية ومنتجاتها.", "تسهيل الوصول إلى فرص الأعمال والتوريد المنشورة على المنصات.", "فتح قنوات للتوسع التجاري والتصديري بين دول المجلس وخارجها."] : ["Connect the Gulf markets.", "Showcase GCC factories, companies and their products.", "Make the business and procurement opportunities the platforms publish easier to reach.", "Open channels for commercial and export expansion within the GCC and beyond."]).map((x) => `<li>${x}</li>`).join("")}</ul>
-<h2>${a ? "المنصات الوطنية الست" : "The six national platforms"}</h2>
-<p>${a ? "لكل دولة منصتها الوطنية بهويتها وخدماتها وباقاتها وعملتها وطريقة التسجيل فيها. لا تُخلط باقات دولة أو عملتها بأخرى." : "Each country has its own national platform with its own identity, services, packages, currency and registration. One country's packages or currency are never mixed with another's."}</p>
-<div class="grid">${COUNTRIES.map((c) => `<div class="card"><h3>${cLink(reg, c, lang, L(c.official, lang))}</h3><p>${c.soon ? (a ? "المنصة الوطنية قريباً." : "National platform coming soon.") : `${esc(L(c.platform, lang))} · <span class="ltr">${esc(c.site)}</span>`}</p></div>`).join("")}</div>
-<p>${a ? `والمنصة الشقيقة للمناقصات الخليجية هي ${out(TENDERS_GATE.url, esc(TENDERS_GATE.name[0]), { track: "platform_click", country: "GCC" })} (<span class="ltr">${TENDERS_GATE.site}</span>).` : `The sister platform for Gulf tenders is ${out(TENDERS_GATE.url, esc(TENDERS_GATE.name[1]), { track: "platform_click", country: "GCC" })} (${TENDERS_GATE.site}).`}</p>
-<h2>${a ? "رحلة الأعمال" : "The business journey"}</h2>
-<p>${a ? "المصنع، ثم المنتج، ثم المشتري، ثم طلب عرض السعر، ثم المناقصة، ثم المشتريات، ثم التعاقد، ثم التصدير. التفاصيل في" : "The factory, then the product, the buyer, the request for quotation, the tender, procurement, the contract and export. Details in"} <a href="${P(reg, "how", lang)}">${a ? "كيف تعمل المنصة" : "How it works"}</a>.</p>
-<h2>${a ? "زايد، المرشد الرقمي" : "Zayed, the digital guide"}</h2>
-<p>${a ? "زايد شخصية رقمية بالذكاء الاصطناعي تقدّم المنظومة في" : "Zayed is an AI digital persona who presents the ecosystem in"} <a href="${a ? "/" : "/en/"}">${a ? "قاعة العرض" : "the presentation room"}</a>${a ? "، دولةً دولة، ويمكن التحدث معه مباشرة عندما تكون المكالمة متاحة. يتحدث العربية افتراضياً ويجيب بلغة الزائر." : ", country by country, and visitors can talk to him live when the call is available. He speaks Arabic by default and answers in the visitor's language."}</p>
-<h2>${a ? "الهوية والمشغّل" : "Identity and operator"}</h2>
-<p>${esc(L(IDENTITY.umbrella, lang))}.</p>
-<p>${esc(L(IDENTITY.operator, lang))}.</p>
-<p class="note">${a ? "منصة صنع في الخليج ومنصاتها الوطنية منصات أعمال خاصة، وليست جهات حكومية، ولا تضمن عقداً أو ترسية أو مبيعات أو استثماراً." : "Made in GCC and its national platforms are private business platforms, not government bodies, and they guarantee no contract, award, sale or investment."}</p>
-<p><a href="${P(reg, "facts", lang)}">${a ? "حقائق المنصة باختصار" : "The platform facts in brief"}</a> · <a href="${P(reg, "countries", lang)}">${a ? "دول الخليج ومنصاتها" : "The GCC countries and their platforms"}</a> · <a href="${P(reg, "membership", lang)}">${a ? "التسجيل والعضوية" : "Registration and membership"}</a></p>`;
+    const { reg, lang } = ctx, a = AR(lang), A = ABOUT;
+    const T = (x) => esc(L(x, lang)).replace(/\(Federation of GCC Industries – FGCCI\)/g, (m) => `<bdi class="ltr">${m}</bdi>`).replace(/\((Made in GCC|RFQ)\)/g, (m) => `<bdi class="ltr">${m}</bdi>`);
+    const card = ([code, ar, en, dAr, dEn]) => {
+      const c = byCode(code);
+      const link = c.soon ? `<p class="note">${a ? "المنصة الوطنية قريباً." : "National platform coming soon."}</p>` : `<p>${out(c.url, `<span class="ltr">${esc(c.site)}</span>`, { track: "platform_click", country: c.code })}</p>`;
+      return `<div class="card"><h3>${cLink(reg, c, lang, a ? ar : en)}</h3><p>${esc(a ? dAr : dEn)}</p>${link}</div>`;
+    };
+    const map = gccMap({ href: (code) => P(reg, "c-" + code, lang), name: (code) => esc(L(byCode(code).name, lang)), soon: (code) => !!byCode(code).soon, label: a ? "دول مجلس التعاون الخليجي الست ومنصاتها الوطنية" : "The six GCC countries and their national platforms" });
+    return `<h1>${T(A.h1)}</h1>
+<p class="lead">${T(A.slogan)}</p>
+<h2>${T(A.whoH)}</h2>
+${A.who.map((x) => `<p>${T(x)}</p>`).join("\n")}
+<h2>${T(A.sixH)}</h2>
+<p>${T(A.sixP)}</p>
+${map}
+<div class="grid">${A.six.map(card).join("")}</div>
+<p>${T(A.sixAfter)}</p>
+<div class="grid"><div class="card"><h2>${T(A.visionH)}</h2><p>${T(A.vision)}</p></div><div class="card"><h2>${T(A.missionH)}</h2><p>${T(A.mission)}</p></div></div>
+<h2>${T(A.goalsH)}</h2>
+<ol class="list">${A.goals.map(([hA, dA, hE, dE]) => `<li><strong>${esc(a ? hA : hE)}:</strong> ${esc(a ? dA : dE)}</li>`).join("")}</ol>
+<h2>${T(A.servicesH)}</h2>
+<p>${T(A.servicesP)}</p>
+<div class="grid">${A.services.map(([hA, dA, hE, dE], i) => `<div class="card"><h3>${i + 1}. ${esc(a ? hA : hE)}</h3><p>${esc(a ? dA : dE)}</p></div>`).join("")}</div>
+<h2>${T(A.whoForH)}</h2>
+<p>${T(A.whoForP)}</p>
+<ul class="list">${A.whoFor.map((x) => `<li>${T(x)}</li>`).join("")}</ul>
+<h2>${T(A.howH)}</h2>
+<p>${T(A.howP)}</p>
+<ol class="list">${A.how.map((x) => `<li>${T(x)}</li>`).join("")}</ol>
+<p><a href="${P(reg, "membership", lang)}">${a ? "التسجيل والعضوية في المنصات الوطنية" : "Registration and membership on the national platforms"}</a> · <a href="${P(reg, "how", lang)}">${a ? "كيف تعمل المنصة بالتفصيل" : "How it works, in detail"}</a></p>
+<h2>${T(A.whyH)}</h2>
+${A.why.map((x) => `<p>${T(x)}</p>`).join("\n")}
+<h2>${T(A.umbrellaH)}</h2>
+<p>${T(A.umbrella)}</p>
+<p>${esc(L(IDENTITY.operator, lang))}. <a href="${P(reg, "contact", lang)}">${a ? "بيانات التواصل" : "Contact details"}</a></p>
+<p class="note">${a ? "منصة صنع في الخليج ومنصاتها الوطنية منصات أعمال خاصة، وليست جهات حكومية ولا بوابات مشتريات حكومية، ولا تضمن عقداً أو ترسية أو مبيعات أو استثماراً." : "Made in GCC and its national platforms are private business platforms, not government bodies or government procurement portals, and they guarantee no contract, award, sale or investment."}</p>
+<p class="lead"><strong>${T(A.closeName)}</strong><br>${T(A.close)}</p>`;
   },
 
   countries(ctx) {

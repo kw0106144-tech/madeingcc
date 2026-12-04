@@ -3,6 +3,7 @@
 // lines, and the page CSS (inlined: no render-blocking stylesheet; the Gulf desert palette of the room, scene/src/app/globals.css).
 import { SITE, pathOf, urlOf } from "./meta.mjs";
 import { COUNTRIES, LIVE, IDENTITY, TENDERS_GATE } from "./countries.mjs";
+import { MAP_CSS } from "./map.mjs";
 
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 export const L = (v, lang) => (Array.isArray(v) ? v[lang === "ar" ? 0 : 1] : v);
@@ -188,7 +189,8 @@ dl.facts{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:8p
 .foot{margin-top:56px;border-top:1px solid var(--line);background:rgba(11,7,5,.6);padding:26px 0 30px;font-size:15px}.foot h2{font-size:16px;margin:0 0 8px}.foot ul{list-style:none;margin:0;padding:0}.foot li{margin:3px 0}.foot a{color:var(--ink2);text-decoration:none}.foot a:hover{color:#fff}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:18px}
 .ident{margin-top:20px;color:var(--cream2);font-size:14.5px}.small{font-size:13.5px;color:var(--ink3)}
-@media (max-width:760px){body{font-size:16px}.room{display:none}.top-in{gap:8px}.nav{order:3;flex-basis:100%}.explore{margin-inline-start:auto;font-size:12.5px;padding:6px 11px}.hero{grid-template-columns:1fr}.hero .flag{width:64px;height:48px;order:-1}dl.facts{grid-template-columns:1fr}dl.facts dd{margin-bottom:6px}}`;
+@media (max-width:760px){body{font-size:16px}.room{display:none}.top-in{gap:8px}.nav{order:3;flex-basis:100%}.explore{margin-inline-start:auto;font-size:12.5px;padding:6px 11px}.hero{grid-template-columns:1fr}.hero .flag{width:64px;height:48px;order:-1}dl.facts{grid-template-columns:1fr}dl.facts dd{margin-bottom:6px}}
+${MAP_CSS}`;
 
 // the operator's e-mail and phones as links (LTR inside Arabic text)
 export function contactLinks() {
