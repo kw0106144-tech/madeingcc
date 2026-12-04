@@ -1,0 +1,7 @@
+{
+  "_note": "Analytics and verification ids of www.madeingcc.org, read by seo/build.mjs at every build. All EMPTY until the owner fills them: while an id is empty nothing is loaded or added. ga4_measurement_id: 'G-XXXXXXXXXX' (GA4 → Admin → Data streams). gtm_container_id: 'GTM-XXXXXXX' (only if Google Tag Manager is used; then GA4 is usually set up inside GTM and ga4_measurement_id stays empty). google_site_verification: the content value of Search Console's HTML-tag method. bing_site_verification: the content value of Bing Webmaster Tools' meta-tag method (msvalidate.01). These are public ids, never secrets. The CTA clicks push {event: 'registration_click' | 'platform_click', country, link_url, page_lang} into window.dataLayer.",
+  "ga4_measurement_id": "",
+  "gtm_container_id": "",
+  "google_site_verification": "",
+  "bing_site_verification": ""
+}

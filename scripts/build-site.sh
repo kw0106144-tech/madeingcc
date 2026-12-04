@@ -2,6 +2,8 @@
 # The production site www.madeingcc.org, built from both parts into one folder (default: site-dist/, git-ignored):
 #   /            the 3D presentation room with Zayed (scene/, Next.js static export: scene/out)
 #   /explore/    the interactive map app (app/, Vite, built with VITE_BASE=/explore/)
+#   /en/, /countries/…, /about/ … and their /en/ twins, sitemap.xml, robots.txt, 404.html: the SEO layer (seo/build.mjs, checked by
+#                seo/check.mjs; seo/README.md)
 # The Pages Function /api/zayed/session lives in app/functions: deploy from app/ so wrangler picks it up:
 #   cd app && npx wrangler@4.164.0 pages deploy ../site-dist --project-name madeingcc --branch main
 # (CI does this: .github/workflows/deploy-site.yml.) Usage: bash scripts/build-site.sh [out dir] ; SKIP_INSTALL=1 skips npm ci.
@@ -28,11 +30,17 @@ cp -R "$ROOT/scene/out/." "$OUT/"
 test ! -e "$OUT/explore" || { echo "scene/out already has /explore"; exit 1; }
 cp -R "$ROOT/app/dist" "$OUT/explore"
 
+echo "== SEO layer (seo/: the crawlable AR/EN pages, the homepage's head and summary, sitemap, robots, 404, _headers)"
+node "$ROOT/seo/build.mjs" "$OUT"
+node "$ROOT/seo/check.mjs" "$OUT"
+
 # what the homepage needs, and the size budget of Zayed's clips (12 MB in all)
 for f in index.html data/scene-data.json data/gcc-geo.json brand/icon-32.png brand/og.jpg img/zayed-full.webp \
          media/zayed/zayed-full-idle.mp4 media/zayed/zayed-full-home.mp4 media/zayed/zayed-full-saudi.mp4 \
          media/zayed/zayed-full-uae.mp4 media/zayed/zayed-full-qatar.mp4 media/zayed/zayed-full-kuwait.mp4 media/zayed/zayed-full-oman.mp4 \
-         explore/index.html explore/data/snapshot.json explore/data/search-index.json explore/brand/logo-light-128.webp; do
+         explore/index.html explore/data/snapshot.json explore/data/search-index.json explore/brand/logo-light-128.webp \
+         en/index.html sitemap.xml robots.txt 404.html _headers countries/index.html countries/uae/index.html en/countries/uae/index.html \
+         about/index.html en/about/index.html membership/index.html faq/index.html; do
   test -s "$OUT/$f" || { echo "missing $f"; exit 1; }
 done
 grep -q '/explore/assets/' "$OUT/explore/index.html" || { echo "explore/index.html does not load /explore/assets/"; exit 1; }

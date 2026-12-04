@@ -1,14 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
+// The SEO head of the homepage (title, description, robots, canonical, hreflang, Open Graph, Twitter, JSON-LD) is NOT set here: it
+// comes from the central registry seo/meta.mjs and is written into out/index.html and /en/index.html by seo/build.mjs
+// (scripts/build-site.sh), so the Arabic and English pages each get their own. Only what both share stays here.
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.madeingcc.org"),
-  title: "منصة صنع في الخليج · قاعة العرض · Made in GCC",
-  description: "منصة صنع في الخليج: قاعة عرض تفاعلية ثلاثية الأبعاد مع زايد عند طاولة الخليج، ومنصاتها الوطنية الست. Made in GCC: an interactive 3D presentation room with Zayed at the GCC table and its national platforms.",
-  robots: { index: false, follow: false },
   icons: { icon: [{ url: "/brand/icon-32.png", sizes: "32x32", type: "image/png" }, { url: "/brand/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/brand/icon-180.png" },
-  openGraph: { type: "website", url: "/", siteName: "Made in GCC · صنع في الخليج", title: "منصة صنع في الخليج · Made in GCC", description: "زايد يستقبلكم عند طاولة الخليج: ست دول ومنصاتها الوطنية وفرصها. Zayed welcomes you at the GCC table.", images: [{ url: "/brand/og.jpg", width: 1200, height: 630, alt: "Made in GCC · صنع في الخليج" }] },
-  twitter: { card: "summary_large_image", images: ["/brand/og.jpg"] },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#140d08" };
 

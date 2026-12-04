@@ -44,6 +44,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the sitemap's lastmod is the last commit that changed the SEO pages' text (seo/build.mjs)
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -87,11 +89,14 @@ jobs:
         run: |
           set -euo pipefail
           sleep 20
-          for p in / /explore/ /data/scene-data.json /explore/data/snapshot.json /brand/og.jpg \
+          for p in / /en/ /countries/ /countries/uae/ /en/countries/saudi-arabia/ /membership/ /sitemap.xml /robots.txt \
+                   /explore/ /data/scene-data.json /explore/data/snapshot.json /brand/og.jpg \
                    /media/zayed/zayed-full-idle.mp4 /media/zayed/zayed-full-home.mp4 /media/zayed/zayed-full-uae.mp4; do
             code=$(curl -sL -o /dev/null -w '%{http_code}' "https://$HOST$p")
             echo "$p -> $code"; test "$code" = 200
           done
           curl -sL "https://$HOST/explore/" | grep -q '/explore/assets/' || { echo "/explore/ does not load its assets"; exit 1; }
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://$HOST/no-such-page-$RANDOM/")
+          echo "a missing page -> $code"; test "$code" = 404
           code=$(curl -s -o /dev/null -w '%{http_code}' "https://$HOST/api/zayed/session")
           echo "/api/zayed/session -> $code (200 live, 503 key missing)"; case "$code" in 200|503) ;; *) exit 1 ;; esac

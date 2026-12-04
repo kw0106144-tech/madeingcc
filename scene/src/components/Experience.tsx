@@ -110,7 +110,8 @@ export default function Experience() {
   useEffect(() => {
     setWebgl(hasWebGL());
     const q = new URLSearchParams(location.search);
-    const l = q.get("lang") === "en" ? "en" : "ar";
+    // /en/ is the room in English (seo/build.mjs writes it); ?lang= still wins
+    const l = q.get("lang") === "en" || (q.get("lang") !== "ar" && location.pathname.startsWith("/en")) ? "en" : "ar";
     const onSize = () => { const p = window.innerWidth / Math.max(1, window.innerHeight) < 0.9 || window.innerWidth < 700; setPhone(p); room.set({ phone: p }); };
     onSize(); window.addEventListener("resize", onSize);
     room.set({ lang: l });
@@ -121,7 +122,8 @@ export default function Experience() {
   }, []);
   useEffect(() => {
     document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-    document.title = lang === "ar" ? "منصة صنع في الخليج · قاعة العرض" : "Made in GCC · The presentation room";
+    // the homepage titles of the central SEO registry (seo/meta.mjs, key "home")
+    document.title = lang === "ar" ? "صنع في الخليج | منظومة الأعمال والصناعة والتجارة في دول الخليج" : "Made in GCC | GCC Business, Industry & Trade Platform";
   }, [lang]);
 
   /* ---------- the director ---------- */
