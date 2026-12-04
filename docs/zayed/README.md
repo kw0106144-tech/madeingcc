@@ -75,6 +75,10 @@ counts of `app/public/data/snapshot.json` (2026-12-03), introduced by «حسب �
 | 2026-12-04 | `avv_2ac38d85-08e2-4808-b4b6-9635b1d968cf` (Qatar) | `f57ef254-170a-46f1-b7ed-190dd304f965` | 35.7 s | `madeingcc-zayed-scene-qatar-2026-12-04` | `zayed-full-qatar.mp4` |
 | 2026-12-04 | `avv_91843774-2973-4ec1-ab1c-c8eaf013689a` (Kuwait) | `eb20dda8-facb-4d99-b9e1-38e01d22af6d` | 38.2 s | `madeingcc-zayed-scene-kuwait-2026-12-04` | `zayed-full-kuwait.mp4` |
 | 2026-12-04 | `avv_acbf5d98-d470-4bca-9eac-5a42c3172805` (Oman) | `7e497e31-bbbc-46df-8268-2ee8b76b76dd` | 36.1 s | `madeingcc-zayed-scene-oman-2026-12-04` | `zayed-full-oman.mp4` |
+| 2026-12-04 (today's counts) | `avv_b743d3b9-07c6-42bf-8c62-28c4e3c6c24a` (Saudi Arabia) | `20c8d12d-add4-4ed6-aafa-e55262bca1f3` | 49.4 s | `madeingcc-zayed-scene-saudi-2026-12-04-data` | `zayed-full-saudi.mp4` (replaces the row above) |
+| 2026-12-04 (today's counts) | `avv_5964aaed-4055-4fdd-ae02-0d2a08fa62f3` (UAE) | `65b98824-24b0-47c4-945f-a623a9967dea` | 38.1 s | `madeingcc-zayed-scene-uae-2026-12-04-data` | `zayed-full-uae.mp4` (replaces the row above) |
+| 2026-12-04 (today's counts) | `avv_e210ea52-5aaf-4906-9abb-620b766b4e07` (Kuwait) | `82e848dc-d24b-46b6-b221-f277d563c359` | 37.7 s | `madeingcc-zayed-scene-kuwait-2026-12-04-data` | `zayed-full-kuwait.mp4` (replaces the row above) |
+| 2026-12-04 (today's counts) | `avv_295d6ef8-3cd2-4f08-9023-dea280222592` (Oman) | `fbeb0091-ae17-4cd7-9bcb-540230c33c44` | 34.3 s | `madeingcc-zayed-scene-oman-2026-12-04-data` | `zayed-full-oman.mp4` (replaces the row above) |
 
 The welcome is the page clip above (`avv_eb1d5f7d-…`). Bahrain has no clip («قريباً»: a caption only). The renders stay in the Anam
 organisation; they can be deleted there only with the owner's word. How they are composited: `scene/ASSETS.md`.

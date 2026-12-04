@@ -81,9 +81,9 @@ to the text where a line has no pause.
 The country clips were made with the ZAYED `personaId` only (`f1d379df-763d-413f-8cb3-656b81ea4d62`: his own avatar and voice; no
 voice id, options or speed passed; the persona, voice and avatar were not changed; nothing was deleted), metadata
 `{"use":"scene <country> clip","site":"www.madeingcc.org","persona":"zayed","approved_by_owner":"2026-12-03"|"2026-12-04"}`, idempotency
-keys `madeingcc-zayed-scene-<country>-2026-12-04`; Anam sessions in `docs/zayed/README.md`. Each script is the Arabic of that country's
+keys `madeingcc-zayed-scene-<country>-2026-12-04` (the four re-rendered with that day's counts: `…-2026-12-04-data`); Anam sessions in `docs/zayed/README.md`. Each script is the Arabic of that country's
 cues in `src/lib/script.ts` (`scripts/cues.py` CHUNKS), word for word: only facts of `docs/zayed/system-prompt.md` (the platform's
-name and site, its assistants, five yearly packages) and the counts of `snapshot.json` as of 2026-12-03 («حسب ما تعرضه المنصة اليوم»;
+name and site, its assistants, five yearly packages) and the counts of `snapshot.json` of the day of the render (2026-12-04 for Saudi Arabia, the UAE, Kuwait and Oman, owner «اعمل انت»; 2026-12-03 for Qatar, whose counts did not change) («حسب ما تعرضه المنصة اليوم»;
 a 0 is not spoken). Those spoken counts are frozen in the clips; the screens' numbers follow the data at each build.
 
 ## Other assets

@@ -20,6 +20,7 @@
 #   home   = his welcome, Anam avatar video avv_eb1d5f7d-1920-4801-ba32-4019a731543d (the «OPENING GREETING»), with sound
 #   saudi  = his presentation of Saudi Arabia, avatar video avv_e58790d4-2e4e-40d1-8c27-37995ae6329e, with sound
 #   uae, qatar, kuwait, oman = his presentations of the four other countries (avatar videos of 2026-12-04, scene/ASSETS.md)
+#   (saudi, uae, kuwait, oman re-rendered on 2026-12-04 with that day's counts; their TRIM measured again)
 #
 # Output (--out = scene/public):
 #   media/zayed/zayed-full-<clip>.mp4  side-by-side packing: colour on the LEFT half, alpha as grey on the RIGHT half, H.264
@@ -45,7 +46,7 @@ SEAM = (772, 812)
 FEET_Y = 1662                             # picture y below which only the sandals and his feet are kept (no floor)                         # picture y: only the video above SEAM[0], only the picture below SEAM[1]
 # the talking clips: (start, end) seconds of the Anam render that are kept (its silence before and after the speech is cut;
 # measured with ffmpeg silencedetect -32 dB). The captions' times in src/lib/script.ts are relative to the start.
-TRIM = {"home": (1.2, 32.2), "saudi": (0.9, 46.8), "uae": (1.2, 36.2), "qatar": (0.85, 33.1), "kuwait": (1.0, 36.0), "oman": (0.85, 34.3)}
+TRIM = {"home": (1.2, 32.2), "saudi": (0.9, 48.8), "uae": (1.0, 37.2), "qatar": (0.85, 33.1), "kuwait": (1.1, 36.75), "oman": (0.9, 33.15)}
 CLIPS = ("home", "saudi", "uae", "qatar", "kuwait", "oman")
 LOOP_XFADE = 12
 

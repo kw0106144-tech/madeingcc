@@ -1,4 +1,4 @@
-# The caption times of Zayed's country clips (scene/src/lib/script.ts). Run from scene/ after scripts/zayed-fullbody.py:
+# The caption times of Zayed's country clips (all five; Saudi Arabia's since its 2026-12-04 render) (scene/src/lib/script.ts). Run from scene/ after scripts/zayed-fullbody.py:
 #   python3 -I scripts/cues.py public/media/zayed
 # Each clip's speech segments are measured on the finished (trimmed) clip with ffmpeg silencedetect (-32 dB, 0.3 s). The script's
 # text is split into caption lines (CHUNKS below, the Arabic word for word what he says); each line gets a share of the speech time
@@ -8,11 +8,22 @@
 import json, re, subprocess, sys
 
 CHUNKS = {
+    "SA": [
+        ("هذي المملكة العربية السعودية، ومنصّتها الوطنية «منصة صنع في السعودية»،", "This is the Kingdom of Saudi Arabia, and its national platform, Made in Saudi Gate,", "platform"),
+        ("على موقع madeinsaudigate.com.", "at madeinsaudigate.com.", "links"),
+        ("المنصة تعرض دليل المصانع والشركات والمنتجات.", "The platform shows a directory of factories, companies and products.", "factories"),
+        ("وحسب ما تعرضه المنصة اليوم: 713 مصنعاً،", "According to what the platform shows today: 713 factories,", "factories"),
+        ("و1,147 منتجاً، في 13 منطقة إدارية.", "1,147 products, in 13 administrative regions.", "products"),
+        ("وللأعضاء فيها المناقصات وطلبات الأسعار والمشاريع:", "For members, it has tenders, requests for quotation and projects:", "tenders"),
+        ("اليوم 107 مناقصات مفتوحة، و39 طلب سعر، و119 مشروعاً، وتفاصيلها للأعضاء فقط.", "today 107 open tenders, 39 requests for quotation and 119 projects; their details are for members only.", "tenders"),
+        ("وفي المنصة خمس باقات سنوية، ومن مساعديها فاطمة وفيصل يرافقونكم في التسجيل.", "The platform has five yearly packages, and its assistants Fatima and Faisal are with you through registration.", "register"),
+        ("تفضلوا زوروا المنصة وسجّلوا شركتكم، وخلونا نكمل جولتنا.", "Visit the platform and register your company, and let's continue our tour.", "links"),
+    ],
     "AE": [
         ("وهذي دولة الإمارات العربية المتحدة، ومنصّتها الوطنية «منصة صنع في الإمارات»،", "And this is the United Arab Emirates, and its national platform, Made in UAE Gate,", "platform"),
         ("على موقع madeinuaegate.ae.", "at madeinuaegate.ae.", "links"),
         ("وحسب ما تعرضه المنصة اليوم: 677 مصنعاً، و561 منتجاً.", "According to what the platform shows today: 677 factories and 561 products.", "factories"),
-        ("وللأعضاء 36 مناقصة مفتوحة، و21 طلب سعر، و50 مشروعاً، وتفاصيلها للأعضاء فقط.", "For members: 36 open tenders, 21 requests for quotation and 50 projects; their details are for members only.", "tenders"),
+        ("وللأعضاء 43 مناقصة مفتوحة، و35 طلب سعر، و60 مشروعاً، وتفاصيلها للأعضاء فقط.", "For members: 43 open tenders, 35 requests for quotation and 60 projects; their details are for members only.", "tenders"),
         ("ومن مساعديها شيخة للتسجيل، وسلطان مستشار الأعمال للشركاء.", "Its assistants include Sheikha for registration, and Sultan, the business advisor of the partners.", "register"),
         ("تفضلوا سجّلوا شركتكم، وخلونا نكمل جولتنا.", "Please register your company, and let's continue our tour.", "links"),
     ],
@@ -28,7 +39,7 @@ CHUNKS = {
         ("وهذي دولة الكويت، ومنصّتها الوطنية «منصة صنع في الكويت»،", "And this is the State of Kuwait, and its national platform, Made in Kuwait Gate,", "platform"),
         ("على موقع www.madeinkuwaitgate.com.", "at www.madeinkuwaitgate.com.", "links"),
         ("وحسب ما تعرضه المنصة اليوم: 696 مصنعاً في الدليل.", "According to what the platform shows today: 696 factories in the directory.", "factories"),
-        ("وللأعضاء 168 مناقصة مفتوحة، و188 طلب سعر، و19 مشروعاً، وتفاصيلها للأعضاء فقط.", "For members: 168 open tenders, 188 requests for quotation and 19 projects; their details are for members only.", "tenders"),
+        ("وللأعضاء 178 مناقصة مفتوحة، و203 طلبات سعر، و20 مشروعاً، وتفاصيلها للأعضاء فقط.", "For members: 178 open tenders, 203 requests for quotation and 20 projects; their details are for members only.", "tenders"),
         ("وفي المنصة خمس باقات سنوية، ومن مساعديها دانة ومبارك.", "The platform has five yearly packages, and its assistants include Dana and Mubarak.", "register"),
         ("تفضلوا زوروا المنصة وسجّلوا شركتكم، وخلونا نكمل جولتنا.", "Visit the platform and register your company, and let's continue our tour.", "links"),
     ],
@@ -36,12 +47,12 @@ CHUNKS = {
         ("وهذي سلطنة عُمان، ومنصّتها الوطنية «منصة صنع في عُمان»،", "And this is the Sultanate of Oman, and its national platform, Made in Oman Gate,", "platform"),
         ("على موقع www.madeinomangate.com.", "at www.madeinomangate.com.", "links"),
         ("وحسب ما تعرضه المنصة اليوم: 711 مصنعاً في الدليل.", "According to what the platform shows today: 711 factories in the directory.", "factories"),
-        ("وللأعضاء 158 مناقصة مفتوحة، و28 مشروعاً، وتفاصيلها للأعضاء فقط.", "For members: 158 open tenders and 28 projects; their details are for members only.", "tenders"),
+        ("وللأعضاء 185 مناقصة مفتوحة، و34 مشروعاً، وتفاصيلها للأعضاء فقط.", "For members: 185 open tenders and 34 projects; their details are for members only.", "tenders"),
         ("وفي المنصة خمس باقات سنوية، ومن مساعديها ريم وسالم.", "The platform has five yearly packages, and its assistants include Reem and Salem.", "register"),
         ("تفضلوا زوروا المنصة وسجّلوا شركتكم، وخلونا نكمل جولتنا.", "Visit the platform and register your company, and let's continue our tour.", "links"),
     ],
 }
-FILES = {"AE": "zayed-full-uae.mp4", "QA": "zayed-full-qatar.mp4", "KW": "zayed-full-kuwait.mp4", "OM": "zayed-full-oman.mp4"}
+FILES = {"SA": "zayed-full-saudi.mp4", "AE": "zayed-full-uae.mp4", "QA": "zayed-full-qatar.mp4", "KW": "zayed-full-kuwait.mp4", "OM": "zayed-full-oman.mp4"}
 # what a number sounds like, roughly (letters of its Arabic words)
 DIG = {1: 5, 2: 6, 3: 6}
 

@@ -23,17 +23,18 @@ export const HOME: Clip = {
   ],
 };
 
-// Saudi Arabia (Anam avatar video avv_e58790d4-…, 2026-12-03, 0.9 s trimmed)
+// Saudi Arabia (Anam avatar video avv_b743d3b9-…, 2026-12-04; cues: scripts/cues.py)
 export const SAUDI: Clip = {
   id: "SA", src: "/media/zayed/zayed-full-saudi.mp4", duration: 45.9,
   cues: [
+    //@cues SA
     { t0: 0.18, t1: 5.9, text: ["هذي المملكة العربية السعودية، ومنصّتها الوطنية «منصة صنع في السعودية»،", "This is the Kingdom of Saudi Arabia, and its national platform, Made in Saudi Gate,"], focus: "platform" },
     { t0: 6.17, t1: 8.6, text: ["على موقع madeinsaudigate.com.", "at madeinsaudigate.com."], focus: "links" },
     { t0: 9.27, t1: 12.9, text: ["المنصة تعرض دليل المصانع والشركات والمنتجات.", "The platform shows a directory of factories, companies and products."], focus: "factories" },
     { t0: 13.44, t1: 17.8, text: ["وحسب ما تعرضه المنصة اليوم: 713 مصنعاً،", "According to what the platform shows today: 713 factories,"], focus: "factories" },
     { t0: 18.0, t1: 22.4, text: ["و1,147 منتجاً، في 13 منطقة إدارية.", "1,147 products, in 13 administrative regions."], focus: "products" },
     { t0: 22.91, t1: 26.7, text: ["وللأعضاء فيها المناقصات وطلبات الأسعار والمشاريع:", "For members, it has tenders, requests for quotation and projects:"], focus: "tenders" },
-    { t0: 27.0, t1: 34.9, text: ["اليوم 81 مناقصة مفتوحة، و17 طلب سعر، و109 مشاريع، وتفاصيلها للأعضاء فقط.", "today 81 open tenders, 17 requests for quotation and 109 projects; their details are for members only."], focus: "tenders" },
+    { t0: 27.0, t1: 34.9, text: ["اليوم 107 مناقصات مفتوحة، و39 طلب سعر، و119 مشروعاً، وتفاصيلها للأعضاء فقط.", "today 107 open tenders, 39 requests for quotation and 119 projects; their details are for members only."], focus: "tenders" },
     { t0: 35.4, t1: 41.2, text: ["وفي المنصة خمس باقات سنوية، ومن مساعديها فاطمة وفيصل يرافقونكم في التسجيل.", "The platform has five yearly packages, and its assistants Fatima and Faisal are with you through registration."], focus: "register" },
     { t0: 41.59, t1: 45.7, text: ["تفضلوا زوروا المنصة وسجّلوا شركتكم، وخلونا نكمل جولتنا.", "Visit the platform and register your company, and let's continue our tour."], focus: "links" },
   ],
@@ -47,7 +48,7 @@ export const UAE: Clip = {
     { t0: 0.00, t1: 5.91, text: ["وهذي دولة الإمارات العربية المتحدة، ومنصّتها الوطنية «منصة صنع في الإمارات»،", "And this is the United Arab Emirates, and its national platform, Made in UAE Gate,"], focus: "platform" },
     { t0: 5.91, t1: 8.92, text: ["على موقع madeinuaegate.ae.", "at madeinuaegate.ae."], focus: "links" },
     { t0: 9.83, t1: 16.59, text: ["وحسب ما تعرضه المنصة اليوم: 677 مصنعاً، و561 منتجاً.", "According to what the platform shows today: 677 factories and 561 products."], focus: "factories" },
-    { t0: 17.29, t1: 25.83, text: ["وللأعضاء 36 مناقصة مفتوحة، و21 طلب سعر، و50 مشروعاً، وتفاصيلها للأعضاء فقط.", "For members: 36 open tenders, 21 requests for quotation and 50 projects; their details are for members only."], focus: "tenders" },
+    { t0: 17.29, t1: 25.83, text: ["وللأعضاء 43 مناقصة مفتوحة، و35 طلب سعر، و60 مشروعاً، وتفاصيلها للأعضاء فقط.", "For members: 43 open tenders, 35 requests for quotation and 60 projects; their details are for members only."], focus: "tenders" },
     { t0: 26.38, t1: 31.16, text: ["ومن مساعديها شيخة للتسجيل، وسلطان مستشار الأعمال للشركاء.", "Its assistants include Sheikha for registration, and Sultan, the business advisor of the partners."], focus: "register" },
     { t0: 31.83, t1: 35.00, text: ["تفضلوا سجّلوا شركتكم، وخلونا نكمل جولتنا.", "Please register your company, and let's continue our tour."], focus: "links" },
   ],
@@ -71,7 +72,7 @@ export const KUWAIT: Clip = {
     { t0: 0.00, t1: 4.38, text: ["وهذي دولة الكويت، ومنصّتها الوطنية «منصة صنع في الكويت»،", "And this is the State of Kuwait, and its national platform, Made in Kuwait Gate,"], focus: "platform" },
     { t0: 4.38, t1: 7.34, text: ["على موقع www.madeinkuwaitgate.com.", "at www.madeinkuwaitgate.com."], focus: "links" },
     { t0: 7.34, t1: 13.27, text: ["وحسب ما تعرضه المنصة اليوم: 696 مصنعاً في الدليل.", "According to what the platform shows today: 696 factories in the directory."], focus: "factories" },
-    { t0: 13.27, t1: 25.14, text: ["وللأعضاء 168 مناقصة مفتوحة، و188 طلب سعر، و19 مشروعاً، وتفاصيلها للأعضاء فقط.", "For members: 168 open tenders, 188 requests for quotation and 19 projects; their details are for members only."], focus: "tenders" },
+    { t0: 13.27, t1: 25.14, text: ["وللأعضاء 178 مناقصة مفتوحة، و203 طلبات سعر، و20 مشروعاً، وتفاصيلها للأعضاء فقط.", "For members: 178 open tenders, 203 requests for quotation and 20 projects; their details are for members only."], focus: "tenders" },
     { t0: 25.69, t1: 30.13, text: ["وفي المنصة خمس باقات سنوية، ومن مساعديها دانة ومبارك.", "The platform has five yearly packages, and its assistants include Dana and Mubarak."], focus: "register" },
     { t0: 30.79, t1: 35.00, text: ["تفضلوا زوروا المنصة وسجّلوا شركتكم، وخلونا نكمل جولتنا.", "Visit the platform and register your company, and let's continue our tour."], focus: "links" },
   ],
@@ -83,7 +84,7 @@ export const OMAN: Clip = {
     { t0: 0.00, t1: 4.76, text: ["وهذي سلطنة عُمان، ومنصّتها الوطنية «منصة صنع في عُمان»،", "And this is the Sultanate of Oman, and its national platform, Made in Oman Gate,"], focus: "platform" },
     { t0: 5.36, t1: 7.62, text: ["على موقع www.madeinomangate.com.", "at www.madeinomangate.com."], focus: "links" },
     { t0: 7.62, t1: 12.44, text: ["وحسب ما تعرضه المنصة اليوم: 711 مصنعاً في الدليل.", "According to what the platform shows today: 711 factories in the directory."], focus: "factories" },
-    { t0: 12.77, t1: 23.02, text: ["وللأعضاء 158 مناقصة مفتوحة، و28 مشروعاً، وتفاصيلها للأعضاء فقط.", "For members: 158 open tenders and 28 projects; their details are for members only."], focus: "tenders" },
+    { t0: 12.77, t1: 23.02, text: ["وللأعضاء 185 مناقصة مفتوحة، و34 مشروعاً، وتفاصيلها للأعضاء فقط.", "For members: 185 open tenders and 34 projects; their details are for members only."], focus: "tenders" },
     { t0: 23.69, t1: 28.25, text: ["وفي المنصة خمس باقات سنوية، ومن مساعديها ريم وسالم.", "The platform has five yearly packages, and its assistants include Reem and Salem."], focus: "register" },
     { t0: 28.91, t1: 33.02, text: ["تفضلوا زوروا المنصة وسجّلوا شركتكم، وخلونا نكمل جولتنا.", "Visit the platform and register your company, and let's continue our tour."], focus: "links" },
   ],
