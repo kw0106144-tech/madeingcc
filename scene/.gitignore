@@ -1,0 +1,8 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+# made by scripts/prepare.mjs from ../app/public (one source of the data)
+public/data/
+public/textures/

@@ -7,6 +7,11 @@ name: deploy-site
 on:
   push:
     branches: [main]
+    # the 3D room (scene/, previewed by deploy-scene.yml) and the docs do not change the live site
+    paths-ignore:
+      - "scene/**"
+      - "docs/**"
+      - ".github/workflows/deploy-scene.yml"
   workflow_dispatch:
     inputs:
       dry_run:

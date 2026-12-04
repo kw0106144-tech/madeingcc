@@ -1,0 +1,32 @@
+{
+  "name": "madeingcc-scene",
+  "private": true,
+  "version": "0.1.0",
+  "description": "MADE IN GCC: the 3D executive presentation room (Zayed beside the holographic GCC map table). Static export for Cloudflare Pages.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "prepare-data": "node scripts/prepare.mjs",
+    "dev": "node scripts/prepare.mjs && next dev",
+    "build": "node scripts/prepare.mjs && next build",
+    "check": "node scripts/prepare.mjs && tsc --noEmit",
+    "serve": "node scripts/serve.mjs out 4321"
+  },
+  "dependencies": {
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
+    "next": "16.4.6",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "@types/three": "0.187.0",
+    "typescript": "6.0.3"
+  }
+}
