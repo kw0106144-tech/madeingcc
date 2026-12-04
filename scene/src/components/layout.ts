@@ -9,6 +9,11 @@ export const zayedPos = (phone: boolean): [number, number, number] => {
   const o = typeof window !== "undefined" ? (window as unknown as { __tune?: Record<string, [number, number, number]> }).__tune?.[phone ? "zayedP" : "zayedL"] : undefined;
   return o ?? (phone ? ZAYED_POS_PHONE : ZAYED_POS);
 };
-// phone: while a screen is open (it rises behind the table's back edge) he walks along the back of the table to just under its
-// right side, so that his head and shoulders stay in the frame of the screen's shot; he walks back when it closes
+// phone: while a screen is open (it rises just behind the table's back edge) he walks along the back of the table to stand under
+// its right side, beside the table, explaining; the screen's shot holds the screen, him and the map; he walks back when it closes
 export const ZAYED_PRESENT_PHONE: [number, number, number] = [0.64, 0, -1.3];
+export const zayedPresent = (phone: boolean): [number, number, number] | undefined => {
+  if (!phone) return undefined;
+  const o = typeof window !== "undefined" ? (window as unknown as { __tune?: Record<string, [number, number, number]> }).__tune?.presentP : undefined;
+  return o ?? ZAYED_PRESENT_PHONE;
+};

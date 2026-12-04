@@ -37,13 +37,9 @@ export function shotFor(name: ShotName, aspect: number, code?: Code | null): Sho
   const p = screenPlace(name === "live" ? "LIVE" : code!, portrait);
   const sc = p.center;
   if (portrait) {
-    // the screen nearly fills the width in the upper half of the frame (its top under the country strip), Zayed's head and
-    // shoulders below its right side (he walks there: ZAYED_PRESENT_PHONE), the map table in front of him
-    const vfov = 50 * Math.PI / 180, t = Math.tan(vfov / 2), hfov = 2 * Math.atan(t * Math.max(0.4, aspect));
-    const dist = (p.size.w / 2 + 0.04) / Math.tan(hfov / 2);
-    const top = sc.y + p.size.h / 2;
-    const ty = top - t * dist * 0.7;
-    return { pos: new THREE.Vector3(sc.x + 0.03, ty + 0.06, sc.z + dist), target: new THREE.Vector3(sc.x + 0.02, ty, sc.z), fov: 50 };
+    // the screen in the upper part of the frame (its top under the country strip), Zayed standing behind the table under its right
+    // side (ZAYED_PRESENT_PHONE), the map in front of him at the bottom: from just above the table's front, a little downward
+    return { pos: new THREE.Vector3(sc.x + 0.12, 2.05, sc.z + 3.45), target: new THREE.Vector3(sc.x + 0.1, 1.62, sc.z + 0.05), fov: 50 };
   }
   // the frame holds the screen's left edge and Zayed's right side
   const left = sc.x - p.size.w / 2 - 0.1, right = z[0] + 0.52, tx = (left + right) / 2;

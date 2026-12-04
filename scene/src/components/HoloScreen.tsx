@@ -5,8 +5,9 @@
 // of Zayed) rises the same way from the table next to him.
 //
 // Where they stand: on a desktop the screen of a country stands over the table's back half, left of Zayed (he stays in the shot
-// beside it). On a phone (portrait) it stands upright over the table's back edge, tall and nearly the frame's width, with Zayed in
-// front of the table below it, so the camera holds both (CameraRig).
+// beside it). On a phone (portrait) it stands upright just behind the table's back edge, above Zayed's head: he stands behind the
+// table under its right side and explains, the map in front of him (the owner's layout, 2026-12-04), and the camera holds all three
+// (CameraRig).
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { bindUniforms } from "@/lib/three-util";
@@ -25,8 +26,8 @@ export const SCREEN: Record<"full" | "simple" | "fullPhone" | "simplePhone" | "l
   // desktop: 1.6 x 0.96 m; 880 px across (larger type than the 1000 px of the first version)
   full: { w: 1.6, h: 1.02, px: [880, 561] },
   simple: { w: 0.92, h: 0.44, px: [600, 287] },
-  // phone: upright, the compact layout (one column of tiles, it scrolls inside the screen)
-  fullPhone: { w: 1.08, h: 1.36, px: [372, 469] },
+  // phone: upright, the compact layout (it scrolls inside the screen); short enough to leave Zayed and the table in the frame
+  fullPhone: { w: 1.08, h: 1.0, px: [372, 344] },
   simplePhone: { w: 1.0, h: 0.62, px: [372, 231] },
   // the live call: the Anam stream is 3:2 (1152 x 768), a strip for its state and the AI note below it
   live: { w: 1.25, h: 0.97, px: [700, 543] },
@@ -35,12 +36,14 @@ export const SCREEN: Record<"full" | "simple" | "fullPhone" | "simplePhone" | "l
 
 export interface Place { anchor: THREE.Vector3; center: THREE.Vector3; bottom: number; size: Size; full: boolean }
 
-// the phone's screens: over the table's front half, their bottom edge just above Zayed's head at his presenting place
-// phone: the screens rise behind the table's back edge, just above Zayed's head (he stands behind the table, in front of them)
-const PHONE_SCREEN = { x: 0.27, z: -1.75, bottom: 1.92 };
+// phone: the screens rise behind the table's back edge, above Zayed's head (he stands behind the table, beside its right corner)
+const PHONE_SCREEN_DEF = { x: 0.15, z: -1.45, bottom: 1.97 };
+// checks only (?shot): window.__tune.phoneScreen overrides it while composing
+const phoneScreen = () => (typeof window !== "undefined" ? (window as unknown as { __tune?: { phoneScreen?: typeof PHONE_SCREEN_DEF } }).__tune?.phoneScreen : undefined) ?? PHONE_SCREEN_DEF;
 
 /** where a country's screen (or, with code "LIVE", the live call's screen) stands */
 export function screenPlace(code: Code | "LIVE", phone = false): Place {
+  const PHONE_SCREEN = phoneScreen();
   if (code === "LIVE") {
     const size = phone ? SCREEN.livePhone : SCREEN.live;
     const cx = phone ? PHONE_SCREEN.x : 0.86 - size.w / 2 - 0.05, cz = phone ? PHONE_SCREEN.z : -0.05, bottom = phone ? PHONE_SCREEN.bottom : TABLE_Y + 0.3;
