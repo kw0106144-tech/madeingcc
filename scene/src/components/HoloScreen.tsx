@@ -36,7 +36,8 @@ export const SCREEN: Record<"full" | "simple" | "fullPhone" | "simplePhone" | "l
 export interface Place { anchor: THREE.Vector3; center: THREE.Vector3; bottom: number; size: Size; full: boolean }
 
 // the phone's screens: over the table's front half, their bottom edge just above Zayed's head at his presenting place
-const PHONE_SCREEN = { x: 0.27, z: 0.95, bottom: 1.76 };
+// phone: the screens rise behind the table's back edge, just above Zayed's head (he stands behind the table, in front of them)
+const PHONE_SCREEN = { x: 0.27, z: -1.75, bottom: 1.92 };
 
 /** where a country's screen (or, with code "LIVE", the live call's screen) stands */
 export function screenPlace(code: Code | "LIVE", phone = false): Place {
@@ -51,7 +52,7 @@ export function screenPlace(code: Code | "LIVE", phone = false): Place {
   const [ax, az] = project(c.label[0], c.label[1]);
   let cx: number, cz: number, bottom: number;
   if (phone) {
-    // one place for every country: upright over the table's front half, just above Zayed's head (he walks under it,
+    // one place for every country: upright behind the table's back edge, over Zayed's head (he walks under its right side,
     // ZAYED_PRESENT_PHONE), the beam comes from the country
     cx = PHONE_SCREEN.x; cz = PHONE_SCREEN.z; bottom = PHONE_SCREEN.bottom;
   } else {

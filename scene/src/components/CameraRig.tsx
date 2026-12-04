@@ -28,9 +28,9 @@ export function shotFor(name: ShotName, aspect: number, code?: Code | null): Sho
       : { pos: new THREE.Vector3(1.4, 2.5, 7.2), target: new THREE.Vector3(0.45, 1.05, 0), fov: 36 };
   }
   if (name === "establish" || (name === "country" && !code)) {
-    // phone: the whole table from above the front, Zayed at its front right corner, nearer the camera (larger)
+    // phone: the whole table from above the front, Zayed behind it at its far right corner, presenting it
     return portrait
-      ? { pos: new THREE.Vector3(0.2, 3.9, 5.75), target: new THREE.Vector3(0.16, 0.28, 0.42), fov: 50 }
+      ? { pos: new THREE.Vector3(0.24, 3.65, 5.4), target: new THREE.Vector3(0.2, 0.62, 0.22), fov: 50 }
       : { pos: new THREE.Vector3(0.85, 1.95, 4.55), target: new THREE.Vector3(0.42, 0.98, 0.05), fov: 36 };
   }
   // a country's screen (or the live screen) and Zayed turned to it
@@ -38,7 +38,7 @@ export function shotFor(name: ShotName, aspect: number, code?: Code | null): Sho
   const sc = p.center;
   if (portrait) {
     // the screen nearly fills the width in the upper half of the frame (its top under the country strip), Zayed's head and
-    // shoulders below its right side (he walks there: ZAYED_PRESENT_PHONE), the map table behind him
+    // shoulders below its right side (he walks there: ZAYED_PRESENT_PHONE), the map table in front of him
     const vfov = 50 * Math.PI / 180, t = Math.tan(vfov / 2), hfov = 2 * Math.atan(t * Math.max(0.4, aspect));
     const dist = (p.size.w / 2 + 0.04) / Math.tan(hfov / 2);
     const top = sc.y + p.size.h / 2;

@@ -6,7 +6,7 @@
 // one vertical plane in the room, in the clip's own colours (see FRAG): his idle loop always runs; a talking clip (his welcome, a country) cross-
 // fades in over it with his own voice and back out when it ends. Whole-figure motion only: he turns toward what he talks about
 // (a yaw of the figure, limited, because the camera only looks from the front), a subtle lean and a short step, a breath; and a
-// holographic pointer beam from his hand to the screen he explains. A video figure cannot raise its arm or point.
+// stream of light from his open hand, arcing to what he presents. A video figure cannot raise its arm or point.
 //
 // LATER: a rigged 3D GLB of Zayed (made from his photos) replaces the plane behind the SAME API (ZayedApi below: idle, talk,
 // stop, turnTo, pointAt, hand, head), so the room, the camera and the flow do not change: talk() would drive the GLB's visemes
@@ -117,15 +117,31 @@ function videoTex(v: HTMLVideoElement) {
   return t;
 }
 
+// The light from his hand: not a straight rod but a stream of light that leaves his open hand, arcs up over the table and lands on
+// what he presents. A ribbon bent in the vertex shader along a quadratic curve (hand → over the middle → target), always facing the
+// camera; widest and brightest at his hand, thin where it lands; sparks travel along it from his hand outward.
+const BEAM_VERT = /* glsl */ `
+uniform vec3 uH, uC, uT, uCam; uniform float uW, uGrow;
+varying vec2 vUv;
+vec3 bez(float t) { float a = 1.0 - t; return a * a * uH + 2.0 * a * t * uC + t * t * uT; }
+void main(){
+  vUv = uv;
+  float t = uv.x * uGrow;                       // the stream grows out of his hand when he starts pointing
+  vec3 p = bez(t), tan = normalize(bez(min(1.0, t + 0.01)) - bez(max(0.0, t - 0.01)));
+  vec3 side = normalize(cross(tan, normalize(uCam - p)));
+  float w = uW * mix(1.0, 0.28, uv.x);
+  gl_Position = projectionMatrix * viewMatrix * vec4(p + side * (uv.y - 0.5) * w, 1.0);
+}`;
 const BEAM_FRAG = /* glsl */ `
 uniform float uTime, uOn; uniform vec3 uCol; varying vec2 vUv;
 void main(){
   float across = 1.0 - abs(vUv.y - 0.5) * 2.0;
-  float core = pow(across, 3.0);
-  float k = fract(vUv.x * 3.0 - uTime * 1.4);
-  float pulse = smoothstep(0.0, 0.08, k) * smoothstep(0.3, 0.08, k);
-  float ends = smoothstep(0.0, 0.025, vUv.x) * smoothstep(1.0, 0.85, vUv.x);   // x = 0 at his hand
-  gl_FragColor = vec4(uCol * (1.0 + pulse * 2.0), (core * 0.55 + pulse * core * 0.8) * ends * uOn);
+  float core = pow(across, 4.0), halo = pow(across, 1.5) * 0.35;
+  float k = fract(vUv.x * 4.0 - uTime * 0.9);
+  float spark = smoothstep(0.0, 0.05, k) * smoothstep(0.22, 0.05, k);
+  float ends = smoothstep(0.0, 0.04, vUv.x) * smoothstep(1.0, 0.9, vUv.x);   // x = 0 at his hand
+  float near = mix(1.25, 0.7, vUv.x);                                         // brighter as it leaves his hand
+  gl_FragColor = vec4(uCol * (1.0 + spark * 1.6), (core * 0.6 + halo + spark * core * 0.9) * near * ends * uOn);
 }`;
 
 export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, number]; presentAt?: [number, number, number]; baseYaw?: number; reducedMotion: boolean }>(function ZayedCharacter({ position, presentAt, baseYaw = 0, reducedMotion }, ref) {
@@ -153,7 +169,7 @@ export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, 
 
   const st = useRef({
     talking: false, mix: 0, idleReady: false, turn: 0, turnWant: 0, lookAt: null as THREE.Vector3 | null,
-    point: null as THREE.Vector3 | null, beam: 0, step: 0, stepFrom: 0, stepTo: 0, stepT: 1, resolve: null as ((b: boolean) => void) | null, muted: false,
+    point: null as THREE.Vector3 | null, beam: 0, grow: 0, step: 0, stepFrom: 0, stepTo: 0, stepT: 1, resolve: null as ((b: boolean) => void) | null, muted: false,
     px: position[0], pz: position[2], walk: 0,
   });
 
@@ -237,10 +253,14 @@ export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, 
   useImperativeHandle(ref, () => api, [api]);
   useEffect(() => { if (new URLSearchParams(location.search).has("shot")) (window as unknown as Record<string, unknown>).__zdbg = { vids, uniforms, grp, body }; }, [vids, uniforms]);
 
-  // the pointer beam (a ribbon that always faces the camera, from his hand to the target)
-  const beamGeo = useMemo(() => new THREE.PlaneGeometry(1, 1, 24, 1), []);
+  // the light from his hand (BEAM_VERT: a curved ribbon that always faces the camera, from his hand to the target)
+  const beamGeo = useMemo(() => new THREE.PlaneGeometry(1, 1, 48, 1).translate(0.5, 0.5, 0), []);   // uv = position: 0..1
   const beamMesh = useRef<THREE.Mesh>(null);
-  const beamUni = useMemo(() => ({ uTime: { value: 0 }, uOn: { value: 0 }, uCol: { value: hot("cream", 2.0) } }), []);
+  const beamUni = useMemo(() => ({
+    uTime: { value: 0 }, uOn: { value: 0 }, uCol: { value: hot("cream", 2.0) }, uW: { value: 0.03 }, uGrow: { value: 0 },
+    uH: { value: new THREE.Vector3() }, uC: { value: new THREE.Vector3() }, uT: { value: new THREE.Vector3() }, uCam: { value: new THREE.Vector3() },
+  }), []);
+  const landGlow = useRef<THREE.Mesh>(null);
   const handGlow = useRef<THREE.Mesh>(null);
   const shadowTex = useMemo(() => {
     const c = document.createElement("canvas"); c.width = c.height = 128;
@@ -298,27 +318,34 @@ export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, 
     const on = s.point && !reducedMotion ? 1 : 0;
     s.beam += (on - s.beam) * Math.min(1, dt * 3);
     beamUni.uOn.value = s.beam; beamUni.uTime.value = clock.elapsedTime;
-    const bm = beamMesh.current;
+    // it grows out of his hand when he starts pointing, and fades when he stops
+    s.grow = on ? Math.min(1, s.grow + dt / 0.55) : s.beam < 0.02 ? 0 : s.grow;
+    const growK = 1 - Math.pow(1 - s.grow, 3);
+    beamUni.uGrow.value = reducedMotion ? 1 : growK;
+    const bm = beamMesh.current, lit = s.beam > 0.01 && !!s.point;
     if (bm) {
-      bm.visible = s.beam > 0.01;
-      if (bm.visible && s.point) {
-        const h = api.hand(), t = s.point, mid = tmpV.copy(h).add(t).multiplyScalar(0.5);
-        const len = h.distanceTo(t);
-        bm.position.copy(mid);
-        // orient: x along the beam, the ribbon's face toward the camera
-        const xAxis = new THREE.Vector3().subVectors(t, h).normalize();
-        const toCam = new THREE.Vector3().subVectors(camera.position, mid).normalize();
-        const yAxis = new THREE.Vector3().crossVectors(toCam, xAxis).normalize();
-        const zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
-        bm.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis));
-        bm.scale.set(len, 0.022, 1);
+      bm.visible = lit;
+      if (lit && s.point) {
+        const h = api.hand(), t = s.point, len = h.distanceTo(t);
+        // the arc's top: over the middle, lifted by a quarter of its length (more when he is behind the table, so it clears the rim)
+        const c = tmpV.copy(h).add(t).multiplyScalar(0.5);
+        c.y = Math.max(h.y, t.y) + 0.18 + len * 0.22;
+        beamUni.uH.value.copy(h); beamUni.uC.value.copy(c); beamUni.uT.value.copy(t); beamUni.uCam.value.copy(camera.position);
       }
     }
+    const pulse = 0.8 + 0.2 * Math.sin(clock.elapsedTime * 5);
     if (handGlow.current) {
       handGlow.current.visible = s.beam > 0.01;
       handGlow.current.position.copy(api.hand());
       handGlow.current.quaternion.copy(camera.quaternion);
-      (handGlow.current.material as THREE.MeshBasicMaterial).opacity = s.beam * (0.75 + 0.25 * Math.sin(clock.elapsedTime * 5));
+      handGlow.current.scale.setScalar(0.6 + 0.4 * growK + 0.08 * Math.sin(clock.elapsedTime * 3.1));
+      (handGlow.current.material as THREE.MeshBasicMaterial).opacity = s.beam * pulse;
+    }
+    if (landGlow.current) {
+      landGlow.current.visible = lit && s.grow > 0.95;
+      if (s.point) landGlow.current.position.copy(s.point);
+      landGlow.current.quaternion.copy(camera.quaternion);
+      (landGlow.current.material as THREE.MeshBasicMaterial).opacity = s.beam * 0.7 * pulse;
     }
   });
 
@@ -355,10 +382,15 @@ export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, 
           the beam visibly starts at his hand. Neither is hidden by the table's rim (his hand is often just behind its corner in the
           camera's view): light in the air, not objects */}
       <mesh ref={beamMesh} geometry={beamGeo} renderOrder={7.4} visible={false} frustumCulled={false}>
-        <shaderMaterial vertexShader={VERT} fragmentShader={BEAM_FRAG} ref={bindUniforms(beamUni)} transparent depthWrite={false} depthTest={false} blending={THREE.AdditiveBlending} toneMapped={false} side={THREE.DoubleSide} />
+        <shaderMaterial vertexShader={BEAM_VERT} fragmentShader={BEAM_FRAG} ref={bindUniforms(beamUni)} transparent depthWrite={false} depthTest={false} blending={THREE.AdditiveBlending} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
       <mesh ref={handGlow} renderOrder={9} visible={false} frustumCulled={false}>
-        <planeGeometry args={[0.075, 0.075]} />
+        <planeGeometry args={[0.2, 0.2]} />
+        <meshBasicMaterial map={glowTex} color={C.cream} transparent depthWrite={false} depthTest={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+      </mesh>
+      {/* where the light lands */}
+      <mesh ref={landGlow} renderOrder={9} visible={false} frustumCulled={false}>
+        <planeGeometry args={[0.16, 0.16]} />
         <meshBasicMaterial map={glowTex} color={C.cream} transparent depthWrite={false} depthTest={false} blending={THREE.AdditiveBlending} toneMapped={false} />
       </mesh>
     </>

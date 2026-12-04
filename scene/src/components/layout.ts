@@ -1,9 +1,14 @@
 // Where things stand in the room (metres). Desktop: Zayed beside the table's right edge (as seen by the visitor), a little toward
-// the visitor, so he and the whole table are in one shot. Phone (portrait): he stands in front of the table's right corner, nearer the
-// camera, so that the whole table fits the narrow frame and he is drawn large; the screens rise over the table's front half.
+// the visitor, so he and the whole table are in one shot. Phone (portrait): he stands BEHIND the table, at its far right corner, so
+// that the phone's shot from above the front shows the whole table with him above it, presenting it toward the visitor (the owner's
+// layout, 2026-12-04: not in front of the table at the bottom of the frame).
 export const ZAYED_POS: [number, number, number] = [1.74, 0, 0.28];
-export const ZAYED_POS_PHONE: [number, number, number] = [0.78, 0, 2.5];
-export const zayedPos = (phone: boolean): [number, number, number] => (phone ? ZAYED_POS_PHONE : ZAYED_POS);
-// phone: while a screen is open he walks to just under it (left, in front of the table), so that he stays in the frame of the
-// screen's shot; he walks back when it closes
-export const ZAYED_PRESENT_PHONE: [number, number, number] = [0.6, 0, 1.28];
+export const ZAYED_POS_PHONE: [number, number, number] = [1.0, 0, -1.4];
+export const zayedPos = (phone: boolean): [number, number, number] => {
+  // checks only (?shot): his place can be overridden from the console while composing (window.__tune.zayedP|zayedL)
+  const o = typeof window !== "undefined" ? (window as unknown as { __tune?: Record<string, [number, number, number]> }).__tune?.[phone ? "zayedP" : "zayedL"] : undefined;
+  return o ?? (phone ? ZAYED_POS_PHONE : ZAYED_POS);
+};
+// phone: while a screen is open (it rises behind the table's back edge) he walks along the back of the table to just under its
+// right side, so that his head and shoulders stay in the frame of the screen's shot; he walks back when it closes
+export const ZAYED_PRESENT_PHONE: [number, number, number] = [0.64, 0, -1.3];
