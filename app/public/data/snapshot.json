@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-04T11:25:39.332Z",
+ "generated_at": "2026-12-04T15:40:59.209Z",
  "method": "Counted with each national platform's own listing code (see scripts/snapshot.mjs). Open = closing date strictly after today's local date; a notice closing today is closed.",
  "countries": {
   "SA": {
@@ -67,7 +67,7 @@
     "name_en": "Made in Saudi Gate",
     "url": "https://madeinsaudigate.com/",
     "data_updated": "2026-12-04",
-    "commit": "da323a3"
+    "commit": "c183629"
    },
    "samples": {
     "factories": [
@@ -861,7 +861,7 @@
     "name_en": "Made in UAE Gate",
     "url": "https://madeinuaegate.ae/",
     "data_updated": "2026-12-04",
-    "commit": "a249431"
+    "commit": "26f4513"
    },
    "samples": {
     "factories": [
@@ -1641,7 +1641,7 @@
     "name_en": "Made in Qatar Gate",
     "url": "https://madeinqatargate.pages.dev/",
     "data_updated": "2026-12-04",
-    "commit": "d758490"
+    "commit": "c6cd352"
    },
    "samples": {
     "factories": [
@@ -2018,7 +2018,7 @@
    "today": "2026-12-04",
    "counts": {
     "factories": 696,
-    "products": 0,
+    "products": 224,
     "open_tenders": 178,
     "open_rfqs": 203,
     "projects": 20,
@@ -2075,7 +2075,7 @@
     "name_en": "Made in Kuwait Gate",
     "url": "https://www.madeinkuwaitgate.com/",
     "data_updated": "2026-12-04",
-    "commit": "b7fa11e"
+    "commit": "1e28170"
    },
    "samples": {
     "factories": [
@@ -2444,7 +2444,7 @@
    "today": "2026-12-04",
    "counts": {
     "factories": 711,
-    "products": 0,
+    "products": 209,
     "open_tenders": 185,
     "open_rfqs": 0,
     "projects": 34,
@@ -2501,7 +2501,7 @@
     "name_en": "Made in Oman Gate",
     "url": "https://www.madeinomangate.com/",
     "data_updated": "2026-12-04",
-    "commit": "959305f"
+    "commit": "82c3da3"
    },
    "samples": {
     "factories": [
