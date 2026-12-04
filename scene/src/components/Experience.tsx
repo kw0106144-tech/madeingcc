@@ -5,6 +5,7 @@
 // them (one clip each), Bahrain «قريباً» (a caption line, no clip) → back to the establishing shot. Next / stop controls; any
 // country can be picked at any time (on the table or in the tour strip) and he explains it. «🎥 كلّم زايد مباشرة» opens his live
 // call on a holographic screen next to him. The slim bar keeps the site's navigation (the site itself is at /explore/).
+import { PerformanceMonitor } from "@react-three/drei";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useThree } from "@react-three/fiber";
@@ -109,6 +110,7 @@ export default function Experience() {
   const [data, setData] = useState<SceneData | null>(null);
   const [webgl, setWebgl] = useState(true);
   const [lost, setLost] = useState(false);
+  const [dpr, setDpr] = useState<number | [number, number]>(() => [1, typeof window !== "undefined" && window.innerWidth < 760 ? 2 : 1.5]);
   const [phone, setPhone] = useState(false);
   const zayed = useRef<ZayedApi | null>(null);
   const token = useRef(0);
@@ -313,11 +315,13 @@ export default function Experience() {
               // a lost context (the GPU reset, too many tabs): the poster instead of a frozen or blank room
               gl.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); void closeLive(); zayed.current?.stop(); setLost(true); setWebgl(false); }, { once: true });
             }}
-            dpr={[1, phone ? 2 : 1.75]}
+            dpr={dpr}
             gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
             camera={{ fov: 36, near: 0.05, far: 60, position: [1.4, 2.5, 7.2] }}
             onPointerMissed={() => room.set({ hover: null })}
           >
+            {/* a GPU that cannot keep up (a large screen, a laptop's integrated GPU): fewer pixels before it stalls or resets */}
+            <PerformanceMonitor flipflops={2} onDecline={() => setDpr(1)} onFallback={() => setDpr(1)} />
             <Suspense fallback={null}>
               <Scene geo={geo} data={data} zayed={zayed} phone={phone} reducedMotion={reducedMotion} />
             </Suspense>
