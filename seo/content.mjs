@@ -3,7 +3,7 @@
 // those of docs/zayed/system-prompt.md. Nothing here invents a count, price, contact, address, rating or partnership.
 import { COUNTRIES, LIVE, byCode, ZONE_TYPES, TENDERS_GATE, PACKAGES, IDENTITY } from "./countries.mjs";
 import { SITE, pathOf } from "./meta.mjs";
-import { esc, L, num, out } from "./layout.mjs";
+import { esc, L, num, out, contactLinks } from "./layout.mjs";
 
 const AR = (lang) => lang === "ar";
 const P = (reg, key, lang) => pathOf(reg.find((x) => x.key === key), lang);
@@ -259,6 +259,10 @@ ${faqItems(ctx).map(([q, ans]) => `<details open><summary><h2 class="q">${esc(q)
     return `<h1>${esc(L(ctx.p.h1, lang))}</h1>
 <p class="lead">${a ? "أسرع طريق إلى إجابة هو المنصة الوطنية للدولة التي يهمّك سوقها: فيها التسجيل وطلبات الأسعار والتواصل مع فريقها ومساعديها." : "The quickest way to an answer is the national platform of the country whose market matters to you: registration, requests for quotation and its team and assistants are there."}</p>
 <div class="tbl"><table><thead><tr><th>${a ? "الدولة" : "Country"}</th><th>${a ? "المنصة" : "Platform"}</th><th>${a ? "المساعدون" : "Assistants"}</th><th>${a ? "التسجيل" : "Register"}</th></tr></thead><tbody>${LIVE.map((c) => `<tr><td>${cLink(reg, c, lang)}</td><td>${out(c.url, `<span class="ltr">${esc(c.site)}</span>`, { track: "platform_click", country: c.code })}</td><td>${esc(L(c.assistants, lang))}</td><td>${out(snap.countries[c.code].links.register, a ? "صفحة التسجيل" : "Registration page", { track: "registration_click", country: c.code })}</td></tr>`).join("")}</tbody></table></div>
+<h2>${a ? "تواصل مع المنصة" : "Contact the platform"}</h2>
+<p>${esc(L(IDENTITY.operator, lang))}</p>
+<p>${esc(L(IDENTITY.address, lang))}</p>
+<ul class="list"><li>${a ? "البريد الإلكتروني" : "E-mail"}: ${contactLinks().mail}</li><li>${a ? "الهاتف" : "Phone"}: ${contactLinks().tels}</li></ul>
 <h2>${a ? "تحدّث مع زايد" : "Talk to Zayed"}</h2>
 <p>${a ? "في" : "In"} <a href="${a ? "/" : "/en/"}">${a ? "قاعة العرض" : "the presentation room"}</a>${a ? " يجيب زايد، المرشد الرقمي للمنصة، عن أسئلتك بالصوت والصورة عندما تكون المكالمة متاحة، وعلى" : " Zayed, the platform's digital guide, answers your questions by voice and video when the call is available, and on"} <a href="${SITE.explore}?lang=${lang}">${a ? "خريطة الخليج" : "the GCC map"}</a> ${a ? "مساعد نصي يبحث في بيانات المنصات." : "a text assistant searches the platforms' data."}</p>
 <h2>${a ? "المناقصات الخليجية" : "Gulf tenders"}</h2>

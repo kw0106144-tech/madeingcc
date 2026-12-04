@@ -146,6 +146,10 @@ export const PACKAGES = [
 export const IDENTITY = {
   umbrella: ["تعمل تحت مظلة اتحاد الصناعات لدول مجلس التعاون الخليجي", "Operating under the umbrella of the Federation of GCC Industries"],
   operator: ["المشغّل: مجمع للتعامل الإلكتروني ايتندر جيت شركة الشخص الواحد ذ.م.م – دبي", "Operator: ETENDER GATE PORTAL CO. L.L.C, Dubai, United Arab Emirates"],
+  // the operator's contact details, word for word from uaebusinessgate.ae (the owner, 2026-12-04: «بيانات التواصل والملكية»)
+  address: ["مكتب رقم 103، الطابق الأول، طريق أم هرير، مبنى المخاوي، عود ميثاء، مقابل نادي النصر، دبي، الإمارات العربية المتحدة · ص.ب 80744 دبي", "Office 103, First Floor, Umm Hurair Road, Al Makhawi Building, Oud Metha, opposite Al Nasr Club, Dubai, United Arab Emirates · P.O. Box 80744 Dubai"],
+  email: "info@uaebusinessgate.ae",
+  phones: ["+971 4 398 4283", "+971 56 985 5558"],
   // the owner's positioning (2026-12-04), in Modern Standard Arabic on the pages
   positioning: ["منصة صنع في الخليج هي المنصة الرقمية المتطورة الوحيدة التي تربط أسواق دول مجلس التعاون الخليجي في سوق واحدة: من المصنع إلى المنفذ والمورد مباشرة، دون قيود.", "Made in GCC is the only advanced digital platform that links the GCC markets into one market — from the factory to the outlet and the supplier, directly, without restrictions."],
 };

@@ -141,6 +141,7 @@ ${bidiDates(body)}
 <div><h2>${lang === "ar" ? "المنصات الوطنية" : "National platforms"}</h2><ul>${LIVE.map((c) => `<li>${out(c.url, esc(L(c.platform, lang)), { track: "platform_click", country: c.code })}</li>`).join("")}<li>${out(TENDERS_GATE.url, esc(L(TENDERS_GATE.name, lang)), { track: "platform_click", country: "GCC" })}</li></ul></div>
 </div>
 <p class="ident">${esc(L(IDENTITY.umbrella, lang))} · ${esc(L(IDENTITY.operator, lang))}</p>
+<p class="small">${esc(L(IDENTITY.address, lang))} · ${contactLinks().tels} · ${contactLinks().mail}</p>
 <p class="small">${bidiDates(">" + (lang === "ar" ? `البيانات: المنصات الوطنية «صنع في»، لقطة ${snapDate}. المنصة ليست جهة حكومية، ولا تضمن عقداً أو ترسية.` : `Data: the national «Made in» platforms, snapshot of ${snapDate}. The platform is not a government body and guarantees no contract or award.`) + "<").slice(1, -1)}</p>
 </div>
 </footer>
@@ -188,3 +189,11 @@ dl.facts{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:8p
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:18px}
 .ident{margin-top:20px;color:var(--cream2);font-size:14.5px}.small{font-size:13.5px;color:var(--ink3)}
 @media (max-width:760px){body{font-size:16px}.room{display:none}.top-in{gap:8px}.nav{order:3;flex-basis:100%}.explore{margin-inline-start:auto;font-size:12.5px;padding:6px 11px}.hero{grid-template-columns:1fr}.hero .flag{width:64px;height:48px;order:-1}dl.facts{grid-template-columns:1fr}dl.facts dd{margin-bottom:6px}}`;
+
+// the operator's e-mail and phones as links (LTR inside Arabic text)
+export function contactLinks() {
+  return {
+    mail: `<a class="ltr" href="mailto:${IDENTITY.email}">${IDENTITY.email}</a>`,
+    tels: IDENTITY.phones.map((t) => `<a class="ltr" href="tel:${t.replace(/\s+/g, "")}">${t}</a>`).join(" · "),
+  };
+}
