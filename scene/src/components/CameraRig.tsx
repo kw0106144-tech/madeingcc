@@ -30,7 +30,7 @@ export function shotFor(name: ShotName, aspect: number, code?: Code | null): Sho
   if (name === "establish" || (name === "country" && !code)) {
     // phone: the whole table from above the front, Zayed at its front right corner, nearer the camera (larger)
     return portrait
-      ? { pos: new THREE.Vector3(0.25, 4.15, 5.7), target: new THREE.Vector3(0.22, 0.78, 0.42), fov: 50 }
+      ? { pos: new THREE.Vector3(0.2, 3.9, 5.75), target: new THREE.Vector3(0.16, 0.28, 0.42), fov: 50 }
       : { pos: new THREE.Vector3(0.85, 1.95, 4.55), target: new THREE.Vector3(0.42, 0.98, 0.05), fov: 36 };
   }
   // a country's screen (or the live screen) and Zayed turned to it

@@ -26,7 +26,7 @@ export const SCREEN: Record<"full" | "simple" | "fullPhone" | "simplePhone" | "l
   full: { w: 1.6, h: 1.02, px: [880, 561] },
   simple: { w: 0.92, h: 0.44, px: [600, 287] },
   // phone: upright, the compact layout (one column of tiles, it scrolls inside the screen)
-  fullPhone: { w: 1.08, h: 1.2, px: [372, 413] },
+  fullPhone: { w: 1.08, h: 1.36, px: [372, 469] },
   simplePhone: { w: 1.0, h: 0.62, px: [372, 231] },
   // the live call: the Anam stream is 3:2 (1152 x 768), a strip for its state and the AI note below it
   live: { w: 1.25, h: 0.97, px: [700, 543] },
@@ -36,7 +36,7 @@ export const SCREEN: Record<"full" | "simple" | "fullPhone" | "simplePhone" | "l
 export interface Place { anchor: THREE.Vector3; center: THREE.Vector3; bottom: number; size: Size; full: boolean }
 
 // the phone's screens: over the table's front half, their bottom edge just above Zayed's head at his presenting place
-const PHONE_SCREEN = { x: 0.27, z: 0.95, bottom: 1.88 };
+const PHONE_SCREEN = { x: 0.27, z: 0.95, bottom: 1.76 };
 
 /** where a country's screen (or, with code "LIVE", the live call's screen) stands */
 export function screenPlace(code: Code | "LIVE", phone = false): Place {
@@ -167,7 +167,7 @@ function Screen({ code, data, closing, onGone }: { code: Code | "LIVE"; data: Sc
                 <shaderMaterial vertexShader={GLASS_VERT} fragmentShader={GLASS_FRAG} ref={bindUniforms(uniforms)} transparent depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
               </mesh>
               <Html transform wrapperClass="h3d" distanceFactor={(w / px[0]) * 400} position={[0, 0, 0.004]} zIndexRange={[40, 30]} pointerEvents={contentOn ? "auto" : "none"}>
-                <div className={"holo" + (contentOn ? " is-on" : "") + (phone ? " is-phone" : "")} style={{ width: px[0], height: px[1] }} dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
+                <div className={"holo" + (contentOn ? " is-on" : "") + (phone ? " is-phone" : "")} data-screen={code} style={{ width: px[0], height: px[1] }} dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
                   {body}
                 </div>
               </Html>

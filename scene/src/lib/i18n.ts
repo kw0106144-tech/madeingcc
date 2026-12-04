@@ -23,7 +23,10 @@ export const S = {
   enterBtn: ["ادخل القاعة", "Enter the room"],
   enterNote: ["يتحدث زايد بالعربية بصوته، مع ترجمة مكتوبة.", "Zayed speaks Arabic in his own voice, with English captions."],
   loading: ["تجهيز القاعة…", "Preparing the room…"],
-  noWebgl: ["هذا المتصفح لا يعرض المشهد ثلاثي الأبعاد. تفضلوا بزيارة الموقع.", "This browser cannot show the 3D room. Please visit the website."],
+  noWebgl: ["هذا المتصفح لا يعرض القاعة ثلاثية الأبعاد، فهذه صورتها وشاشات الدول. وتفضلوا بزيارة الموقع.", "This browser cannot show the 3D room, so here are its picture and the countries' screens. You can also visit the website."],
+  glLost: ["توقف عرض القاعة ثلاثية الأبعاد في هذا المتصفح، فهذه صورتها وشاشات الدول. أعيدوا تحميل الصفحة لعرضها من جديد.", "The 3D room stopped in this browser, so here are its picture and the countries' screens. Reload the page to show it again."],
+  glRetry: ["أعد تحميل القاعة", "Reload the room"],
+  posterAlt: ["قاعة العرض: زايد بجانب طاولة الخليج المضيئة", "The presentation room: Zayed beside the lit GCC table"],
 
   hintPick: ["اختر دولة على الطاولة", "Select a country on the table"],
   mute: ["كتم الصوت", "Mute"],

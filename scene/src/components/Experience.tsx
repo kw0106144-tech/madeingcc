@@ -25,7 +25,8 @@ import { ZayedCharacter, type ZayedApi } from "./ZayedCharacter";
 import { CameraRig } from "./CameraRig";
 import { Effects } from "./Effects";
 import { zayedPos, ZAYED_PRESENT_PHONE } from "./layout";
-import { closeLive, endCall, mockLive, openLive, probe, start as startLive, toggleMic, useLive } from "./LiveCall";
+import { Fallback } from "./Fallback";
+import { closeLive, endCall, mockLive, openLive, probe, sayText, start as startLive, toggleMic, useLive } from "./LiveCall";
 
 function Env() {
   const { gl, scene } = useThree();
@@ -68,8 +69,15 @@ function Scene({ geo, data, zayed, phone, reducedMotion }: { geo: Geo; data: Sce
   );
 }
 
+/** the room needs WebGL 2 (three.js r163+); without it (or with ?nogl, checks only) the page shows the poster (Fallback) */
 function hasWebGL(): boolean {
-  try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; }
+  if (new URLSearchParams(location.search).has("nogl")) return false;
+  try { const c = document.createElement("canvas"); return !!c.getContext("webgl2"); } catch { return false; }
+}
+
+/** a control: its icon, and its label (on phones only the icon shows, the label stays its accessible name) */
+function Ctl({ icon, label, className = "", ...rest }: { icon: string; label: string } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button className={"ctl " + className} aria-label={label} title={label} {...rest}><span className="ctl-i" aria-hidden>{icon}</span><span className="ctl-t">{label}</span></button>;
 }
 
 /** the logo on its cream plate (the top bar) */
@@ -100,6 +108,7 @@ export default function Experience() {
   const [geo, setGeo] = useState<Geo | null>(null);
   const [data, setData] = useState<SceneData | null>(null);
   const [webgl, setWebgl] = useState(true);
+  const [lost, setLost] = useState(false);
   const [phone, setPhone] = useState(false);
   const zayed = useRef<ZayedApi | null>(null);
   const token = useRef(0);
@@ -266,7 +275,7 @@ export default function Experience() {
   // checks only: ?shot exposes the director to the screenshot script (scene/scripts/shots.mjs)
   useEffect(() => {
     if (!new URLSearchParams(location.search).has("shot")) return;
-    (window as unknown as Record<string, unknown>).__mig = { room, zayed: () => zayed.current, enter, pick, tour: startTour, next: nextStep, goLive, mockLive };
+    (window as unknown as Record<string, unknown>).__mig = { room, zayed: () => zayed.current, enter, pick, tour: startTour, next: nextStep, goLive, mockLive, sayText, endCall };
   });
   const toggleMute = () => { const m = !room.get().muted; room.set({ muted: m }); zayed.current?.setMuted(m); };
   const skip = () => {
@@ -281,8 +290,10 @@ export default function Experience() {
   const nav: Array<[Parameters<typeof tr>[0], string]> = [["navAbout", "#sec-about"], ["navCountries", "#sec-countries"], ["navIndustries", "#sec-industries"], ["navTenders", "#sec-tenders"], ["navSuppliers", "#sec-suppliers"]];
   const inLive = live !== "off";
   const inCall = live === "live" || live === "connecting";
-  const liveCap = capPersona.trim() ? `${R("zayed")}: ${capPersona.trim().length > 200 ? "…" + capPersona.trim().slice(-200) : capPersona.trim()}` : capUser.trim() ? `${R("liveYou")}: ${capUser.trim()}` : "";
-  const capText = inLive ? liveCap : cue ? cue.text[lang === "ar" ? 0 : 1] : line ? line[lang === "ar" ? 0 : 1] : "";
+  // the live call's captions are in the language he speaks (he answers in the visitor's language): only the label is the page's
+  const pc = capPersona.trim(), uc = capUser.trim();
+  const liveCap: [string, string] | null = pc ? [R("zayed"), pc.length > 200 ? "…" + pc.slice(-200) : pc] : uc ? [R("liveYou"), uc] : null;
+  const capText = inLive ? "" : cue ? cue.text[lang === "ar" ? 0 : 1] : line ? line[lang === "ar" ? 0 : 1] : "";
 
   return (
     <div className={"room" + (phone ? " is-phone" : "") + (inLive ? " is-live" : "")} data-phase={phase}>
@@ -298,6 +309,10 @@ export default function Experience() {
       <div className="stage">
         {webgl && geo ? (
           <Canvas
+            onCreated={({ gl }) => {
+              // a lost context (the GPU reset, too many tabs): the poster instead of a frozen or blank room
+              gl.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); void closeLive(); zayed.current?.stop(); setLost(true); setWebgl(false); }, { once: true });
+            }}
             dpr={[1, phone ? 2 : 1.75]}
             gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
             camera={{ fov: 36, near: 0.05, far: 60, position: [1.4, 2.5, 7.2] }}
@@ -308,9 +323,7 @@ export default function Experience() {
             </Suspense>
           </Canvas>
         ) : null}
-        {!webgl ? (
-          <div className="nogl"><img src="/img/zayed-full.webp" alt="" /><p>{R("noWebgl")}</p><a className="btn btn-gold" href={EXPLORE + "?lang=" + lang}>{R("navExplore")}</a></div>
-        ) : null}
+        {!webgl ? <Fallback data={data} phone={phone} lost={lost} /> : null}
         <div className="vignette" aria-hidden />
       </div>
 
@@ -327,7 +340,7 @@ export default function Experience() {
         </div>
       ) : null}
 
-      {phase !== "intro" && !inLive ? (
+      {phase !== "intro" && !inLive && webgl ? (
         <nav className={"tourbar" + (tour ? " is-tour" : "")} aria-label={R("countriesAria")}>
           {TOUR.map((c) => (
             <button key={c} className={"tb" + (selected === c ? " is-on" : "")} onClick={() => pick(c)} aria-pressed={selected === c}>
@@ -337,41 +350,43 @@ export default function Experience() {
         </nav>
       ) : null}
 
-      {capText ? (
+      {!webgl ? null : capText ? (
         <div className="captions" aria-live="polite"><span dir={lang === "ar" ? "rtl" : "ltr"}>{capText}</span></div>
+      ) : liveCap ? (
+        <div className="captions" aria-live="polite"><span dir={lang === "ar" ? "rtl" : "ltr"}><b>{liveCap[0]}:</b> <bdi>{liveCap[1]}</bdi></span></div>
       ) : null}
 
-      {phase !== "intro" ? (
+      {phase !== "intro" && webgl ? (
         <div className="controls">
           {inLive ? (
             <>
-              {inCall ? <button className="ctl" onClick={toggleMic} aria-pressed={micMuted}>{micMuted ? "🎙️ " + R("liveUnmute") : "🔇 " + R("liveMute")}</button> : null}
-              {inCall ? <button className="ctl ctl-end" onClick={() => void endCall()}>⏹ {R("liveEnd")}</button> : null}
-              {live === "ended" || live === "error" || live === "busy" ? <button className="ctl ctl-gold" onClick={() => void startLive()}>🎥 {R("liveStart")}</button> : null}
-              <button className="ctl" onClick={leaveLive}>✕ {R("liveClose")}</button>
+              {inCall ? <Ctl onClick={toggleMic} aria-pressed={micMuted} icon={micMuted ? "🎙️" : "🔇"} label={micMuted ? R("liveUnmute") : R("liveMute")} /> : null}
+              {inCall ? <Ctl className="ctl-end ctl-keep" onClick={() => void endCall()} icon="⏹" label={R("liveEnd")} /> : null}
+              {live === "ended" || live === "error" || live === "busy" ? <Ctl className="ctl-gold ctl-keep" onClick={() => void startLive()} icon="🎥" label={R("liveStart")} /> : null}
+              <Ctl onClick={leaveLive} icon="✕" label={R("liveClose")} />
             </>
           ) : (
             <>
-              <button className="ctl" onClick={toggleMute} aria-pressed={muted}>{muted ? "🔇 " + R("unmute") : "🔊 " + R("mute")}</button>
+              <Ctl onClick={toggleMute} aria-pressed={muted} icon={muted ? "🔇" : "🔊"} label={muted ? R("unmute") : R("mute")} />
               {speaking || tour ? (
                 <>
-                  <button className="ctl" onClick={skip}>⏭ {tour || speaking === "home" ? R("next") : R("skip")}</button>
-                  {tour ? <button className="ctl" onClick={stopTour}>⏹ {R("stopTour")}</button> : null}
+                  <Ctl onClick={skip} icon="⏭" label={tour || speaking === "home" ? R("next") : R("skip")} />
+                  {tour ? <Ctl onClick={stopTour} icon="⏹" label={R("stopTour")} /> : null}
                 </>
               ) : (
                 <>
-                  <button className="ctl" onClick={() => startTour(0)}>▶ {R("startTour")}</button>
-                  <button className="ctl" onClick={startGreeting}>↺ {R("replay")}</button>
+                  <Ctl className="ctl-keep" onClick={() => startTour(0)} icon="▶" label={R("startTour")} />
+                  <Ctl onClick={startGreeting} icon="↺" label={R("replay")} />
                 </>
               )}
-              {selected && !tour ? <button className="ctl" onClick={closeScreen}>✕ {R("closeScreen")}</button> : null}
-              <button className={"ctl ctl-live" + (liveAvail === "off" ? " is-soon" : "")} onClick={goLive}>🎥 {liveAvail === "off" ? R("liveSoon") : R("live")}</button>
+              {selected && !tour ? <Ctl onClick={closeScreen} icon="✕" label={R("closeScreen")} /> : null}
+              <Ctl className={"ctl-live ctl-keep" + (liveAvail === "off" ? " is-soon" : "")} onClick={goLive} icon="🎥" label={liveAvail === "off" ? R("liveSoon") : R("live")} />
             </>
           )}
         </div>
       ) : null}
 
-      {phase === "free" && !selected && !speaking && !tour && !inLive ? <div className="hint">{R("hintPick")}</div> : null}
+      {phase === "free" && webgl && !selected && !speaking && !tour && !inLive ? <div className="hint">{R("hintPick")}</div> : null}
     </div>
   );
 }

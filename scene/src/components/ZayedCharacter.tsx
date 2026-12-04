@@ -18,7 +18,6 @@ import { useFrame, useLoader } from "@react-three/fiber";
 import type { Clip } from "@/lib/script";
 import { C, hot } from "@/lib/palette";
 import { room } from "@/lib/store";
-import { FIGURE_LAYER } from "./layout";
 
 export interface ZayedApi {
   /** back to his idle loop (a talking clip, if any, stops) */
@@ -48,11 +47,13 @@ const HAND_UV = new THREE.Vector2(0.15, 0.445);    // his right hand (on the tab
 const VERT = /* glsl */ `
 varying vec2 vUv;
 void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-// He is drawn as a real person: his clip's own colours, full opacity (only the matte cuts him out), no tint, rim, glow, fog or
-// bloom. The scene's last pass applies ACES tone mapping (exposure uToneExp) to everything; for his pixels this shader applies its
-// exact inverse first (three's ACESFilmicToneMapping: input matrix, RRT+ODT fit, output matrix), so the screen shows the clip's
-// colours unchanged. He is drawn after the bloom (Effects, FIGURE_LAYER), so his white kandura never glows.
+// He is drawn as a real person, in the normal scene pass: his clip's own colours, full opacity (only the matte cuts him out), no
+// tint, rim, glow or fog. The scene's last pass applies ACES tone mapping (exposure uToneExp) to everything; for his pixels this
+// shader applies its exact inverse first (three's ACESFilmicToneMapping: input matrix, RRT+ODT fit, output matrix), so the screen
+// shows the clip's colours. The bloom (Effects) takes only what is brighter than 1.0 (luma): his values are kept under BLOOM_SAFE
+// (only the brightest folds of his white kandura are a touch darker, about 0.88 instead of 0.94 in sRGB), so he never glows.
 const FRAG = /* glsl */ `
+#define BLOOM_SAFE 0.93
 uniform sampler2D uIdle; uniform sampler2D uTalk; uniform sampler2D uStill;
 uniform float uMix, uStillMix, uAlpha, uSharp, uToneExp;
 uniform mat3 uAcesInInv, uAcesOutInv; uniform vec2 uTexel;
@@ -75,7 +76,10 @@ vec3 invFit(vec3 y) {
 }
 vec3 unAces(vec3 lin) {
   vec3 y = clamp(uAcesOutInv * lin, 0.0, 0.985);
-  return max(uAcesInInv * invFit(y), 0.0) * (0.6 / uToneExp);
+  vec3 pre = max(uAcesInInv * invFit(y), 0.0) * (0.6 / uToneExp);
+  // under the bloom's threshold (UnrealBloomPass: luma 0.299/0.587/0.114, threshold 1.0): the hue is kept, only the level drops
+  float l = dot(pre, vec3(0.299, 0.587, 0.114));
+  return l > BLOOM_SAFE ? pre * (BLOOM_SAFE / l) : pre;
 }
 void main(){
   vec4 c = figure(vUv);
@@ -86,6 +90,14 @@ void main(){
   if (nb.a > 3.6) c.rgb = clamp(c.rgb + (c.rgb * 4.0 - nb.rgb) * uSharp, 0.0, 1.0);
   gl_FragColor = vec4(unAces(c.rgb), c.a * uAlpha);
 }`;
+
+// his depth, written before his colour (renderOrder 7.49): only where he is solid (the matte above 0.6), so a hologram drawn after
+// him and behind him (a screen's glass, a beam) is hidden by him, and nothing is drawn over him from behind; his soft edge blends
+const DEPTH_FRAG = FRAG.replace(/void main\(\)\{[\s\S]*$/, `void main(){
+  vec4 c = figure(vUv);
+  if (c.a < 0.6 || uAlpha < 0.5) discard;
+  gl_FragColor = vec4(0.0);
+}`);
 
 // three's ACES matrices (ToneMapping shader chunk; GLSL column-major), inverted once
 const acesInv = (cols: number[][]) => new THREE.Matrix3().set(cols[0][0], cols[1][0], cols[2][0], cols[0][1], cols[1][1], cols[2][1], cols[0][2], cols[1][2], cols[2][2]).invert();
@@ -112,7 +124,7 @@ void main(){
   float core = pow(across, 3.0);
   float k = fract(vUv.x * 3.0 - uTime * 1.4);
   float pulse = smoothstep(0.0, 0.08, k) * smoothstep(0.3, 0.08, k);
-  float ends = smoothstep(0.0, 0.08, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
+  float ends = smoothstep(0.0, 0.025, vUv.x) * smoothstep(1.0, 0.85, vUv.x);   // x = 0 at his hand
   gl_FragColor = vec4(uCol * (1.0 + pulse * 2.0), (core * 0.55 + pulse * core * 0.8) * ends * uOn);
 }`;
 
@@ -322,8 +334,11 @@ export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, 
     <>
       <group ref={grp} position={position}>
         <group ref={body}>
-          <mesh geometry={geo} renderOrder={7.5} frustumCulled={false} layers={FIGURE_LAYER}>
-            <shaderMaterial vertexShader={VERT} fragmentShader={FRAG} ref={bindUniforms(uniforms)} transparent depthWrite={false} fog={false} toneMapped={false} />
+          <mesh geometry={geo} renderOrder={7.49} frustumCulled={false}>
+            <shaderMaterial vertexShader={VERT} fragmentShader={DEPTH_FRAG} ref={bindUniforms(uniforms)} transparent colorWrite={false} depthWrite fog={false} toneMapped={false} />
+          </mesh>
+          <mesh geometry={geo} renderOrder={7.5} frustumCulled={false}>
+            <shaderMaterial vertexShader={VERT} fragmentShader={FRAG} ref={bindUniforms(uniforms)} transparent depthWrite={false} depthFunc={THREE.LessEqualDepth} fog={false} toneMapped={false} />
           </mesh>
         </group>
         {/* his contact shadow on the floor and the soft shadow cast away from the table's light */}
@@ -336,13 +351,15 @@ export const ZayedCharacter = forwardRef<ZayedApi, { position: [number, number, 
           <meshBasicMaterial map={shadowTex} transparent depthWrite={false} opacity={0.4} />
         </mesh>
       </group>
-      {/* the pointer beam and the glow at his hand are drawn with the room (before his figure): where they cross him, he covers them */}
-      <mesh ref={beamMesh} geometry={beamGeo} renderOrder={8} visible={false} frustumCulled={false}>
-        <shaderMaterial vertexShader={VERT} fragmentShader={BEAM_FRAG} ref={bindUniforms(beamUni)} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} side={THREE.DoubleSide} />
+      {/* the pointer beam is drawn before his figure (where it crosses him, he covers it); the small glow at his hand after him, so
+          the beam visibly starts at his hand. Neither is hidden by the table's rim (his hand is often just behind its corner in the
+          camera's view): light in the air, not objects */}
+      <mesh ref={beamMesh} geometry={beamGeo} renderOrder={7.4} visible={false} frustumCulled={false}>
+        <shaderMaterial vertexShader={VERT} fragmentShader={BEAM_FRAG} ref={bindUniforms(beamUni)} transparent depthWrite={false} depthTest={false} blending={THREE.AdditiveBlending} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
       <mesh ref={handGlow} renderOrder={9} visible={false} frustumCulled={false}>
-        <planeGeometry args={[0.09, 0.09]} />
-        <meshBasicMaterial map={glowTex} color={C.cream} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+        <planeGeometry args={[0.075, 0.075]} />
+        <meshBasicMaterial map={glowTex} color={C.cream} transparent depthWrite={false} depthTest={false} blending={THREE.AdditiveBlending} toneMapped={false} />
       </mesh>
     </>
   );

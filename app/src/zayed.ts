@@ -158,7 +158,8 @@ function toggleMute() {
 function captions() {
   const p = callEl.querySelector<HTMLElement>(".zh-cap"); if (!p) return;
   const txt = capPersona.trim();
-  p.innerHTML = txt ? `<b>${esc(t("guideName"))}:</b> ${esc(txt.length > 180 ? "…" + txt.slice(-180) : txt)}` : capUser.trim() ? `<i>${esc(t("zYou"))}:</i> ${esc(capUser.trim())}` : "";
+  // he answers in the visitor's language: his words keep their own direction (bdi), only the label is the page's
+  p.innerHTML = txt ? `<b>${esc(t("guideName"))}:</b> <bdi>${esc(txt.length > 180 ? "…" + txt.slice(-180) : txt)}</bdi>` : capUser.trim() ? `<i>${esc(t("zYou"))}:</i> <bdi>${esc(capUser.trim())}</bdi>` : "";
 }
 
 function render() {

@@ -16,6 +16,7 @@ interface AnamClientLike {
   stopStreaming(): Promise<unknown>;
   muteInputAudio(): unknown;
   unmuteInputAudio(): unknown;
+  sendUserMessage(content: string): void;
 }
 
 let avail: "unknown" | "live" | "off" = "unknown";
@@ -115,5 +116,11 @@ export function toggleMic() {
   emit({ muted: m });
 }
 
+/** checks only (?shot): a typed message to Zayed in the running call (the SDK's sendUserMessage), as if the visitor had said it */
+export function sayText(text: string): boolean {
+  if (!client || room.get().live !== "live") return false;
+  try { client.sendUserMessage(text); emit({ capUser: text, capPersona: "" }); return true; } catch { return false; }
+}
+
 /** checks only (?shot): show the screen in a state without calling anyone */
-export function mockLive(p: "soon" | "connecting" | "live") { room.set({ live: p }); if (p === "live") emit({ capPersona: "", capUser: "" }); }
+export function mockLive(p: "soon" | "connecting" | "live", caption = "") { room.set({ live: p }); if (p === "live") emit({ capPersona: caption, capUser: "" }); }

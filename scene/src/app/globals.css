@@ -78,6 +78,9 @@ button { font-family: inherit; }
 .tb.is-on { color: #1a1008; background: linear-gradient(180deg, #f3d2a0, var(--gold)); border-color: #ffe3b8; box-shadow: 0 0 16px rgba(217, 163, 94, .55); font-weight: 700; }
 .ctl { background: rgba(14, 9, 5, .7); color: var(--cream); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 13.5px; cursor: pointer; backdrop-filter: blur(6px); }
 .ctl:hover { border-color: var(--gold); }
+.ctl .ctl-i { margin-inline-end: 6px; }
+.is-phone .ctl .ctl-i { margin: 0; }
+.captions b { color: var(--gold); font-weight: 700; }
 .hint { position: absolute; z-index: 44; bottom: 22px; left: 50%; transform: translateX(-50%); color: var(--cream); font-size: 15px; padding: 8px 18px; border-radius: 999px;
   background: rgba(14, 9, 5, .6); border: 1px solid rgba(217, 163, 94, .45); box-shadow: 0 0 24px rgba(217, 163, 94, .25); animation: pulse 2.6s ease-in-out infinite; pointer-events: none; }
 @keyframes pulse { 50% { box-shadow: 0 0 34px rgba(217, 163, 94, .5); } }
@@ -205,8 +208,19 @@ button { font-family: inherit; }
 .simple-body .note { font-size: 15px; }
 .soon { font-size: 40px; font-weight: 800; color: var(--gold); text-shadow: 0 0 22px rgba(217, 163, 94, .5); }
 
-.nogl { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 14px; text-align: center; padding: 70px 16px 16px; }
-.nogl img { height: 52vh; }
+/* without WebGL 2 or after a lost context: the poster and the screens as HTML (Fallback) */
+.nogl { position: absolute; inset: 52px 0 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }   /* under the bar: nothing scrolls behind it */
+.nogl-bg { position: fixed; inset: 0; z-index: 0; }
+.nogl-bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nogl-in { position: relative; z-index: 1; padding: 18px 16px 40px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.nogl-hero { max-width: 620px; text-align: center; background: rgba(14, 9, 5, .72); border: 1px solid rgba(217, 163, 94, .3); border-radius: 18px; padding: 20px 22px; backdrop-filter: blur(8px); margin-top: 34vh; }
+.nogl-hero h1 { margin: 0 0 6px; font-size: clamp(24px, 3.2vw, 36px); color: var(--cream); }
+.nogl-hero p { margin: 0 0 10px; color: var(--ink2); line-height: 1.6; }
+.nogl-hero .nogl-why { font-size: 14px; color: var(--ink3); }
+.nogl-cta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.nogl-cards { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.nogl-card { position: relative; background: linear-gradient(180deg, rgb(40, 26, 12), rgb(14, 9, 5)); border: 1px solid rgba(243, 210, 160, .55); border-radius: 10px; box-shadow: 0 0 26px rgba(217, 163, 94, .25); overflow: hidden; }
+.nogl-card .panel { height: 100%; }
 
 /* phones */
 .is-phone .nav { display: none; }
@@ -220,10 +234,15 @@ button { font-family: inherit; }
 .is-phone .tb span { display: none; }
 .is-phone .tb.is-on span { display: inline; font-size: 12.5px; }
 .is-phone .ctl-live { margin-inline-start: 0; }
-.is-phone .captions { bottom: 100px; }
-.is-phone .captions span { font-size: 14.5px; padding: 7px 12px; line-height: 1.5; }
-.is-phone .controls { bottom: 12px; inset-inline-start: 12px; inset-inline-end: 12px; justify-content: center; }
-.is-phone .ctl { font-size: 12.5px; padding: 7px 11px; }
+/* phone: the captions are a slim bar (two lines at most) just above one row of round icon controls, both under Zayed's head */
+.is-phone .captions { bottom: 58px; padding: 0 8px; }
+.is-phone .captions span { width: 100%; font-size: 13.5px; padding: 5px 10px; line-height: 1.45; border-radius: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.is-phone .controls { bottom: 10px; inset-inline-start: 8px; inset-inline-end: 8px; justify-content: center; flex-wrap: nowrap; gap: 6px; }
+.is-phone .ctl { font-size: 12.5px; padding: 0; min-width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+.is-phone .ctl .ctl-t { display: none; }
+.is-phone .ctl.ctl-keep { padding: 0 13px; gap: 5px; white-space: nowrap; }
+.is-phone .ctl.ctl-keep .ctl-t { display: inline; }
+.is-phone .ctl-i { font-size: 16px; line-height: 1; }
 .is-phone .hint { bottom: 104px; font-size: 14px; white-space: nowrap; }
 .is-phone .land-label { font-size: 11px; padding: 2px 7px; }
 .is-phone .enter { padding-bottom: 6vh; }

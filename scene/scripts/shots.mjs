@@ -27,10 +27,15 @@ async function settle(page, maxMs) {
     const st = await page.evaluate(() => {
       const c = window.__cam.position, s = window.__mig.room.get();
       const holo = [...document.querySelectorAll(".holo")];
-      return { p: [c.x, c.y, c.z], on: (!s.selected && s.live === "off") || holo.some((h) => h.classList.contains("is-on") && +getComputedStyle(h).opacity > 0.98) };
+      const r = holo.length ? holo[holo.length - 1].getBoundingClientRect() : null;
+      // only the wanted screen is in the room (the previous one has folded away), lit and fully opaque
+      const want = s.live !== "off" ? "LIVE" : s.selected;
+      const on = !want ? holo.length === 0 : holo.length === 1 && holo[0].dataset.screen === want && holo[0].classList.contains("is-on") && +getComputedStyle(holo[0]).opacity > 0.98;
+      return { p: [c.x, c.y, c.z], r: r ? [r.width, r.height, r.top] : [0, 0, 0], on };
     });
-    if (last && st.on && Math.hypot(st.p[0] - last[0], st.p[1] - last[1], st.p[2] - last[2]) < 0.012) return;
-    last = st.p;
+    // the camera has arrived and the screen has finished opening (its box no longer changes)
+    if (last && st.on && Math.hypot(st.p[0] - last.p[0], st.p[1] - last.p[1], st.p[2] - last.p[2]) < 0.012 && Math.abs(st.r[0] - last.r[0]) < 1 && Math.abs(st.r[1] - last.r[1]) < 1 && Math.abs(st.r[2] - last.r[2]) < 1) return;
+    last = st;
     await wait(500);
   }
 }
@@ -73,11 +78,28 @@ const flow = [
   { do: () => window.__mig.pick("BH"), wait: 2000, settle: 25000, shot: "9-bahrain" },
   // the live call: no Pages Function here, so the screen says «قريباً»; then its «connected» look without calling anyone
   { do: () => window.__mig.goLive(), wait: 6000, settle: 25000, shot: "10-live-soon" },
-  { do: () => window.__mig.mockLive("live"), wait: 2500, shot: "11-live-mock" },
+  // he answers in the visitor's language: an English answer on the Arabic page keeps its own direction
+  { do: () => window.__mig.mockLive("live", "Made in GCC links the national platforms of the GCC countries: factories, products, tenders and projects."), wait: 2500, shot: "11-live-mock" },
 ];
 await run("desk-ar", { w: 1440, h: 900, lang: "ar" }, flow);
 await run("desk-en", { w: 1440, h: 900, lang: "en" }, flow);
+await run("laptop-ar", { w: 1280, h: 800, lang: "ar" }, flow);
+await run("laptop-en", { w: 1280, h: 800, lang: "en" }, flow);
 await run("phone-ar", { w: 390, h: 844, lang: "ar", mobile: true }, flow);
+await run("phone-en", { w: 390, h: 844, lang: "en", mobile: true }, flow);
+// without WebGL 2 (?nogl forces it): the poster and the screens as HTML
+for (const [name, w, h, lang, mobile] of [["nogl-desk-ar", 1440, 900, "ar", false], ["nogl-phone-en", 390, 844, "en", true]]) {
+  if (only && !only.includes(name)) continue;
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => console.log(`[${name}] pageerror:`, e.message));
+  await page.goto(`http://localhost:${port}/?nogl&lang=${lang}`, { waitUntil: "load" });
+  await wait(4000);
+  await page.screenshot({ path: join(dest, `${name}.png`) });
+  await page.evaluate(() => document.querySelector(".nogl")?.scrollTo(0, 1100)); await wait(800);
+  await page.screenshot({ path: join(dest, `${name}-screens.png`) }); console.log("shot", name);
+  await ctx.close();
+}
 // the map app under /explore/ (combined folder only)
 if (process.env.SITE) for (const [name, w, h, lang, mobile] of [["explore-desk-ar", 1440, 900, "ar", false], ["explore-desk-en", 1440, 900, "en", false], ["explore-phone-ar", 390, 844, "ar", true]]) {
   if (only && !only.includes(name)) continue;
