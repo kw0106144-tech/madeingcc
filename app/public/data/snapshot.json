@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-03T11:57:33.593Z",
+ "generated_at": "2026-12-04T11:25:39.332Z",
  "method": "Counted with each national platform's own listing code (see scripts/snapshot.mjs). Open = closing date strictly after today's local date; a notice closing today is closed.",
  "countries": {
   "SA": {
@@ -7,19 +7,19 @@
    "platform_ar": "منصة صنع في السعودية",
    "platform_en": "Made in Saudi Gate",
    "pilot": true,
-   "today": "2026-12-03",
+   "today": "2026-12-04",
    "counts": {
     "factories": 713,
     "products": 1147,
-    "open_tenders": 81,
-    "open_rfqs": 17,
-    "projects": 109,
+    "open_tenders": 107,
+    "open_rfqs": 39,
+    "projects": 119,
     "regions": 13,
     "zones": 48
    },
    "published": {
-    "tenders": 1208,
-    "rfqs": 541
+    "tenders": 1236,
+    "rfqs": 565
    },
    "top_sectors": [
     {
@@ -66,8 +66,8 @@
     "name_ar": "منصة صنع في السعودية",
     "name_en": "Made in Saudi Gate",
     "url": "https://madeinsaudigate.com/",
-    "data_updated": "2026-11-29",
-    "commit": "0893504"
+    "data_updated": "2026-12-04",
+    "commit": "da323a3"
    },
    "samples": {
     "factories": [
@@ -193,6 +193,30 @@
     "opportunities": [
      {
       "kind": "tender",
+      "title_ar": "تحديث الإستديوهات وغرفة المراقبة الرئيسية بالإستديوهات الإذاعية بالرياض",
+      "title_en": "Upgrade of the radio studios and the main control room at the radio studios in Riyadh",
+      "sector_ar": "المعدات والآلات",
+      "sector_en": "Equipment & Machinery",
+      "city_ar": "الرياض",
+      "city_en": "Riyadh",
+      "published": "2026-12-03",
+      "closing": "2027-01-03",
+      "url": "https://madeinsaudigate.com/tenders#RUH"
+     },
+     {
+      "kind": "tender",
+      "title_ar": "توريد مولد كهربائي لوكالة المياه الصطحية والجوفية لمحطة الطفيح 60021753 بالساحل الشرقي",
+      "title_en": "",
+      "sector_ar": "الكهرباء والكابلات",
+      "sector_en": "Electrical & cables",
+      "city_ar": "المنطقة الشرقية – الجبيل",
+      "city_en": "Eastern Province",
+      "published": "2026-12-03",
+      "closing": "2027-01-02",
+      "url": "https://madeinsaudigate.com/tenders#EAS"
+     },
+     {
+      "kind": "tender",
       "title_ar": "إعلان عام عن منحة تمويل إسلامي لتقييم القطاع ووضع خارطة طريق استراتيجية لتمويل المشاركة",
       "title_en": "General announcement of an Islamic financing grant for assessing the sector and developing a strategic roadmap for participation financing",
       "sector_ar": "أنظمة الإدارة",
@@ -205,63 +229,39 @@
      },
      {
       "kind": "tender",
-      "title_ar": "تطوير مرافق مناولة الكبريت في ميناء رأس الخير (عقد BOOT)",
-      "title_en": "Development of sulfur handling facilities at Ras Al-Khair Port (BOOT contract)",
-      "sector_ar": "البتروكيماويات",
-      "sector_en": "Petrochemicals",
-      "city_ar": "المنطقة الشرقية – رأس الخير",
-      "city_en": "Eastern Province",
-      "published": "2026-10-22",
+      "title_ar": "درء اخطار السيول وتصريف مياه الامطار (قرية القائم) محافظة ضمد",
+      "title_en": "Flood protection and stormwater drainage (Al Qaim village), Damad Governorate",
+      "sector_ar": "البناء والتشييد",
+      "sector_en": "Building & Construction",
+      "city_ar": "جازان – ضمد",
+      "city_en": "Jazan",
+      "published": "2026-11-30",
       "closing": "2026-12-30",
-      "url": "https://madeinsaudigate.com/tenders#EAS"
-     },
-     {
-      "kind": "tender",
-      "title_ar": "انشاء وتأسيس وتجهيز مركز المحاكاة للكليات الصحية",
-      "title_en": "Construction, set-up and equipping of the simulation centre for the health colleges",
-      "sector_ar": "الأدوية والطبي",
-      "sector_en": "Pharmaceuticals & Medical",
-      "city_ar": "الجوف – سكاكا",
-      "city_en": "Al-Jouf",
-      "published": "2026-11-25",
-      "closing": "2026-12-28",
-      "url": "https://madeinsaudigate.com/tenders#JOU"
-     },
-     {
-      "kind": "tender",
-      "title_ar": "توريد قطع غيار للوسائط البحرية فئة (UB-OPS-HSI) التابعة لمناطق تبوك و مكة المكرمة و الشرقية و جازان",
-      "title_en": "Supply of spare parts for marine craft (UB-OPS-HSI class) in the Tabuk, Makkah, Eastern and Jazan regions",
-      "sector_ar": "المعدات والآلات",
-      "sector_en": "Equipment & Machinery",
-      "city_ar": "على مستوى الدولة",
-      "city_en": "Nationwide",
-      "published": "2026-11-25",
-      "closing": "2026-12-28",
-      "url": "https://madeinsaudigate.com/tenders"
+      "url": "https://madeinsaudigate.com/tenders#JAZ"
      },
      {
       "kind": "rfq",
-      "title_ar": "توريد قطع غيار ميكانيكية (Valve) لوحدة انتاج منظومة انتاج ضبا 60021596",
-      "title_en": "",
+      "title_ar": "توريد مضخات مياه عذبة وقطع غيار سباكة وكهرباء للقاعدة الساحلية الشمالية بالبحر الأحمر بمنطقة تبوك",
+      "title_en": "Supply of freshwater pumps and plumbing and electrical spare parts for the northern coastal base on the Red Sea in Tabuk Region",
       "sector_ar": "المعدات والآلات",
       "sector_en": "Equipment & Machinery",
-      "city_ar": "تبوك – ضباء",
+      "city_ar": "تبوك – الوجه",
       "city_en": "Tabuk",
-      "published": "2026-11-26",
-      "closing": "2026-12-11",
+      "published": "2026-12-03",
+      "closing": "2026-12-18",
       "url": "https://madeinsaudigate.com/rfqs#TAB"
      },
      {
       "kind": "rfq",
-      "title_ar": "تامين حركة (صندوق تروس) ساق طويل لزوم صيانة محركات ياماها قدرة 350ح",
+      "title_ar": "توريد وتركيب عدد (1) برج للرادار الساحلي بارتفاع (4) متر لمركز الحميضة التابع لقطاع حقل",
       "title_en": "",
-      "sector_ar": "السيارات وقطع الغيار",
-      "sector_en": "Automotive & spare parts",
-      "city_ar": "المنطقة الشرقية – الدمام",
-      "city_en": "Eastern Province",
-      "published": "2026-11-28",
-      "closing": "2026-12-10",
-      "url": "https://madeinsaudigate.com/rfqs#EAS"
+      "sector_ar": "المعادن والألمنيوم",
+      "sector_en": "Metals & aluminium",
+      "city_ar": "تبوك",
+      "city_en": "Tabuk",
+      "published": "2026-12-02",
+      "closing": "2026-12-17",
+      "url": "https://madeinsaudigate.com/rfqs#TAB"
      }
     ]
    },
@@ -801,19 +801,19 @@
    "platform_ar": "منصة صنع في الإمارات",
    "platform_en": "Made in UAE Gate",
    "pilot": true,
-   "today": "2026-12-03",
+   "today": "2026-12-04",
    "counts": {
     "factories": 677,
     "products": 561,
-    "open_tenders": 36,
-    "open_rfqs": 21,
-    "projects": 50,
+    "open_tenders": 43,
+    "open_rfqs": 35,
+    "projects": 60,
     "regions": 7,
     "zones": 46
    },
    "published": {
-    "tenders": 1107,
-    "rfqs": 291
+    "tenders": 1116,
+    "rfqs": 305
    },
    "top_sectors": [
     {
@@ -860,8 +860,8 @@
     "name_ar": "منصة صنع في الإمارات",
     "name_en": "Made in UAE Gate",
     "url": "https://madeinuaegate.ae/",
-    "data_updated": "2026-12-03",
-    "commit": "c78996c"
+    "data_updated": "2026-12-04",
+    "commit": "a249431"
    },
    "samples": {
     "factories": [
@@ -1031,39 +1031,39 @@
      },
      {
       "kind": "tender",
-      "title_ar": "تحديث جدران الحماية Fortinet – المرحلة الأولى لمركز البيانات (أجهزة وبرمجيات وتنفيذ)",
-      "title_en": "Fortinet Firewall Refresh Phase 1 -Data Center",
-      "sector_ar": "تقنية المعلومات ومعدات مراكز البيانات",
-      "sector_en": "IT and data centre equipment",
-      "city_ar": "دبي",
-      "city_en": "Dubai",
-      "published": "2026-11-19",
-      "closing": "2026-12-17",
-      "url": "https://madeinuaegate.ae/tenders#DXB"
-     },
-     {
-      "kind": "rfq",
-      "title_ar": "توريد مكمّل أوميغا (أكياس 4 غرامات) للتغذية العلاجية – 600 عبوة من 30 كيساً",
-      "title_en": "IPR# 126134267 / SOQ# 22602911 / ITEM FOR NUTRITION / AJCH / SKA — 1: KEY OMEGA 4 GRAMS SACHET (SPR).- - 600 Pack of 30",
-      "sector_ar": "الأدوية والطبي",
-      "sector_en": "Pharmaceuticals & Medical",
-      "city_ar": "دبي",
-      "city_en": "Dubai",
-      "published": "2026-11-30",
-      "closing": "2026-12-10",
-      "url": "https://madeinuaegate.ae/rfqs#DXB"
-     },
-     {
-      "kind": "rfq",
-      "title_ar": "توريد مستلزمات الاجتماعات لمدرسة التكنولوجيا التطبيقية في الظفرة (سبورات متنقلة وحوامل لافتات وحواجز تنظيم الحشود)",
-      "title_en": "RFQ-Provide Meeting requirements for ATS Al Dhafra",
-      "sector_ar": "الأثاث والتجهيزات المكتبية",
-      "sector_en": "Office Furniture and Equipment",
-      "city_ar": "أبوظبي – الظفرة",
+      "title_ar": "اتفاقية بسعر ثابت لتوريد أعلاف الحيوانات للجامعة",
+      "title_en": "Fixed Price agreement for: Supply Animal Feed for UAEU",
+      "sector_ar": "الأعلاف والمواد الغذائية",
+      "sector_en": "Feed and Foodstuffs",
+      "city_ar": "أبوظبي – العين",
       "city_en": "Abu Dhabi",
-      "published": "2026-11-29",
-      "closing": "2026-12-09",
+      "published": "2026-12-01",
+      "closing": "2026-12-17",
+      "url": "https://madeinuaegate.ae/tenders#AUH"
+     },
+     {
+      "kind": "rfq",
+      "title_ar": "التجهيز الطبي لدراجات الإسعاف",
+      "title_en": "Medical equipment for ambulance motorcycles",
+      "sector_ar": "الأجهزة والمعدات الطبية",
+      "sector_en": "Medical Devices and Equipment",
+      "city_ar": "أبوظبي",
+      "city_en": "Abu Dhabi",
+      "published": "2026-12-01",
+      "closing": "2026-12-11",
       "url": "https://madeinuaegate.ae/rfqs#AUH"
+     },
+     {
+      "kind": "rfq",
+      "title_ar": "توريد قطع غيار لنظام مكافحة الحريق (صفارات إنذار وأضواء وامضة ونقاط نداء يدوية)",
+      "title_en": "Spares for FF System 1012604453",
+      "sector_ar": "أنظمة مكافحة الحريق",
+      "sector_en": "Firefighting Systems",
+      "city_ar": "دبي",
+      "city_en": "Dubai",
+      "published": "2026-12-02",
+      "closing": "2026-12-11",
+      "url": "https://madeinuaegate.ae/rfqs#DXB"
      }
     ]
    },
@@ -1581,7 +1581,7 @@
    "platform_ar": "منصة صنع في قطر",
    "platform_en": "Made in Qatar Gate",
    "pilot": false,
-   "today": "2026-12-03",
+   "today": "2026-12-04",
    "counts": {
     "factories": 551,
     "products": 300,
@@ -1640,8 +1640,8 @@
     "name_ar": "منصة صنع في قطر",
     "name_en": "Made in Qatar Gate",
     "url": "https://madeinqatargate.pages.dev/",
-    "data_updated": "2026-12-03",
-    "commit": "e56d3e0"
+    "data_updated": "2026-12-04",
+    "commit": "d758490"
    },
    "samples": {
     "factories": [
@@ -2015,19 +2015,19 @@
    "platform_ar": "منصة صنع في الكويت",
    "platform_en": "Made in Kuwait Gate",
    "pilot": false,
-   "today": "2026-12-03",
+   "today": "2026-12-04",
    "counts": {
     "factories": 696,
     "products": 0,
-    "open_tenders": 168,
-    "open_rfqs": 188,
-    "projects": 19,
+    "open_tenders": 178,
+    "open_rfqs": 203,
+    "projects": 20,
     "regions": 6,
     "zones": 16
    },
    "published": {
-    "tenders": 285,
-    "rfqs": 228
+    "tenders": 295,
+    "rfqs": 243
    },
    "top_sectors": [
     {
@@ -2074,8 +2074,8 @@
     "name_ar": "منصة صنع في الكويت",
     "name_en": "Made in Kuwait Gate",
     "url": "https://www.madeinkuwaitgate.com/",
-    "data_updated": "2026-12-03",
-    "commit": "0ffe617"
+    "data_updated": "2026-12-04",
+    "commit": "b7fa11e"
    },
    "samples": {
     "factories": [
@@ -2441,18 +2441,18 @@
    "platform_ar": "منصة صنع في عمان",
    "platform_en": "Made in Oman Gate",
    "pilot": false,
-   "today": "2026-12-03",
+   "today": "2026-12-04",
    "counts": {
     "factories": 711,
     "products": 0,
-    "open_tenders": 158,
+    "open_tenders": 185,
     "open_rfqs": 0,
-    "projects": 28,
+    "projects": 34,
     "regions": 11,
     "zones": 21
    },
    "published": {
-    "tenders": 254,
+    "tenders": 281,
     "rfqs": 0
    },
    "top_sectors": [
@@ -2500,8 +2500,8 @@
     "name_ar": "منصة صنع في عمان",
     "name_en": "Made in Oman Gate",
     "url": "https://www.madeinomangate.com/",
-    "data_updated": "2026-11-29",
-    "commit": "4ca08f5"
+    "data_updated": "2026-12-04",
+    "commit": "959305f"
    },
    "samples": {
     "factories": [
@@ -2607,6 +2607,30 @@
     "opportunities": [
      {
       "kind": "tender",
+      "title_ar": "استبدال خطوط أنابيب المياه في المركز الوطني للسكري والغدد الصماء",
+      "title_en": "Replacement of the water pipelines at the National Diabetes and Endocrine Centre",
+      "sector_ar": "المباني والإنشاءات",
+      "sector_en": "Buildings and construction",
+      "city_ar": "على مستوى الدولة",
+      "city_en": "Nationwide",
+      "published": "",
+      "closing": "2027-01-18",
+      "url": "https://www.madeinomangate.com/tenders"
+     },
+     {
+      "kind": "tender",
+      "title_ar": "توريد وتركيب واختبار وتشغيل مبرد بوحدة غسيل الكلى بمستشفى ينقل",
+      "title_en": "Supply, installation, testing and commissioning of a chiller for the dialysis unit of Yanqul Hospital",
+      "sector_ar": "التكييف والتبريد",
+      "sector_en": "Air conditioning and refrigeration",
+      "city_ar": "الظاهرة – ينقل",
+      "city_en": "Ad Dhahirah",
+      "published": "",
+      "closing": "2027-01-12",
+      "url": "https://www.madeinomangate.com/tenders#DHA"
+     },
+     {
+      "kind": "tender",
       "title_ar": "توريد مواد جراحية استهلاكية",
       "title_en": "Supply of consumable surgical materials",
       "sector_ar": "الأدوية والطبي",
@@ -2628,30 +2652,6 @@
       "published": "",
       "closing": "2027-01-06",
       "url": "https://www.madeinomangate.com/tenders"
-     },
-     {
-      "kind": "tender",
-      "title_ar": "مواصفات الصيانة بمدارس فاطمة بنت حزام أم البنين ومدرسة الزاهية ومدرسة أدم بولاية أدم",
-      "title_en": "Maintenance specifications for Fatima bint Hizam Umm Al Banin, Al Zahiya and Adam schools in the Wilayat of Adam",
-      "sector_ar": "المباني والإنشاءات",
-      "sector_en": "Buildings and construction",
-      "city_ar": "الداخلية",
-      "city_en": "Ad Dakhiliyah",
-      "published": "",
-      "closing": "2027-01-05",
-      "url": "https://www.madeinomangate.com/tenders#DAK"
-     },
-     {
-      "kind": "tender",
-      "title_ar": "مناقصة توريد وتركيب وتهيئة وتشغيل محولات شبكات الوصول",
-      "title_en": "Tender for the supply, installation, configuration and operation of access network switches",
-      "sector_ar": "تقنية المعلومات",
-      "sector_en": "Information technology",
-      "city_ar": "مسقط",
-      "city_en": "Muscat",
-      "published": "",
-      "closing": "2026-12-29",
-      "url": "https://www.madeinomangate.com/tenders#MCT"
      }
     ]
    },
