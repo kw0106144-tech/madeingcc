@@ -32,6 +32,9 @@ cp -R "$ROOT/app/dist" "$OUT/explore"
 
 echo "== SEO layer (seo/: the crawlable AR/EN pages, the homepage's head and summary, sitemap, robots, 404, _headers)"
 node "$ROOT/seo/build.mjs" "$OUT"
+# protection (owner 2026-12-04): the anti-copy guard on every page, the security headers merged into _headers, no source maps or
+# repository files (security/harden.mjs); before the SEO checks, so they check the final pages
+node "$ROOT/security/harden.mjs" "$OUT"
 node "$ROOT/seo/check.mjs" "$OUT"
 
 # what the homepage needs, and the size budget of Zayed's clips (12 MB in all)
@@ -40,7 +43,7 @@ for f in index.html data/scene-data.json data/gcc-geo.json brand/icon-32.png bra
          media/zayed/zayed-full-uae.mp4 media/zayed/zayed-full-qatar.mp4 media/zayed/zayed-full-kuwait.mp4 media/zayed/zayed-full-oman.mp4 \
          explore/index.html explore/data/snapshot.json explore/data/search-index.json explore/brand/logo-light-128.webp \
          en/index.html sitemap.xml robots.txt 404.html _headers countries/index.html countries/uae/index.html en/countries/uae/index.html \
-         about/index.html en/about/index.html membership/index.html faq/index.html; do
+         about/index.html en/about/index.html membership/index.html faq/index.html protect/guard.js protect/guard.css; do
   test -s "$OUT/$f" || { echo "missing $f"; exit 1; }
 done
 grep -q '/explore/assets/' "$OUT/explore/index.html" || { echo "explore/index.html does not load /explore/assets/"; exit 1; }

@@ -8,6 +8,7 @@ export default defineConfig({
     target: "es2020",
     chunkSizeWarningLimit: 800,
     assetsInlineLimit: 0,
+    sourcemap: false,   // no source in production (security/harden.mjs also deletes any *.map)
   },
   server: { port: 5173 },
   preview: { port: 4173 },

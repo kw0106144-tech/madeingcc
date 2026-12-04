@@ -85,3 +85,28 @@ test("Anam errors become 502 zayed_upstream without details", async () => {
   r = await empty.post({ request: req("https://madeingcc.org"), env });
   assert.equal(r.status, 502);
 });
+
+test("other websites are refused (Sec-Fetch-Site, Origin, Referer) on GET and POST; the security headers are on every answer", async () => {
+  const calls = [], z = createZayed({ fetchImpl: okFetch(calls) });
+  const env = { ANAM_API_KEY: KEY };
+  const mk = (method, headers) => new Request("https://www.madeingcc.org/api/zayed/session", { method, headers: { "cf-connecting-ip": "198.51.100.9", ...headers } });
+  for (const h of [{ "sec-fetch-site": "cross-site" }, { origin: "https://evil.example" }, { referer: "https://evil.example/page" }, { referer: "not a url" }]) {
+    const g = await z.get({ request: mk("GET", h), env });
+    assert.equal(g.status, 403, JSON.stringify(h));
+    const p = await z.post({ request: mk("POST", { origin: "https://www.madeingcc.org", ...h, ...(h.origin ? { origin: h.origin } : {}) }), env });
+    assert.equal(p.status, 403, JSON.stringify(h));
+  }
+  assert.equal(calls.length, 0);
+  const own = await z.get({ request: mk("GET", { "sec-fetch-site": "same-origin", referer: "https://www.madeingcc.org/explore/" }), env });
+  assert.equal(own.status, 200);
+  const bare = await z.get({ request: mk("GET", {}), env });       // the deploy's smoke test: no browser headers
+  assert.equal(bare.status, 200);
+  const p = await z.post({ request: mk("POST", { origin: "https://www.madeingcc.org", "sec-fetch-site": "same-origin", referer: "https://www.madeingcc.org/" }), env });
+  assert.equal(p.status, 200);
+  for (const r of [own, p]) {
+    assert.equal(r.headers.get("x-frame-options"), "DENY");
+    assert.equal(r.headers.get("x-content-type-options"), "nosniff");
+    assert.match(r.headers.get("content-security-policy"), /frame-ancestors 'none'/);
+    assert.ok(r.headers.get("strict-transport-security"));
+  }
+});

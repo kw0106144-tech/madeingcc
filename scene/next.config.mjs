@@ -6,5 +6,6 @@ const nextConfig = {
   images: { unoptimized: true },
   reactStrictMode: true,
   poweredByHeader: false,
+  productionBrowserSourceMaps: false,   // no source in production (security/harden.mjs also deletes any *.map)
 };
 export default nextConfig;

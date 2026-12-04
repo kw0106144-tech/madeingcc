@@ -1,0 +1,22 @@
+# Cloudflare Pages response headers of www.madeingcc.org (static files; copied into site-dist/ by security/harden.mjs).
+# The Pages Function /api/zayed/session sets its own (app/functions/_lib/zayed.js): Pages does not apply this file to Functions.
+# No full Content-Security-Policy on purpose: Zayed's live call (Anam) connects to an engine host and WebRTC servers that Anam
+# assigns per session at run time, so an allow-list would break calls; the CSP below only forbids framing, plugins and <base>.
+/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  X-Permitted-Cross-Domain-Policies: none
+
+# the data files are for this site's own pages: no cross-origin reads by other websites' scripts
+/data/*
+  ! Access-Control-Allow-Origin
+/explore/data/*
+  ! Access-Control-Allow-Origin
+
+/protect/*
+  Cache-Control: public, max-age=31536000, immutable
