@@ -100,42 +100,30 @@ function gccNumbers(ctx) {
 export const BODIES = {
   about(ctx) {
     const { reg, lang } = ctx, a = AR(lang), A = ABOUT;
-    const T = (x) => esc(L(x, lang)).replace(/\(Federation of GCC Industries – FGCCI\)/g, (m) => `<bdi class="ltr">${m}</bdi>`).replace(/\((Made in GCC|RFQ)\)/g, (m) => `<bdi class="ltr">${m}</bdi>`);
-    const card = ([code, ar, en, dAr, dEn]) => {
-      const c = byCode(code);
-      const link = c.soon ? `<p class="note">${a ? "المنصة الوطنية قريباً." : "National platform coming soon."}</p>` : `<p>${out(c.url, `<span class="ltr">${esc(c.site)}</span>`, { track: "platform_click", country: c.code })}</p>`;
-      return `<div class="card"><h3>${cLink(reg, c, lang, a ? ar : en)}</h3><p>${esc(a ? dAr : dEn)}</p>${link}</div>`;
+    const T = (x) => esc(L(x, lang)).replace(/\(Federation of GCC Industries – FGCCI\)/g, (m) => `<bdi class="ltr">${m}</bdi>`);
+    const item = ([code, ar, en]) => {
+      const c = byCode(code), nm = esc(a ? ar : en);
+      return `<li>${c.soon ? nm : `${cLink(reg, c, lang, a ? ar : en)} · ${out(c.url, `<span class="ltr">${esc(c.site)}</span>`, { track: "platform_click", country: c.code })}`}</li>`;
     };
     const map = gccMap({ href: (code) => P(reg, "c-" + code, lang), name: (code) => esc(L(byCode(code).name, lang)), soon: (code) => !!byCode(code).soon, label: a ? "دول مجلس التعاون الخليجي الست ومنصاتها الوطنية" : "The six GCC countries and their national platforms" });
-    return `<h1>${T(A.h1)}</h1>
-<p class="lead">${T(A.slogan)}</p>
-<h2>${T(A.whoH)}</h2>
-${A.who.map((x) => `<p>${T(x)}</p>`).join("\n")}
+    return `<p class="note"><strong class="ltr" lang="en" dir="ltr">${T(A.kicker)}</strong></p>
+<h1>${T(A.h1)}</h1>
+<p class="lead">${T(A.intro[0])}</p>
+${A.intro.slice(1).map((x) => `<p>${T(x)}</p>`).join("\n")}
+<div class="grid"><div class="card"><h2>${T(A.visionH)}</h2><p>${T(A.vision)}</p></div><div class="card"><h2>${T(A.missionH)}</h2><p>${T(A.mission)}</p></div></div>
+<h2>${T(A.servicesH)}</h2>
+<div class="grid">${A.services.map(([hA, dA, hE, dE], i) => `<div class="card"><h3>${i + 1}. ${esc(a ? hA : hE)}</h3><p>${esc(a ? dA : dE)}</p></div>`).join("")}</div>
 <h2>${T(A.sixH)}</h2>
 <p>${T(A.sixP)}</p>
 ${map}
-<div class="grid">${A.six.map(card).join("")}</div>
+<ul class="list">${A.six.map(item).join("")}</ul>
 <p>${T(A.sixAfter)}</p>
-${gccNumbers(ctx)}
-<div class="grid"><div class="card"><h2>${T(A.visionH)}</h2><p>${T(A.vision)}</p></div><div class="card"><h2>${T(A.missionH)}</h2><p>${T(A.mission)}</p></div></div>
-<h2>${T(A.goalsH)}</h2>
-<ol class="list">${A.goals.map(([hA, dA, hE, dE]) => `<li><strong>${esc(a ? hA : hE)}:</strong> ${esc(a ? dA : dE)}</li>`).join("")}</ol>
-<h2>${T(A.servicesH)}</h2>
-<p>${T(A.servicesP)}</p>
-<div class="grid">${A.services.map(([hA, dA, hE, dE], i) => `<div class="card"><h3>${i + 1}. ${esc(a ? hA : hE)}</h3><p>${esc(a ? dA : dE)}</p></div>`).join("")}</div>
 <h2>${T(A.whoForH)}</h2>
-<p>${T(A.whoForP)}</p>
-<ul class="list">${A.whoFor.map((x) => `<li>${T(x)}</li>`).join("")}</ul>
-<h2>${T(A.howH)}</h2>
-<p>${T(A.howP)}</p>
-<ol class="list">${A.how.map((x) => `<li>${T(x)}</li>`).join("")}</ol>
-<p><a href="${P(reg, "membership", lang)}">${a ? "التسجيل والعضوية في المنصات الوطنية" : "Registration and membership on the national platforms"}</a> · <a href="${P(reg, "how", lang)}">${a ? "كيف تعمل المنصة بالتفصيل" : "How it works, in detail"}</a></p>
-<h2>${T(A.whyH)}</h2>
-${A.why.map((x) => `<p>${T(x)}</p>`).join("\n")}
-<h2>${T(A.umbrellaH)}</h2>
-<p>${T(A.umbrella)}</p>
-<p>${esc(L(IDENTITY.operator, lang))}. <a href="${P(reg, "contact", lang)}">${a ? "بيانات التواصل" : "Contact details"}</a></p>
-<p class="lead"><strong>${T(A.closeName)}</strong><br>${T(A.close)}</p>`;
+<p>${T(A.whoFor)}</p>
+<h2>${T(A.valueH)}</h2>
+${A.value.map((x) => `<p>${T(x)}</p>`).join("\n")}
+<p class="lead"><strong class="ltr" lang="en" dir="ltr">${T(A.close)}</strong></p>
+<p class="note">${esc(L(IDENTITY.operator, lang))}. <a href="${P(reg, "contact", lang)}">${a ? "بيانات التواصل" : "Contact details"}</a></p>`;
   },
 
   countries(ctx) {

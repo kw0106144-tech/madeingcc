@@ -29,9 +29,9 @@ export function pages(snap) {
     },
     {
       key: "about", path: "/about/", parent: "home", type: "AboutPage", index: true, priority: 0.8, changefreq: "monthly",
-      title: ["من نحن | صنع في الخليج: بوابة الصناعة الخليجية إلى الأسواق", "About Made in GCC | The Gulf Industry's Gateway to Markets"],
-      desc: ["منصة صنع في الخليج منظومة رقمية إقليمية تحت مظلة اتحاد الصناعات الخليجية، تربط مصانع وشركات الإمارات والسعودية والكويت والبحرين وقطر وعُمان بالمشترين والأسواق.", "Made in GCC: a regional digital ecosystem under the Federation of GCC Industries, connecting factories and companies of the UAE, Saudi Arabia, Kuwait, Bahrain, Qatar and Oman with buyers and markets."],
-      h1: ["منصة صنع في الخليج: بوابة الصناعة الخليجية إلى الأسواق الإقليمية والعالمية", "Made in GCC: the Gulf industry's gateway to regional and global markets"],
+      title: ["من نحن | منصة صنع في الخليج", "About Us | Made in GCC"],
+      desc: ["منصة صنع في الخليج بوابة إقليمية تحت مظلة اتحاد الصناعات بدول مجلس التعاون الخليجي، تربط الصناعة الخليجية بالأسواق والمشتريات والتصدير عبر المنصات الوطنية للدول الست.", "Made in GCC is a regional gateway under the Federation of GCC Industries that connects Gulf industry with markets, procurement and export through the national platforms of the six countries."],
+      h1: ["بوابة خليجية موحدة للصناعة والتجارة والتوريد والتصدير", "One Gulf gateway for industry, trade, supply and export"],
       crumb: ["من نحن", "About"],
     },
     {
