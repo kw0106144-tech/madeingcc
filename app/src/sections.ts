@@ -49,7 +49,7 @@ export function renderCards(el: HTMLElement, s: Snapshot) {
 
 export function renderSections(el: HTMLElement, s: Snapshot) {
   const ar = getLang() === "ar";
-  const sec = (id: string, title: string, lead: string, body: string) => `<section class="g-sec" id="${id}" aria-labelledby="${id}-h"><h2 id="${id}-h">${esc(title)}</h2><p class="lead">${esc(lead)}</p>${body}<a class="tomap" href="#hero">${esc(t("toMap"))}</a></section>`;
+  const sec = (id: string, title: string, lead: string, body: string) => `<section class="g-sec" id="${id}" aria-labelledby="${id}-h"><h2 id="${id}-h">${esc(title)}</h2>${lead ? `<p class="lead">${esc(lead)}</p>` : ""}${body}<a class="tomap" href="#hero">${esc(t("toMap"))}</a></section>`;
   const per = (f: (c: Code, d: LiveCountry) => string, soon = true) => `<div class="cgrid">${COUNTRIES.map((m) => {
     const d = s.countries[m.code];
     if (!isLive(d)) return soon ? `<div class="cbox soon"><h3>${esc(m.short[ar ? 0 : 1])}</h3><p class="soonline">${esc(t("comingSoon"))}</p></div>` : "";

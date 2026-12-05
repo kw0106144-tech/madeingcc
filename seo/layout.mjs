@@ -144,7 +144,7 @@ ${bidiDates(body)}
 </div>
 <p class="ident">${esc(L(IDENTITY.umbrella, lang))} · ${esc(L(IDENTITY.operator, lang))}</p>
 <p class="small">${esc(L(IDENTITY.address, lang))} · ${contactLinks().tels} · ${contactLinks().mail}</p>
-<p class="small">${bidiDates(">" + (lang === "ar" ? `البيانات: المنصات الوطنية «صنع في»، لقطة ${snapDate}.` : `Data: the national «Made in» platforms, snapshot of ${snapDate}.`) + "<").slice(1, -1)}</p>
+<p class="small">${bidiDates(">" + (lang === "ar" ? `البيانات: المنصات الوطنية «صنع في»، تحديث ${snapDate}.` : `Data: the national «Made in» platforms, updated ${snapDate}.`) + "<").slice(1, -1)}</p>
 </div>
 </footer>
 ${TRACK_JS}
