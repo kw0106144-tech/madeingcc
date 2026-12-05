@@ -213,6 +213,31 @@ ${LIVE.map((c) => { const S = snap.countries[c.code]; return `<h2>${a ? `الق�
 `;
   },
 
+  products(ctx) {
+    const { reg, snap, lang } = ctx, a = AR(lang);
+    const tot = LIVE.reduce((s, c) => s + (snap.countries[c.code].counts.products || 0), 0);
+    return `<h1>${esc(L(ctx.p.h1, lang))}</h1>
+<p class="lead">${a ? `تعرض أسواق المنصات الوطنية ${num(tot)} منتجاً من مصانع وشركات دول الخليج (تحديث ${date(snap)}). اختر الدولة وافتح سوق منتجاتها.` : `The national platforms' markets show ${num(tot)} products from factories and companies of the Gulf countries (updated ${date(snap)}). Choose a country and open its product market.`}</p>
+<div class="tbl"><table><thead><tr><th>${a ? "الدولة" : "Country"}</th><th>${a ? "المنتجات" : "Products"}</th><th>${a ? "سوق المنتجات" : "Product market"}</th></tr></thead><tbody>${LIVE.map((c) => { const S = snap.countries[c.code]; return `<tr><td>${cLink(reg, c, lang)}</td><td>${S.counts.products ? num(S.counts.products) : "—"}</td><td>${S.counts.products ? out(S.links.market, esc(L(c.platform, lang)), { track: "platform_click", country: c.code }) : (a ? "قريباً" : "Coming soon")}</td></tr>`; }).join("")}<tr><td>${cLink(reg, byCode("BH"), lang)}</td><td colspan="2">${a ? "قريباً" : "Coming soon"}</td></tr></tbody></table></div>
+${LIVE.filter((c) => snap.countries[c.code].counts.products).map((c) => { const S = snap.countries[c.code]; return `<h2>${a ? `المنتجات الوطنية ${esc(c.inName[0])}` : `National products ${esc(c.inName[1])}`}</h2>
+<p>${a ? `القطاعات الأكثر حضوراً في دليل ${esc(c.platform[0])}:` : `The sectors most present in the ${esc(c.platform[1])} directory:`} ${S.top_sectors.slice(0, 6).map((x) => esc(L([x.ar, x.en], lang))).join(a ? "، " : ", ")}.</p>
+<p>${out(S.links.market, a ? `سوق المنتجات ${esc(c.inName[0])}` : `The product market ${esc(c.inName[1])}`, { track: "platform_click", country: c.code, cls: "btn" })}</p>`; }).join("\n")}
+<h2>${a ? "اعرض منتجاتك" : "Show your products"}</h2>
+<p>${a ? "سجّل مصنعك أو شركتك في منصة دولتك وأضف منتجاتك حسب باقتك، لتظهر للمشترين في الأسواق الخليجية." : "Register your factory or company on your country's platform and add your products according to your package, so buyers in the Gulf markets can find them."} <a href="${P(reg, "membership", lang)}">${a ? "الباقات والعضوية" : "Packages and membership"}</a> · <a href="${P(reg, "industries", lang)}">${a ? "القطاعات" : "Industries"}</a></p>`;
+  },
+
+  tenders(ctx) {
+    const { reg, snap, lang } = ctx, a = AR(lang);
+    const openOf = (c) => (snap.countries[c.code].samples?.opportunities || []).filter((o) => o.closing >= snap.countries[c.code].today && (a || o.title_en)).slice(0, 4);
+    return `<h1>${esc(L(ctx.p.h1, lang))}</h1>
+<p class="lead">${a ? "المناقصات وطلبات عروض الأسعار المفتوحة اليوم والمشاريع على المنصات الوطنية لدول الخليج، دولةً دولة." : "The tenders and requests for quotation open today, and the projects, on the national platforms of the Gulf countries, country by country."}</p>
+<div class="tbl"><table><thead><tr><th>${a ? "الدولة" : "Country"}</th><th>${a ? "مناقصات مفتوحة" : "Open tenders"}</th><th>${a ? "طلبات أسعار مفتوحة" : "Open RFQs"}</th><th>${a ? "المشاريع" : "Projects"}</th><th>${a ? "التاريخ" : "Date"}</th></tr></thead><tbody>${LIVE.map((c) => { const S = snap.countries[c.code]; return `<tr><td>${cLink(reg, c, lang)}</td><td>${out(S.links.tenders, num(S.counts.open_tenders), { track: "platform_click", country: c.code })}</td><td>${S.published.rfqs ? out(S.links.rfqs, num(S.counts.open_rfqs), { track: "platform_click", country: c.code }) : "—"}</td><td>${out(S.links.projects, num(S.counts.projects), { track: "platform_click", country: c.code })}</td><td>${S.today}</td></tr>`; }).join("")}</tbody></table></div>
+${LIVE.map((c) => { const S = snap.countries[c.code], ops = openOf(c); return `<h2>${a ? `المناقصات وطلبات الأسعار ${esc(c.inName[0])}` : `Tenders and RFQs ${esc(c.inName[1])}`}</h2>
+${ops.length ? `<ul class="list">${ops.map((o) => `<li><strong>${esc(a ? o.title_ar : o.title_en)}</strong> · ${esc(o.kind === "rfq" ? (a ? "طلب أسعار" : "RFQ") : (a ? "مناقصة" : "Tender"))}${(a ? o.sector_ar : o.sector_en) ? ` · ${esc(a ? o.sector_ar : o.sector_en)}` : ""}${(a ? o.city_ar : o.city_en) ? ` · ${esc(a ? o.city_ar : o.city_en)}` : ""} · ${a ? "تُغلق" : "closes"} ${esc(o.closing)}</li>`).join("")}</ul>` : ""}
+<p>${out(S.links.tenders, a ? `كل المناقصات ${esc(c.inName[0])}` : `All tenders ${esc(c.inName[1])}`, { track: "platform_click", country: c.code, cls: "btn" })}${S.published.rfqs ? ` ${out(S.links.rfqs, a ? "طلبات الأسعار" : "RFQs", { track: "platform_click", country: c.code, cls: "btn" })}` : ""} ${out(S.links.projects, a ? "المشاريع" : "Projects", { track: "platform_click", country: c.code, cls: "btn" })}</p>`; }).join("\n")}
+<p><a href="${P(reg, "suppliers", lang)}">${a ? "الموردون والمشتريات" : "Suppliers and procurement"}</a> · <a href="${P(reg, "investment", lang)}">${a ? "المشروعات والاستثمار" : "Projects and investment"}</a> · <a href="${P(reg, "membership", lang)}">${a ? "الباقات والعضوية" : "Packages and membership"}</a></p>`;
+  },
+
   export(ctx) {
     const { reg, snap, lang } = ctx, a = AR(lang);
     return `<h1>${esc(L(ctx.p.h1, lang))}</h1>

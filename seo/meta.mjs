@@ -56,6 +56,20 @@ export function pages(snap) {
       crumb: ["الموردون والمشتريات", "Suppliers & procurement"],
     },
     {
+      key: "products", path: "/products/", parent: "home", type: "CollectionPage", index: true, priority: 0.8, changefreq: "weekly", data: true,
+      title: ["المنتجات الوطنية الخليجية وأسواقها | صنع في الخليج", "Gulf National Products & Their Markets | Made in GCC"],
+      desc: ["منتجات مصانع وشركات دول الخليج في أسواق المنصات الوطنية: عدد المنتجات في كل دولة، والقطاعات الأكثر حضوراً، وروابط أسواق المنتجات.", "Products of the Gulf countries' factories and companies on the national platforms' markets: the number of products in each country, the leading sectors and links to the product markets."],
+      h1: ["المنتجات الوطنية في دول الخليج", "National products in the Gulf countries"],
+      crumb: ["المنتجات", "Products"],
+    },
+    {
+      key: "tenders", path: "/tenders/", parent: "home", type: "CollectionPage", index: true, priority: 0.9, changefreq: "daily", data: true,
+      title: ["المناقصات وطلبات الأسعار والمشاريع في الخليج | صنع في الخليج", "GCC Tenders, RFQs & Projects | Made in GCC"],
+      desc: ["المناقصات وطلبات عروض الأسعار المفتوحة اليوم والمشاريع على المنصات الوطنية لدول الخليج، دولةً دولة، مع روابط كل منصة.", "The tenders and requests for quotation open today, and the projects, on the national platforms of the Gulf countries, country by country, with each platform's links."],
+      h1: ["المناقصات وطلبات الأسعار والمشاريع في دول الخليج", "Tenders, RFQs and projects in the GCC"],
+      crumb: ["المناقصات والمشاريع", "Tenders & projects"],
+    },
+    {
       key: "export", path: "/export-trade/", parent: "home", type: "WebPage", index: true, priority: 0.8, changefreq: "monthly", data: true,
       title: ["التصدير إلى دول الخليج والتجارة الخليجية | صنع في الخليج", "Export to GCC Countries & Gulf Trade | Made in GCC"],
       desc: ["كيف تدخل الأسواق الخليجية وتجد فرص التصدير والتجارة: المنصات الوطنية الخمس، ومصانعها ومنتجاتها، وطريق المصدّرين والمستوردين إلى السوق الخليجية.", "How to enter the Gulf markets and find export and trade opportunities: the five national platforms, their factories and products, and the route for exporters and importers into the GCC market."],

@@ -1,4 +1,6 @@
 import "./style.css";
+import "./menu.css";
+import { renderMenu } from "./menu";
 import { COUNTRIES, TOUR, byCode, type Code } from "./countries";
 import { initialLang, setLang, getLang, onLang, t, tl, fmtNum } from "./i18n";
 import { loadJSON, isLive, liveList, type Snapshot } from "./data";
@@ -248,6 +250,7 @@ onLang(() => {
 function roomLinks() { document.querySelectorAll<HTMLAnchorElement>(".nav-room, .foot-logo").forEach((a) => { a.href = "/?lang=" + getLang(); }); }
 roomLinks();
 
+renderMenu($("#mega")); onLang(() => renderMenu($("#mega")));
 const top = $(".top"), menuBtn = $("#btn-menu");
 function openMenu(o: boolean) { top.classList.toggle("open", o); menuBtn.setAttribute("aria-expanded", String(o)); }
 menuBtn.addEventListener("click", () => openMenu(!top.classList.contains("open")));

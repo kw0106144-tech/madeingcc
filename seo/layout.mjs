@@ -4,6 +4,15 @@
 import { SITE, pathOf, urlOf } from "./meta.mjs";
 import { COUNTRIES, LIVE, IDENTITY } from "./countries.mjs";
 import { MAP_CSS } from "./map.mjs";
+import { readFileSync } from "node:fs";
+
+// the site menu, shared with the map page (app/src/menu.json): groups, each with its own pages
+const MENU = JSON.parse(readFileSync(new URL("../app/src/menu.json", import.meta.url), "utf8"));
+const menuHref = (path, lang) => (path === "/explore/" ? `/explore/?lang=${lang}` : lang === "ar" ? path : path === "/" ? "/en/" : "/en" + path);
+function menuHtml(lang, here) {
+  const i = lang === "ar" ? 0 : 1;
+  return `<details class="menu"><summary aria-label="${lang === "ar" ? "القائمة" : "Menu"}"><span aria-hidden="true">☰</span></summary><nav class="mega" aria-label="${lang === "ar" ? "أقسام الموقع" : "Site sections"}">${MENU.groups.map((g) => `<div class="mg"><h2>${esc(g.t[i])}</h2><ul>${g.items.map(([p, t]) => { const h = menuHref(p, lang); return `<li><a href="${esc(h)}"${h === here ? ' aria-current="page"' : ""}>${esc(t[i])}</a></li>`; }).join("")}</ul></div>`).join("")}</nav></details>`;
+}
 
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 export const L = (v, lang) => (Array.isArray(v) ? v[lang === "ar" ? 0 : 1] : v);
@@ -97,7 +106,6 @@ export function head(p, lang, { trail, lastmod, extraLd = [], cfg, robots }) {
 }
 
 // ---------- the page shell ----------
-const NAV = [["countries", ["دول الخليج", "GCC countries"]], ["industries", ["القطاعات", "Industries"]], ["suppliers", ["الموردون والمشتريات", "Suppliers & procurement"]], ["export", ["التصدير", "Export"]], ["membership", ["العضوية", "Membership"]], ["register", ["التسجيل", "Register"]], ["about", ["من نحن", "About"]]];
 
 // css: extra CSS of the page (appended to the shared CSS); tail: HTML after <main> (a page script; not passed through bidiDates)
 export function shell(p, lang, reg, { trail, lastmod, body, extraLd, cfg, snapDate, robots, noTwin, css = "", tail = "" }) {
@@ -125,9 +133,9 @@ ${head(p, lang, { trail, lastmod, extraLd, cfg, robots })}
 <header class="top">
 <div class="wrap top-in">
 <a class="brand" href="${lang === "ar" ? "/" : "/en/"}"><span class="plate"><img src="/brand/logo-64.webp" srcset="/brand/logo-64.webp 1x, /brand/logo-128.webp 2x" width="78" height="30" alt="${lang === "ar" ? "صنع في الخليج · Made in GCC" : "Made in GCC · صنع في الخليج"}"></span><span class="room">${lang === "ar" ? "قاعة العرض" : "Presentation room"}</span></a>
-<nav class="nav" aria-label="${lang === "ar" ? "أقسام الموقع" : "Site sections"}">${NAV.map(([k, t]) => `<a href="${pathOf(byKey(k), lang)}"${k === p.key ? ' aria-current="page"' : ""}>${esc(L(t, lang))}</a>`).join("")}</nav>
 <a class="explore" href="${SITE.explore}?lang=${lang}">${lang === "ar" ? "استكشف الخريطة" : "Explore the map"}</a>
 <a class="lang" href="${twin}" hreflang="${lang === "ar" ? "en" : "ar"}" lang="${lang === "ar" ? "en" : "ar"}">${lang === "ar" ? "English" : "العربية"}</a>
+${menuHtml(lang, pathOf(p, lang))}
 </div>
 </header>
 <main id="main" class="wrap">
@@ -159,13 +167,15 @@ a{color:var(--cream2)}a:hover{color:#fff}img{max-width:100%;height:auto}
 .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
 .skip{position:absolute;inset-inline-start:8px;top:-60px;background:var(--gold);color:#1a1008;padding:8px 14px;border-radius:8px;z-index:9}.skip:focus{top:8px}
 .top{position:sticky;top:0;z-index:5;background:rgba(11,7,5,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
-.top-in{display:flex;align-items:center;gap:14px;min-height:58px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.top-in{display:flex;align-items:center;gap:10px;min-height:58px;flex-wrap:nowrap;padding-top:6px;padding-bottom:6px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--gold);flex:none}
 .plate{display:inline-flex;padding:4px 9px;border-radius:9px;background:linear-gradient(180deg,#fbf5ee,#efe2d3);box-shadow:0 0 0 1px rgba(217,163,94,.55)}.plate img{display:block;height:30px;width:auto}
 .room{font-size:13px;color:var(--gold);white-space:nowrap}
-.nav{display:flex;gap:2px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}
-.nav a{text-decoration:none;color:var(--ink2);font-size:14.5px;padding:6px 10px;border-radius:8px;white-space:nowrap}.nav a:hover,.nav a[aria-current]{color:var(--cream);background:rgba(217,163,94,.14)}
-.explore{flex:none;text-decoration:none;color:#1a1008;font-weight:700;font-size:13.5px;padding:7px 14px;border-radius:999px;background:linear-gradient(180deg,#ecc58c,var(--gold) 55%,var(--amber))}
+details.menu{flex:none;background:none;border:0;border-radius:0;padding:0;margin:0}.menu summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:40px;height:36px;border:1px solid var(--line);border-radius:10px;color:var(--cream);font-size:18px}.menu summary::-webkit-details-marker{display:none}.menu[open] summary{background:rgba(217,163,94,.16)}
+.mega{position:absolute;inset-inline:0;top:100%;max-height:calc(100vh - 70px);overflow-y:auto;background:rgba(10,7,4,.98);border-bottom:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.5);padding:8px max(18px,calc((100% - 1180px)/2)) 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 28px}
+.mg{padding:10px 0 6px;border-bottom:1px solid rgba(217,163,94,.14)}.mg h2{margin:0 0 6px;font-size:16px;font-weight:800;color:var(--gold)}.mg ul{list-style:none;margin:0;padding:0}
+.mg a{display:block;padding:9px 4px;border-radius:8px;text-decoration:none;color:var(--cream);font-size:15px}.mg a:hover,.mg a[aria-current]{color:var(--gold);background:rgba(217,163,94,.1)}
+.explore{flex:none;margin-inline-start:auto;text-decoration:none;color:#1a1008;font-weight:700;font-size:13.5px;padding:7px 14px;border-radius:999px;background:linear-gradient(180deg,#ecc58c,var(--gold) 55%,var(--amber))}
 .lang{flex:none;text-decoration:none;font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:6px 13px}
 .crumbs ol{list-style:none;display:flex;flex-wrap:wrap;gap:4px 8px;margin:18px 0 0;padding:0;font-size:14px;color:var(--ink3)}.crumbs li+li::before{content:"›";margin-inline-end:8px;color:var(--gold)}[dir=rtl] .crumbs li+li::before{content:"‹"}.crumbs a{color:var(--ink2);text-decoration:none}
 h1{font-size:clamp(28px,4.4vw,44px);line-height:1.25;margin:18px 0 12px;color:#fff6ec;font-weight:800}
@@ -184,13 +194,13 @@ ul.list,ol.list{padding-inline-start:22px;margin:0 0 14px;color:var(--ink2)}ul.l
 .btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;border-radius:10px;padding:10px 18px;font-weight:700;border:1px solid var(--line);color:var(--cream);background:rgba(217,163,94,.1);margin:4px 0}
 .btn-gold{color:#1a1008;background:linear-gradient(180deg,#ecc58c,var(--gold) 55%,var(--amber));border-color:#f3d2a0}.btn-gold:hover{color:#1a1008}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
-.ltr{direction:ltr;unicode-bidi:isolate}
+.ltr{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:10px 0}summary{cursor:pointer;font-weight:700;color:var(--cream)}details[open] summary{margin-bottom:6px}h2.q{display:inline;font-size:18px;margin:0;color:var(--cream)}
 dl.facts{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:8px 18px;margin:10px 0}dl.facts dt{color:var(--gold);font-weight:700}dl.facts dd{margin:0;color:var(--ink2)}
 .foot{margin-top:56px;border-top:1px solid var(--line);background:rgba(11,7,5,.6);padding:26px 0 30px;font-size:15px}.foot h2{font-size:16px;margin:0 0 8px}.foot ul{list-style:none;margin:0;padding:0}.foot li{margin:3px 0}.foot a{color:var(--ink2);text-decoration:none}.foot a:hover{color:#fff}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:18px}
 .ident{margin-top:20px;color:var(--cream2);font-size:14.5px}.small{font-size:13.5px;color:var(--ink3)}
-@media (max-width:760px){body{font-size:16px}.room{display:none}.top-in{gap:8px}.nav{order:3;flex-basis:100%}.explore{margin-inline-start:auto;font-size:12.5px;padding:6px 11px}.hero{grid-template-columns:1fr}.hero .flag{width:64px;height:48px;order:-1}dl.facts{grid-template-columns:1fr}dl.facts dd{margin-bottom:6px}}
+@media (max-width:760px){body{font-size:16px}.room{display:none}.top-in{gap:8px}.mega{grid-template-columns:1fr;gap:0}.mg ul{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}.mg a{border-bottom:1px solid rgba(217,163,94,.08)}.explore{margin-inline-start:auto;font-size:12.5px;padding:6px 11px}.hero{grid-template-columns:1fr}.hero .flag{width:64px;height:48px;order:-1}dl.facts{grid-template-columns:1fr}dl.facts dd{margin-bottom:6px}}
 ${MAP_CSS}`;
 
 // the operator's e-mail and phones as links (LTR inside Arabic text)

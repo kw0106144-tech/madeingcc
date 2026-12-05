@@ -1,0 +1,37 @@
+{
+  "_": "The site menu (owner 2026-12-05: grouped like the national platforms' menus, every item its own page). One source for the map page (app/src/menu.ts) and the SEO pages (seo/layout.mjs). Paths are the Arabic ones; the English page is /en + path (except / and /explore/, which take ?lang=en).",
+  "groups": [
+    { "t": ["المنصة", "The platform"], "items": [
+      ["/", ["قاعة العرض مع زايد", "The presentation room with Zayed"]],
+      ["/about/", ["من نحن", "About us"]],
+      ["/how-it-works/", ["كيف تعمل المنصة", "How it works"]],
+      ["/platform-facts/", ["حقائق المنصة", "Platform facts"]],
+      ["/faq/", ["الأسئلة الشائعة", "FAQ"]],
+      ["/contact/", ["تواصل معنا", "Contact us"]]
+    ] },
+    { "t": ["دول الخليج", "GCC countries"], "items": [
+      ["/countries/", ["كل الدول ومنصاتها", "All countries and platforms"]],
+      ["/countries/uae/", ["الإمارات", "UAE"]],
+      ["/countries/saudi-arabia/", ["السعودية", "Saudi Arabia"]],
+      ["/countries/qatar/", ["قطر", "Qatar"]],
+      ["/countries/oman/", ["عُمان", "Oman"]],
+      ["/countries/kuwait/", ["الكويت", "Kuwait"]],
+      ["/countries/bahrain/", ["البحرين (قريباً)", "Bahrain (coming soon)"]],
+      ["/explore/", ["الخريطة التفاعلية", "The interactive map"]]
+    ] },
+    { "t": ["الصناعة والأسواق", "Industry & markets"], "items": [
+      ["/industries/", ["القطاعات الصناعية", "Industrial sectors"]],
+      ["/products/", ["المنتجات", "Products"]],
+      ["/export-trade/", ["التصدير والتجارة", "Export & trade"]]
+    ] },
+    { "t": ["الفرص", "Opportunities"], "items": [
+      ["/tenders/", ["المناقصات وطلبات الأسعار", "Tenders & RFQs"]],
+      ["/investment-projects/", ["المشروعات والاستثمار", "Projects & investment"]],
+      ["/suppliers-procurement/", ["الموردون والمشتريات", "Suppliers & procurement"]]
+    ] },
+    { "t": ["العضوية", "Membership"], "items": [
+      ["/membership/", ["الباقات والعضوية", "Packages & membership"]],
+      ["/register/", ["التسجيل", "Register"]]
+    ] }
+  ]
+}
