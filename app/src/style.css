@@ -329,7 +329,9 @@ a.chip:hover, a.chip:focus-visible { border-color: var(--gold, #d9a35e); backgro
   @keyframes sheetUp { from { transform: translateY(60px); opacity: 0; } to { transform: none; opacity: 1; } }
   .p-head { padding: 16px 16px 12px; } .p-head h2 { font-size: 1.2rem; } .p-body { padding: 0 16px; }
   .combo { grid-template-columns: 1fr; }
-  .subs { bottom: 8px; font-size: .84rem; padding: 6px 12px; max-width: calc(100% - 24px); }
+  /* as wide as its line needs, up to the stage's width (with left: 50% alone it would wrap at half the stage, four lines tall over
+     the table); the camera keeps the bottom of the stage free for it (map3d.ts free()) */
+  .subs { bottom: 8px; font-size: .8rem; line-height: 1.5; padding: 6px 12px; width: max-content; max-width: calc(100% - 24px); }
   .subs.dup { opacity: 0 !important; }   /* the bubble already shows the line; the bar stays for screen readers */
   .bubble { max-width: 210px; font-size: .8rem; padding: 8px 11px; }
       .notice { top: 8px; font-size: .74rem; }
@@ -444,6 +446,8 @@ a.chip:hover, a.chip:focus-visible { border-color: var(--gold, #d9a35e); backgro
   /* a phone: his name only; the buttons are in the hero strip; a call's controls run along the bottom of the map */
   .zh-top { padding: 2px 6px; gap: 4px; border-radius: 8px; } .zh-logo { height: 12px; }
   .zh-top b { font-size: .66rem; } .zh-top small { display: none; }
+  /* 3D: he stands behind the table; his name plate where he rises over its far edge, inside his picture (map3d.ts) */
+  .v3d .zh-top { bottom: 2px; }
   .zh.talk .zh-wave { width: 14px; height: 10px; }
   .zh-ctl { display: none; }
   .zh.open .zh-ctl { display: flex; transform: none !important; left: 8px; right: 8px; top: auto; bottom: 8px; }

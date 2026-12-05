@@ -23,6 +23,9 @@ export interface PresenterOpts {
   height: number;                          // scene units, his full figure's height (feet to the top of the picture)
   floor: number;                           // scene y of the floor he stands on
   x: number; z: number;                    // where he stands beside the table
+  /** a phone: he stands on the floor BEHIND the table's far edge, so the table hides his lower body; the y of the table top, where
+   *  his visible part (the fit, his hit area, his name plate) starts. Without it he stands beside the table, seen whole */
+  behind?: number;
   live: { width: number; hidden: number; x: number; z: number };   // the call: his bust plane behind the far edge (as before)
 }
 
@@ -36,7 +39,8 @@ export interface PresenterApi {
   talking(on: boolean): void;
   setLive(on: boolean): void;
   isWalking(): boolean;
-  /** corners of his visible part (from the table top to his head) at x, world space */
+  /** corners of his visible part (from his feet, or the table top when he stands behind it, to his head), world space, with his
+   *  lean toward the camera */
   box(x?: number): THREE.Vector3[];
   head(): THREE.Vector3;                   // just above his head
   base(): THREE.Vector3;                   // where his body meets the table top
@@ -130,8 +134,18 @@ export function createPresenter(o: PresenterOpts): PresenterApi {
 
   const v = new THREE.Vector3();
   function box(): THREE.Vector3[] {
-    const p = at(), w = (live ? LW : FW) * 0.45, b = live ? 0 : o.floor, t = live ? LH - HID : o.floor + FH * 0.97;
-    return [new THREE.Vector3(p.x - w, b, p.z), new THREE.Vector3(p.x + w, b, p.z), new THREE.Vector3(p.x - w, t, p.z), new THREE.Vector3(p.x + w, t, p.z)];
+    const p = at(), w = (live ? LW : FW) * 0.45, b = live ? 0 : o.behind ?? o.floor, t = live ? LH - HID : o.floor + FH * 0.97;
+    if (live || o.behind === undefined) return [new THREE.Vector3(p.x - w, b, p.z), new THREE.Vector3(p.x + w, b, p.z), new THREE.Vector3(p.x - w, t, p.z), new THREE.Vector3(p.x + w, t, p.z)];
+    // behind the table (a phone): his plane as it stands, turned to the camera and leaning toward it (tick), so that the camera fit,
+    // his hit area and his name plate follow his picture: his head comes forward over the table and a little down
+    const yaw = group.rotation.y, lean = group.rotation.x, c = Math.cos(lean), sn = Math.sin(lean);
+    const pt = (side: number, y: number) => {
+      const h = y - o.floor, fwd = h * sn;
+      return new THREE.Vector3(p.x + side * w * Math.cos(yaw) + fwd * Math.sin(yaw), o.floor + h * c, p.z - side * w * Math.sin(yaw) + fwd * Math.cos(yaw));
+    };
+    // b: where he rises over the table top, measured on his leaning plane (the table's height above his feet along it)
+    const hb = (b - o.floor) / Math.max(0.5, c);
+    return [pt(-1, o.floor + hb), pt(1, o.floor + hb), pt(-1, t), pt(1, t)];
   }
 
   return {
@@ -150,7 +164,7 @@ export function createPresenter(o: PresenterOpts): PresenterApi {
     isWalking: () => false,
     box,
     head: () => group.localToWorld(v.set(0, curH() * 0.97, 0)).clone(),
-    base: () => new THREE.Vector3(at().x, live ? 0 : o.floor, at().z),
+    base: () => new THREE.Vector3(at().x, live ? 0 : o.behind ?? o.floor, at().z),
     tick(dt, time, camera) {
       // his moving figure: a newly drawn frame of the canvas is uploaded; the still picture until the first one
       if (cnv) {

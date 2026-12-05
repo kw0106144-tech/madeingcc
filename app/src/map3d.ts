@@ -72,6 +72,7 @@ const BZ = 1.0, TOP_Y = 0.12, SLAB = 1.2, APRON = 1.75, APRON_IN = 0.45, PED_IN 
 // Zayed: his picture's width, how much of it is below the table top, how far behind the bezel he stands
 const Z_W = 13, Z_HIDDEN = 2.4, Z_BACK = 0.8;
 const Z_H = 16.5;                      // his full height standing on the floor (about twice the table's height)
+const Z_PHONE = 1.4, Z_BACK_PHONE = 2.4;   // a phone: drawn larger than life behind the table, this far behind its outer far edge
 const EL_HOME = 0.47, EL_SEL = 0.55;   // the camera's elevation (radians above the horizon)
 const EL_PHONE = 0.66;                 // a phone (portrait): from higher, so the table fills more of the height
 
@@ -190,12 +191,15 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
   /* ---------- Zayed, behind the far edge, at the table's centre ---------- */
   const HOME_X = TCX;
   // he stands on the floor beside the table's east end, a little behind its middle, and turns toward the country he explains; for
-  // the live call (a head-and-shoulders stream) he stands behind the far edge as before
-  // (a phone: a little smaller and closer to the table's corner, so the table keeps most of the screen's width)
-  const ZH = opts.phone ? Z_H * 0.86 : Z_H;
-  const STAND_X = ox1 + ZH * FULL_AR * (opts.phone ? 0.36 : 0.5) + (opts.phone ? 0.2 : 1.3), STAND_Z = opts.phone ? tz1 - TD * 0.05 : tz1 - TD * 0.18;
+  // the live call (a head-and-shoulders stream) he stands behind the far edge as before.
+  // A phone (portrait), as in the room (scene/src/components/layout.ts, the owner's layout of 2026-12-04): he stands BEHIND the
+  // table at its far right (east) corner, drawn large («خلي حجمه كبير»), so the shot from above the front holds the whole table with
+  // him above it, inside the frame. (Beside the table's east end he made the shot wider than the table: on a portrait screen the
+  // fit then shrank everything, put him at the screen's edge, small, and let the edge cut him and his name plate.)
+  const ZH = opts.phone ? Z_H * Z_PHONE : Z_H;
+  const STAND_X = opts.phone ? ox1 - ZH * FULL_AR * 0.42 : ox1 + ZH * FULL_AR * 0.5 + 1.3, STAND_Z = opts.phone ? oz0 - Z_BACK_PHONE : tz1 - TD * 0.18;
   const guide: PresenterApi = createPresenter({ canvas: opts.figure.canvas, frames: opts.figure.frames, video: opts.figure.video, reducedMotion: opts.reducedMotion,
-    height: ZH, floor: FLOOR_Y, x: STAND_X, z: STAND_Z, live: { width: Z_W, hidden: Z_HIDDEN, x: HOME_X, z: oz0 - Z_BACK } });
+    height: ZH, floor: FLOOR_Y, x: STAND_X, z: STAND_Z, behind: opts.phone ? TOP_Y : undefined, live: { width: Z_W, hidden: Z_HIDDEN, x: HOME_X, z: oz0 - Z_BACK } });
   scene.add(guide.group);
 
   /* ---------- countries ---------- */
@@ -410,9 +414,10 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
   function free() {
     const w = container.clientWidth || 1, h = container.clientHeight || 1, rtl = document.documentElement.dir === "rtl";
     const l = rtl ? insets.end : insets.start, r = rtl ? insets.start : insets.end;
-    // a phone: the bezel's outer corners may leave the screen a little (the map itself stays in)
-    // (and its top keeps room for the speech bubble over his head)
-    const side = opts.phone ? -w * 0.05 : 22, top = opts.phone ? Math.min(118, h * 0.25) : 18 + insets.top, bot = opts.phone ? 6 : 58 + insets.bottom;
+    // a phone: the bezel's outer front corners may leave the screen a little (the map itself stays in; Zayed, behind the far edge,
+    // is inside the table's width); no speech bubble in 3D on a phone (main.ts), so only a small margin over his head; the bottom
+    // keeps room for the subtitle bar, which then sits under the table's front instead of over the map
+    const side = opts.phone ? -w * 0.05 : 22, top = opts.phone ? 14 : 18 + insets.top, bot = opts.phone ? Math.min(80, h * 0.21) : 58 + insets.bottom;
     return { x0: l + side, x1: w - r - side, y0: top, y1: h - bot, w, h };
   }
   const fc = new THREE.PerspectiveCamera();
@@ -558,7 +563,7 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
 
   /* ---------- loop ---------- */
   const ticks: Array<(dt: number, time: number) => void> = [];
-  let raf = 0, last = performance.now(), time = 0, first = true;
+  let raf = 0, last = performance.now(), time = 0, first = true, settle = opts.phone ? 2 : 0;
   function frame(now = performance.now()) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(Math.max(0, (now - last) / 1000), DT_CAP); last = now; time += dt;
@@ -588,6 +593,9 @@ export function createMap3D(container: HTMLElement, labelsEl: HTMLElement, geo: 
     if (moved) layoutPins();
     if (!opts.reducedMotion) arcMat.dashOffset -= dt * 0.35;
     guide.tick(dt, time, camera);
+    // a phone: his box leans with him (presenter.ts), and his lean follows the camera: the first shot is fitted again, at once,
+    // once he has turned and leant toward it
+    if (settle > 0 && !flight) { settle--; fly(call ? callShotOf() : shot(current), 0); guide.tick(0, time, camera); }
     ticks.forEach((f) => f(dt, time));
     if (composer) {
       if (!outputAdded) { composer.addPass(new OutputPass()); outputAdded = true; }
