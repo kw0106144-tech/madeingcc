@@ -2,7 +2,7 @@
 // The content of the screens. Only real data: every number is a number of app/public/data/snapshot.json (through
 // public/data/scene-data.json) and the screen names its source and dates; an item the data has nothing for is a link to the
 // platform, without a number. Tenders, RFQs and projects: counts only, never an issuer, a value or a reference (members only).
-import { byCode, L, TENDERS_GATE, type Code } from "@/lib/countries";
+import { byCode, L, type Code } from "@/lib/countries";
 import { fmtDate, fmtNum, shown, type SceneData } from "@/lib/data";
 import { tr } from "@/lib/i18n";
 import { useRoom } from "@/lib/store";
@@ -114,7 +114,6 @@ export function CountryPanel({ code, data, compact }: { code: Code; data: SceneD
           <span className="pf-k">{tr("links", lang)}</span>
           <Ext href={home}>{L(c.platform!, lang)}</Ext>
           <Ext href={links.register || home}>{tr("register", lang)}</Ext>
-          <Ext href={TENDERS_GATE.url}>{L(TENDERS_GATE.name, lang)} · {TENDERS_GATE.site}</Ext>
         </div>
         {d?.source ? (
           <div className="pf-src">

@@ -1,7 +1,7 @@
 // The content of the generated pages, Arabic (Modern Standard Arabic) and English, written for each language (not word for word).
 // Every number is read from app/public/data/snapshot.json and shown with its source and date; names, sites, assistants and fees are
 // those of docs/zayed/system-prompt.md. Nothing here invents a count, price, contact, address, rating or partnership.
-import { COUNTRIES, LIVE, byCode, ZONE_TYPES, TENDERS_GATE, PACKAGES, IDENTITY } from "./countries.mjs";
+import { COUNTRIES, LIVE, byCode, ZONE_TYPES, PACKAGES, IDENTITY } from "./countries.mjs";
 import { SITE, pathOf } from "./meta.mjs";
 import { esc, L, num, out, contactLinks } from "./layout.mjs";
 import { ABOUT } from "./about-text.mjs";
@@ -221,8 +221,6 @@ ${LIVE.map((c) => { const S = snap.countries[c.code]; return `<h2>${a ? `الق�
 <p class="note">${a ? "«مفتوحة» تعني أن تاريخ الإغلاق بعد يوم اللقطة؛ «—» تعني أن المنصة لا تنشر طلبات أسعار بعد." : "«Open» means the closing date is after the snapshot day; «—» means the platform publishes no RFQs yet."}</p>
 <h2>${a ? "ما هو طلب عرض السعر RFQ؟" : "What is a request for quotation (RFQ)?"}</h2>
 <p>${a ? "طلب عرض السعر طلب ينشره مشترٍ يصف ما يحتاجه من منتج أو خدمة، فيقدّم الموردون المهتمون عروضهم. على المنصات الوطنية يتابع الموردون المسجّلون الطلبات التي تطابق نشاطهم ويردّون عليها من المنصة حسب باقاتهم. والمناقصة طرح رسمي لعقد توريد أو تنفيذ تحكمه شروط الجهة الطارحة." : "An RFQ is a request a buyer publishes to describe the product or service they need, so that interested suppliers send their offers. On the national platforms, registered suppliers follow the requests that match their activity and respond from the platform according to their package. A tender is a formal call for a supply or works contract under the issuing body's own conditions."}</p>
-<h2>${a ? "مناقصات الخليج: بوابة مناقصات الخليج" : "Gulf tenders: GCC Tenders Gate"}</h2>
-<p>${a ? `المنصة الشقيقة للمناقصات الخليجية هي ${out(TENDERS_GATE.url, esc(TENDERS_GATE.name[0]), { track: "platform_click", country: "GCC" })} (<span class="ltr">${TENDERS_GATE.site}</span>).` : `The sister platform for Gulf tenders is ${out(TENDERS_GATE.url, esc(TENDERS_GATE.name[1]), { track: "platform_click", country: "GCC" })} (${TENDERS_GATE.site}).`}</p>
 <h2>${a ? "تسجيل الموردين" : "Supplier registration"}</h2>
 <p>${a ? "ليصل إليك المشترون ولتتابع فرص التوريد، سجّل شركتك كمورد في منصة دولتك. التسجيل والدفع على صفحة التسجيل في موقع المنصة." : "To be found by buyers and to follow procurement opportunities, register your company as a supplier on your country's platform. Registration and payment take place on the platform's registration page."}</p>
 <div class="cta">${LIVE.map((c) => out(snap.countries[c.code].links.register, a ? `التسجيل ${esc(c.inName[0])}` : `Register ${esc(c.inName[1])}`, { track: "registration_click", country: c.code, cls: "btn" })).join("")}</div>
@@ -318,8 +316,6 @@ ${faqItems(ctx).map(([q, ans]) => `<details open><summary><h2 class="q">${esc(q)
 <ul class="list"><li>${a ? "البريد الإلكتروني" : "E-mail"}: ${contactLinks().mail}</li><li>${a ? "الهاتف" : "Phone"}: ${contactLinks().tels}</li></ul>
 <h2>${a ? "تحدّث مع زايد" : "Talk to Zayed"}</h2>
 <p>${a ? "في" : "In"} <a href="${a ? "/" : "/en/"}">${a ? "قاعة العرض" : "the presentation room"}</a>${a ? " يجيب زايد، المرشد الرقمي للمنصة، عن أسئلتك بالصوت والصورة عندما تكون المكالمة متاحة، وعلى" : " Zayed, the platform's digital guide, answers your questions by voice and video when the call is available, and on"} <a href="${SITE.explore}?lang=${lang}">${a ? "خريطة الخليج" : "the GCC map"}</a> ${a ? "مساعد نصي يبحث في بيانات المنصات." : "a text assistant searches the platforms' data."}</p>
-<h2>${a ? "المناقصات الخليجية" : "Gulf tenders"}</h2>
-<p>${out(TENDERS_GATE.url, esc(L(TENDERS_GATE.name, lang)), { track: "platform_click", country: "GCC" })} (<span class="ltr">${TENDERS_GATE.site}</span>)</p>
 <p class="note">${a ? "للأمان: لا تُرسل كلمات مرور أو بيانات بطاقات أو رموز تحقق، ولا يُفتح أي رابط أو ملف يُرسل إلى المساعدين. " : "For your safety: never send passwords, card details or verification codes; the assistants never open links or files sent to them. "}${esc(L(IDENTITY.operator, lang))}.</p>`;
   },
 };
@@ -330,7 +326,6 @@ function bahrain(ctx) {
 <p>${a ? "لا توجد لمملكة البحرين منصة وطنية في منظومة صنع في الخليج بعد، ولذلك لا تُعرض لها أرقام أو رسوم أو روابط. ستُعلن المنصة على هذه الصفحة عند إطلاقها." : "The Kingdom of Bahrain has no national platform in the Made in GCC ecosystem yet, so no figures, fees or links are shown for it. The platform will be announced on this page when it launches."}</p>
 <h2>${a ? "حتى ذلك الحين: المنصات الخليجية العاملة" : "Until then: the Gulf platforms that are live"}</h2>
 <ul class="list">${LIVE.map((n) => `<li>${cLink(reg, n, lang, a ? `${n.name[0]}: ${n.platform[0]}` : `${n.name[1]}: ${n.platform[1]}`)}</li>`).join("")}</ul>
-<p>${a ? `وللمناقصات الخليجية: ${out(TENDERS_GATE.url, esc(TENDERS_GATE.name[0]), { track: "platform_click", country: "GCC" })}.` : `For Gulf tenders: ${out(TENDERS_GATE.url, esc(TENDERS_GATE.name[1]), { track: "platform_click", country: "GCC" })}.`}</p>
 <p><a href="${P(reg, "countries", lang)}">${a ? "كل دول الخليج" : "All GCC countries"}</a> · <a href="${P(reg, "suppliers", lang)}">${a ? "الموردون وفرص التوريد" : "Suppliers and procurement"}</a></p>`;
 }
 
@@ -345,7 +340,7 @@ export function faqItems(ctx) {
     ["كم رسوم الاشتراك؟", `حسب الدولة والباقة، سنوياً: ${LIVE.map((c) => `${c.platform[0]}: ${fees(c, "ar")}`).join("؛ ")}.`],
     ["هل أستطيع التسجيل في أكثر من دولة؟", "نعم، تختار الأسواق المناسبة لنشاطك وتسجّل في منصة كل دولة حسب قواعدها وباقاتها وعملتها."],
     ["كيف أجد مصانع أو موردين في الخليج؟", "من دليل المصانع في المنصة الوطنية لكل دولة، حسب القطاع والمنطقة. صفحات الدول هنا تعرض عدد المصانع والقطاعات الأكثر حضوراً وروابط الأدلة."],
-    ["أين أجد فرص التوريد والمناقصات؟", "تنشر كل منصة وطنية المناقصات وطلبات عروض الأسعار المحلية. يرى الزائر عنوان الفرصة وتاريخ إغلاقها، وتفاصيلها للأعضاء فقط. وللمناقصات الخليجية: بوابة مناقصات الخليج (gcctendersgate.org)."],
+    ["أين أجد فرص التوريد والمناقصات؟", "تنشر كل منصة وطنية المناقصات وطلبات عروض الأسعار المحلية. يرى الزائر عنوان الفرصة وتاريخ إغلاقها، وتفاصيلها للأعضاء فقط."],
     ["ما المستندات المطلوبة للتسجيل؟", "تختلف حسب الدولة ونوع العضوية، وتوضّحها صفحة التسجيل في موقع المنصة."],
     ["من هو زايد؟", "زايد المرشد الرقمي لمنصة صنع في الخليج، شخصية رقمية بالذكاء الاصطناعي تقدّم الدول ومنصاتها في قاعة العرض، ويتحدث العربية افتراضياً ويجيب بلغة الزائر."],
     ["من أين تأتي الأرقام؟", `من بيانات المنصات الوطنية نفسها، كما تعرضها كل منصة، مع مصدرها وتاريخها (لقطة ${date(snap)}). لا تُقرَّب الأرقام ولا تُخترع.`],
@@ -357,7 +352,7 @@ export function faqItems(ctx) {
     ["What are the fees?", `By country and package, per year: ${LIVE.map((c) => `${c.platform[1]}: ${fees(c, "en")}`).join("; ")}.`],
     ["Can I register in more than one country?", "Yes. Choose the markets that fit your business and register on each country's platform under its own rules, packages and currency."],
     ["How do I find factories or suppliers in the GCC?", "In each national platform's factory directory, by sector and region. The country pages here show the number of factories, the leading sectors and links to the directories."],
-    ["Where are the procurement opportunities and tenders?", "Each national platform publishes local tenders and requests for quotation. Visitors see an opportunity's title and closing date; the details are for members only. For Gulf tenders: GCC Tenders Gate (gcctendersgate.org)."],
+    ["Where are the procurement opportunities and tenders?", "Each national platform publishes local tenders and requests for quotation. Visitors see an opportunity's title and closing date; the details are for members only."],
     ["Which documents are needed to register?", "They differ by country and membership type; the platform's registration page lists them."],
     ["Who is Zayed?", "Zayed is the digital guide of Made in GCC, an AI digital persona who presents the countries and their platforms in the presentation room. He speaks Arabic by default and answers in the visitor's language."],
     ["Where do the figures come from?", `From the national platforms' own data, as each platform shows it, with source and date (snapshot of ${date(snap)}). Figures are never rounded or invented.`],

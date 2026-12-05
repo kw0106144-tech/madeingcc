@@ -6,7 +6,7 @@ import { liveButton } from "./zayed";
 import { COUNTRIES, byCode, type Code } from "./countries";
 import { isLive, isOpen, liveList, type Snapshot, type LiveCountry } from "./data";
 import { t, tx, getLang, fmtNum, fmtDate } from "./i18n";
-import { esc, oppCard, platformName, zoneType, GCC_TENDERS } from "./panel";
+import { esc, oppCard, platformName, zoneType } from "./panel";
 
 const ext = (href: string, label: string, cls = "btn") => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
 const host = (u: string) => u.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "");
@@ -37,8 +37,7 @@ export function renderCards(el: HTMLElement, s: Snapshot) {
   el.innerHTML = [
     card(1, "sec-countries", t("c1T"), `<p>${esc(t("c1P", { n: T.live }))}</p><div class="cchips">${COUNTRIES.map((c) => `<button type="button" class="cchip" data-pick="${c.code}">${esc(name(c.code))}${isLive(s.countries[c.code]) ? "" : ` <small>${esc(t("comingSoon"))}</small>`}</button>`).join("")}</div>`),
     card(2, "sec-countries", t("c2T"), `<p>${esc(t("c2P"))}</p><ul class="plinks">${L.map(([, d]) => `<li><a href="${esc(d.links.home)}" target="_blank" rel="noopener noreferrer"><b>${esc(platformName(d))}</b><small>${esc(host(d.links.home))} ↗</small></a></li>`).join("")}
-      <li class="soon"><span><b>${esc(getLang() === "ar" ? s.countries.BH.platform_ar : s.countries.BH.platform_en)}</b><small>${esc(t("comingSoon"))}</small></span></li>
-      <li class="sis"><a href="${GCC_TENDERS}" target="_blank" rel="noopener noreferrer"><b>${esc(t("gccTenders").replace(/ ↗$/, ""))}</b><small>gcctendersgate.org ↗</small></a></li></ul>`, false),
+      <li class="soon"><span><b>${esc(getLang() === "ar" ? s.countries.BH.platform_ar : s.countries.BH.platform_en)}</b><small>${esc(t("comingSoon"))}</small></span></li></ul>`, false),
     card(3, "sec-tenders", t("c3T"), `<div class="mini"><div><b>${fmtNum(T.tenders)}</b><span>${esc(t("openTenders"))}</span></div><div><b>${fmtNum(T.rfqs)}</b><span>${esc(t("openRfqs"))}</span></div><div><b>${fmtNum(T.projects)}</b><span>${esc(t("projects"))}</span></div></div>
       <ul class="teasers">${teasers.map((x) => `<li><span class="lock">🔒 ${esc(t("membersOnly"))}</span><b>${esc(tx(x.o.title_ar, x.o.title_en))}</b><small>${esc(name(x.c))} · ${esc(x.o.kind === "tender" ? t("tender") : t("rfq"))} · ⏳ ${esc(fmtDate(x.o.closing))}</small></li>`).join("")}</ul><p class="note">${esc(t("c3P"))}</p>`),
     card(4, "sec-suppliers", t("c4T"), `<div class="mini"><div><b>${fmtNum(T.factories)}</b><span>${esc(t("holoFactories"))}</span></div></div>${bars(s, (d) => d.counts.factories, t("factories"))}`),
@@ -58,7 +57,7 @@ export function renderSections(el: HTMLElement, s: Snapshot) {
   }).join("")}</div>`;
   const umb = t("umbrella");
   el.innerHTML = [
-    sec("sec-about", t("navAbout"), t("aboutP1"), `<p class="txt">${esc(t("aboutP2"))}</p><p class="txt gold">${esc(umb)}.</p><p class="txt">${esc(t("gccTendersNote"))}</p>`),
+    sec("sec-about", t("navAbout"), t("aboutP1"), `<p class="txt gold">${esc(umb)}.</p>`),
     sec("sec-countries", t("navCountries"), t("countriesP"), per((c, d) => `<p class="txt">${esc(byCode(c).overview[ar ? 0 : 1])}</p><div class="links"><button type="button" class="btn btn-gold" data-pick="${c}">${esc(t("cardMap"))}</button>${ext(d.links.home, host(d.links.home) + " ↗")}</div>`)),
     sec("sec-industries", t("navIndustries"), t("industriesP"), per((_c, d) => `<div class="chips">${d.top_sectors.map((x) => `<a class="chip" href="${esc(d.links.factories)}" target="_blank" rel="noopener noreferrer" title="${esc(t("linkFactories"))}">${esc(tx(x.ar, x.en))}<i>${fmtNum(x.count)}</i></a>`).join("")}</div><div class="links">${ext(d.links.factories, t("linkFactories"))}</div>`)),
     sec("sec-products", t("navProducts"), t("productsP"), per((_c, d) => d.counts.products ? `<div class="mini"><div><b>${fmtNum(d.counts.products)}</b><span>${esc(t("products"))}</span></div></div><div class="links">${ext(d.links.market, t("linkMarket"))}</div>` : `<p class="note">${esc(t("productsNone"))}</p>`) + `<p class="soonline">${esc(t("exportSoon"))}</p>`),
@@ -66,7 +65,7 @@ export function renderSections(el: HTMLElement, s: Snapshot) {
       const list = (d.samples?.opportunities || []).filter((o) => isOpen(c, o.closing)).slice(0, 2);
       return `<div class="mini"><div><b>${fmtNum(d.counts.open_tenders)}</b><span>${esc(t("openTenders"))}</span></div><div><b>${fmtNum(d.counts.open_rfqs)}</b><span>${esc(t("openRfqs"))}</span></div><div><b>${fmtNum(d.counts.projects)}</b><span>${esc(t("projects"))}</span></div></div>
         <div class="cards">${list.map((o) => oppCard(c, o, platformName(d))).join("")}</div><div class="links">${ext(d.links.tenders, t("linkTenders"))}${ext(d.links.projects, t("linkProjects"))}</div>`;
-    }) + `<div class="links center"><button type="button" class="btn btn-gold" data-act="plans">${esc(t("menuPlans"))}</button>${ext(GCC_TENDERS, t("gccTenders"), "btn btn-ghost")}</div><p class="note center">🔒 ${esc(t("membersNote"))}</p>`),
+    }) + `<div class="links center"><button type="button" class="btn btn-gold" data-act="plans">${esc(t("menuPlans"))}</button></div><p class="note center">🔒 ${esc(t("membersNote"))}</p>`),
     sec("sec-suppliers", t("navSuppliers"), t("suppliersP"), per((_c, d) => `<div class="cards">${(d.samples?.factories || []).slice(0, 2).map((f) => `<a class="card" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer"><h4>${esc(tx(f.name_ar, f.name_en))}</h4><div class="meta"><span>🏷️ ${esc(tx(f.sector_ar, f.sector_en))}</span><span>📍 ${esc(tx(f.city_ar, f.city_en))}</span></div><span class="lbl">${esc(t("publicSource"))}</span></a>`).join("")}</div><div class="links">${ext(d.links.factories, t("linkFactories"))}${ext(d.links.register, t("linkRegister"), "btn btn-gold")}</div>`)),
     sec("sec-invest", t("navInvest"), t("investP"), per((_c, d) => d.zones?.length ? `<details><summary>${esc(t("zonesN", { n: fmtNum(d.zones.length) }))}</summary><ul class="zlist">${d.zones.map((z) => `<li><b>${esc(tx(z.name_ar, z.name_en))}</b><small>${esc(zoneType(z.type))}${z.city ? " · " + esc(z.city) : ""}${z.approx ? " · " + esc(t("zoneApprox")) : ""}</small>${/^https?:\/\//.test(z.source) ? `<a href="${esc(z.source)}" target="_blank" rel="noopener noreferrer">${esc(t("zoneSource"))}</a>` : ""}</li>`).join("")}</ul></details>` : `<p class="soonline">${esc(t("comingSoon"))}</p>`)),
     `<section class="g-sec" id="sec-assistant" aria-labelledby="sec-assistant-h"><h2 id="sec-assistant-h">${esc(t("navAssistant"))}</h2><p class="lead">${esc(t("assistantP"))}</p><div class="links center"><button type="button" class="btn btn-gold" data-act="chat">✦ ${esc(t("openAssistant"))}</button>${liveButton()}</div></section>`,

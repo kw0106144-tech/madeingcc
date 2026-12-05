@@ -61,5 +61,3 @@ export const byCode = (c: Code): Country => COUNTRIES.find((x) => x.code === c)!
 export const byIso3 = (s: string): Country | undefined => COUNTRIES.find((x) => x.iso3 === s);
 export const L = (v: L2, lang: Lang) => (lang === "ar" ? v[0] : v[1]);
 
-// The sister platform for Gulf tenders (system prompt): the only tenders platform named on the screens.
-export const TENDERS_GATE = { name: ["بوابة مناقصات الخليج", "GCC Tenders Gate"] as L2, site: "gcctendersgate.org", url: "https://gcctendersgate.org/" };

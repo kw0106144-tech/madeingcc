@@ -128,8 +128,6 @@ export const ZONE_TYPES = {
   other: ["مناطق أخرى", "other zones"],
 };
 
-// the sister platform for Gulf tenders (system prompt)
-export const TENDERS_GATE = { name: ["بوابة مناقصات الخليج", "GCC Tenders Gate"], site: "gcctendersgate.org", url: "https://gcctendersgate.org/" };
 
 // the five packages of each national platform (the coordinator's facts of 2026-12-04, the same as app/config/plans.json)
 export const PACKAGES = [

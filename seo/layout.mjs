@@ -2,7 +2,7 @@
 // the header (logo, «قاعة العرض», the sections, /explore/, the language switch), breadcrumbs, the footer with the owner's identity
 // lines, and the page CSS (inlined: no render-blocking stylesheet; the Gulf desert palette of the room, scene/src/app/globals.css).
 import { SITE, pathOf, urlOf } from "./meta.mjs";
-import { COUNTRIES, LIVE, IDENTITY, TENDERS_GATE } from "./countries.mjs";
+import { COUNTRIES, LIVE, IDENTITY } from "./countries.mjs";
 import { MAP_CSS } from "./map.mjs";
 
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -140,7 +140,7 @@ ${bidiDates(body)}
 <div><h2>${lang === "ar" ? "المنظومة" : "The ecosystem"}</h2><ul><li><a href="${lang === "ar" ? "/" : "/en/"}">${lang === "ar" ? "قاعة العرض مع زايد" : "The presentation room with Zayed"}</a></li>${["about", "how", "facts", "faq", "contact"].map(foot).join("")}</ul></div>
 <div><h2>${lang === "ar" ? "دول الخليج" : "GCC countries"}</h2><ul>${COUNTRIES.map((c) => foot("c-" + c.code)).join("")}</ul></div>
 <div><h2>${lang === "ar" ? "الخدمات" : "Services"}</h2><ul>${["industries", "suppliers", "export", "investment", "membership", "register"].map(foot).join("")}</ul></div>
-<div><h2>${lang === "ar" ? "المنصات الوطنية" : "National platforms"}</h2><ul>${LIVE.map((c) => `<li>${out(c.url, esc(L(c.platform, lang)), { track: "platform_click", country: c.code })}</li>`).join("")}<li>${out(TENDERS_GATE.url, esc(L(TENDERS_GATE.name, lang)), { track: "platform_click", country: "GCC" })}</li></ul></div>
+<div><h2>${lang === "ar" ? "المنصات الوطنية" : "National platforms"}</h2><ul>${LIVE.map((c) => `<li>${out(c.url, esc(L(c.platform, lang)), { track: "platform_click", country: c.code })}</li>`).join("")}</ul></div>
 </div>
 <p class="ident">${esc(L(IDENTITY.umbrella, lang))} · ${esc(L(IDENTITY.operator, lang))}</p>
 <p class="small">${esc(L(IDENTITY.address, lang))} · ${contactLinks().tels} · ${contactLinks().mail}</p>

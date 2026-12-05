@@ -55,8 +55,6 @@ Each national platform has a directory of factories and companies, products, and
 5. STATE OF KUWAIT — Made in Kuwait Gate, «منصة صنع في الكويت», www.madeinkuwaitgate.com. Assistants: Dana and Mubarak. Yearly fees: 400 · 1,000 · 2,500 · 5,000 · 10,000 KWD.
 6. KINGDOM OF BAHRAIN — no national platform yet: say «قريباً» (coming soon). Give no name, link, figure or fee for Bahrain.
 
-The sister platform for Gulf tenders is GCC Tenders Gate, «بوابة مناقصات الخليج», gcctendersgate.org.
-
 Made in GCC has its own packages too (the Plans page of madeingcc.org): 4,000 · 10,000 · 25,000 · 50,000 · 100,000 AED a year, VAT not included.
 
 Never mix one country's packages, currency or assistant with another's. A fee is said with its currency and «سنوياً». Never quote any other fee, discount or condition.

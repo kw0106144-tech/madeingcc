@@ -134,7 +134,7 @@ export default function Experience() {
   useEffect(() => {
     document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     // the homepage titles of the central SEO registry (seo/meta.mjs, key "home")
-    document.title = lang === "ar" ? "صنع في الخليج | منظومة الأعمال والصناعة والتجارة في دول الخليج" : "Made in GCC | GCC Business, Industry & Trade Platform";
+    document.title = lang === "ar" ? "صنع في الخليج | منصات الصناعة الوطنية الخليجية" : "Made in GCC | GCC Business, Industry & Trade Platform";
   }, [lang]);
 
   /* ---------- the director ---------- */

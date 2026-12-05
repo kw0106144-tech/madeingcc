@@ -8,7 +8,6 @@ import { liveButton } from "./zayed";
 
 export const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const ext = (href: string, label: string, cls = "btn") => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
-export const GCC_TENDERS = "https://gcctendersgate.org";
 
 export function platformName(d: LiveCountry) { return getLang() === "ar" ? d.platform_ar : d.platform_en; }
 
@@ -40,7 +39,7 @@ function combo(d: LiveCountry) {
   const c = d.counts;
   return `<div class="combo">
     <div class="cw cw-made"><small>${esc(t("comboMade"))}</small><b>${esc(platformName(d))}</b><span>${fmtNum(c.factories)} ${esc(t("factories"))}</span>${ext(d.links.home, t("visitPlatform", { p: d.links.home.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "") }), "btn btn-gold")}</div>
-    <div class="cw cw-tend"><small>${esc(t("tendersSuppliers"))}</small><b>${fmtNum(c.open_tenders)} · ${fmtNum(c.open_rfqs)}</b><span>${esc(t("openTenders"))} · ${esc(t("openRfqs"))}</span>${ext(d.links.tenders, t("linkTenders"), "btn")}${ext(GCC_TENDERS, t("gccTenders"), "btn btn-ghost")}</div>
+    <div class="cw cw-tend"><small>${esc(t("tendersSuppliers"))}</small><b>${fmtNum(c.open_tenders)} · ${fmtNum(c.open_rfqs)}</b><span>${esc(t("openTenders"))} · ${esc(t("openRfqs"))}</span>${ext(d.links.tenders, t("linkTenders"), "btn")}</div>
   </div>`;
 }
 export function zoneType(k: string) { const key = ("zt_" + k) as Key; try { return t(key); } catch { return k; } }
@@ -87,6 +86,5 @@ function tenders(d: LiveCountry, code: Code) {
   } else h += `<p class="note">${esc(t("noSamplesText"))}</p>`;
   if (!d.samples) h += `<p class="note">🔒 ${esc(t("membersCta"))}</p><div class="links"><button type="button" class="btn btn-gold" data-act="plans">${esc(t("menuPlans"))}</button></div>`;
   h += `<div class="sec"><div class="links">${ext(d.links.tenders, t("linkTenders"))}${ext(d.links.rfqs, t("linkRfqs"))}${ext(d.links.projects, t("linkProjects"))}${ext(d.links.factories, t("linkFactories"))}</div></div>`;
-  h += `<div class="sec"><div class="links">${ext(GCC_TENDERS, t("gccTenders"), "btn btn-ghost")}</div><p class="note">${esc(t("gccTendersNote"))}</p></div>`;
   return h;
 }

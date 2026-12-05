@@ -17,7 +17,7 @@ export const S = {
   langSwitch: ["English", "العربية"],
   langSwitchAria: ["Switch to English", "التبديل إلى العربية"],
 
-  enterKicker: ["منظومة صنع في الخليج", "The Made in GCC ecosystem"],
+  enterKicker: ["منصات صنع في الخليجية", "The Gulf «Made in» platforms"],
   enterTitle: ["قاعة العرض التنفيذية", "The Executive Presentation Room"],
   enterSub: ["زايد يستقبلكم عند طاولة الخليج: ست دول، ومنصاتها الوطنية، وفرصها.", "Zayed welcomes you at the GCC table: six countries, their national platforms and their opportunities."],
   enterBtn: ["ادخل القاعة", "Enter the room"],
@@ -64,7 +64,6 @@ export const S = {
   export: ["فرص التصدير", "Export opportunities"],
   exportText: ["للمصدّرين والمستثمرين: تعرّفوا على المصانع والمنتجات الوطنية وتواصلوا عبر المنصة.", "For exporters and investors: discover the national factories and products and connect through the platform."],
   links: ["روابط", "Links"],
-  tendersGate: ["المناقصات الخليجية", "Gulf tenders"],
   samples: ["من الدليل (مصادر عامة)", "From the directory (public sources)"],
   source: ["المصدر", "Source"],
   dataUpdated: ["بيانات المنصة محدّثة", "platform data updated"],
