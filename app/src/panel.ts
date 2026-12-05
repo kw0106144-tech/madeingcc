@@ -82,7 +82,7 @@ function tenders(d: LiveCountry, code: Code) {
     ${c.open_rfqs ? "" : `<p class="note">${esc(t("noRfqs"))}</p>`}</div>`;
   if (d.samples) {
     const list = d.samples.opportunities.filter((o) => isOpen(code, o.closing));
-    h += `<div class="sec"><h3>${esc(t("sampleOpps"))}</h3><div class="cards">${list.map((o) => oppCard(code, o, platformName(d))).join("")}</div><p class="note">🔒 ${esc(t("membersNote"))}</p><div class="links"><button type="button" class="btn btn-gold" data-act="plans">${esc(t("menuPlans"))}</button></div></div>`;
+    h += `<div class="sec"><h3>${esc(t("sampleOpps"))}</h3><div class="cards">${list.map((o) => oppCard(code, o, platformName(d))).join("")}</div><div class="links"><button type="button" class="btn btn-gold" data-act="plans">${esc(t("menuPlans"))}</button></div></div>`;
   } else h += `<p class="note">${esc(t("noSamplesText"))}</p>`;
   if (!d.samples) h += `<p class="note">🔒 ${esc(t("membersCta"))}</p><div class="links"><button type="button" class="btn btn-gold" data-act="plans">${esc(t("menuPlans"))}</button></div>`;
   h += `<div class="sec"><div class="links">${ext(d.links.tenders, t("linkTenders"))}${ext(d.links.rfqs, t("linkRfqs"))}${ext(d.links.projects, t("linkProjects"))}${ext(d.links.factories, t("linkFactories"))}</div></div>`;

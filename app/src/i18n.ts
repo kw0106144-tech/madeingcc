@@ -44,7 +44,6 @@ const DICT = {
   linkRfqs: ["طلبات عروض الأسعار", "RFQs"],
   linkProjects: ["المشاريع", "Projects"],
   linkRegister: ["سجّل مصنعك", "Register your factory"],
-  membersNote: ["الجهة الطارحة والقيمة والوثائق والروابط الرسمية متاحة لأعضاء المنصة الوطنية فقط، كما تعرضها المنصة.", "The issuing body, value, documents and official links are for members of the national platform, as that platform shows them."],
   membersOnly: ["للأعضاء فقط", "Members only"],
   membersCta: ["التفاصيل للأعضاء فقط: اشترك في الباقات أو افتح المنصة الوطنية.", "Details are for members only: see the plans, or open the national platform."],
   menuPlans: ["الباقات", "Plans"],
