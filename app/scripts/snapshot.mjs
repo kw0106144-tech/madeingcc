@@ -4,7 +4,8 @@
 // the number that platform prints:
 //   factories  = the companies its factory directory lists (pages.part.py FAC_DIR_JS, or data/lists.js MIGLIST.dir() on the
 //                Saudi platform) — the same rule as its site.py N_DIR;
-//   products   = the member products of its market (data/oldprod.js MIGOLDP, emptied slots not counted);
+//   products   = every product of its market (data/oldprod.js MIGOLDP: members' products and the public-source rows
+//                of directory companies, emptied slots not counted);
 //   tenders / RFQs = the merged list of its tenders / RFQ page (oldlists.part.py OL_JS: data/real.js REAL.tenders + the platform's
 //                own lists, repeats removed), local market only, OPEN = closing date strictly after today's local date;
 //   projects   = data/projects.js MIG.PROJECTS_REAL (each with its published source);
