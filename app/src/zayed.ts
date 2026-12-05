@@ -8,7 +8,7 @@
 // the Anam API key never reaches the browser. Without the key (or without the function, as in `npm run preview`) he stays
 // as he is (his clips), the buttons read «زايد المباشر قريباً / Live Zayed coming soon» and the text assistant is offered instead.
 // The Anam SDK is a separate chunk, loaded only when a call starts.
-import { t, onLang } from "./i18n";
+import { t, onLang, getLang } from "./i18n";
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 type Avail = "unknown" | "live" | "off";
@@ -19,6 +19,7 @@ interface AnamClientLike {
   stopStreaming(): Promise<unknown>;
   muteInputAudio(): unknown;
   unmuteInputAudio(): unknown;
+  sendDataMessage(message: string): unknown;
 }
 
 // absolute: the app is served under /explore/ and the function lives at the site root
@@ -121,7 +122,7 @@ async function start() {
     if (my !== callId) return;
     const c = createClient(token) as unknown as AnamClientLike;
     client = c;
-    c.addListener(AnamEvent.SESSION_READY, () => { if (my === callId) setPhase("live"); });
+    c.addListener(AnamEvent.SESSION_READY, () => { if (my === callId) { setPhase("live"); listenIn(c, getLang()); } });
     c.addListener(AnamEvent.VIDEO_PLAY_STARTED, () => { if (my === callId) setPhase("live"); });
     c.addListener(AnamEvent.CONNECTION_CLOSED, () => { if (my === callId && phase !== "ended") { client = null; setPhase("ended"); } });
     c.addListener(AnamEvent.MIC_PERMISSION_DENIED, () => { if (my === callId) { micDenied = true; render(); } });
@@ -142,6 +143,12 @@ async function start() {
     if (my === callId) { console.warn("zayed: stream failed", (e as Error).message); client = null; setPhase("error"); }
   }
 }
+/* the ears follow the page: Anam's speech recognition hears one language at a time (the persona's, Arabic), so an English page
+   switches it to English (Anam mid-session persona_config, languageCode) and back; his change_language tool does the same in the call */
+function listenIn(c: AnamClientLike, l: string) {
+  try { c.sendDataMessage(JSON.stringify({ message_type: "persona_config", data: { languageCode: l === "en" ? "en" : "ar" } })); } catch { /* the call goes on in Arabic */ }
+}
+onLang(() => { if (client && phase === "live") listenIn(client, getLang()); });
 async function end(silent = false) {
   callId++;
   const c = client; client = null;

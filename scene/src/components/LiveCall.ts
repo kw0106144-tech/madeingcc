@@ -17,6 +17,7 @@ interface AnamClientLike {
   muteInputAudio(): unknown;
   unmuteInputAudio(): unknown;
   sendUserMessage(content: string): void;
+  sendDataMessage(message: string): unknown;
 }
 
 let avail: "unknown" | "live" | "off" = "unknown";
@@ -52,6 +53,13 @@ export async function openLive() {
   start();
 }
 
+/* the ears follow the room's language (as app/src/zayed.ts): Anam hears one language at a time, Arabic by default; English switches it */
+function listenIn(c: AnamClientLike, l: string) {
+  try { c.sendDataMessage(JSON.stringify({ message_type: "persona_config", data: { languageCode: l === "en" ? "en" : "ar" } })); } catch { /* the call goes on in Arabic */ }
+}
+let heardLang = room.get().lang;
+room.subscribe(() => { const l = room.get().lang; if (l !== heardLang) { heardLang = l; if (client && room.get().live === "live") listenIn(client, l); } });
+
 export async function start() {
   if (room.get().live === "live") return;
   const my = ++callId;
@@ -74,7 +82,7 @@ export async function start() {
     for (let i = 0; i < 40 && !document.getElementById(LIVE_VIDEO_ID); i++) await new Promise((r) => setTimeout(r, 100));
     const c = createClient(token) as unknown as AnamClientLike;
     client = c;
-    c.addListener(AnamEvent.SESSION_READY, () => { if (my === callId) room.set({ live: "live" }); });
+    c.addListener(AnamEvent.SESSION_READY, () => { if (my === callId) { room.set({ live: "live" }); listenIn(c, room.get().lang); } });
     c.addListener(AnamEvent.VIDEO_PLAY_STARTED, () => { if (my === callId) room.set({ live: "live" }); });
     c.addListener(AnamEvent.CONNECTION_CLOSED, () => { if (my === callId && room.get().live !== "ended") { client = null; room.set({ live: "ended" }); } });
     c.addListener(AnamEvent.MIC_PERMISSION_DENIED, () => { if (my === callId) emit({ micDenied: true }); });
