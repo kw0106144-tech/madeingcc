@@ -23,7 +23,7 @@ export interface Country {
 export const COUNTRIES: Country[] = [
   {
     code: "SA", iso3: "SAU", name: ["السعودية", "Saudi Arabia"], official: ["المملكة العربية السعودية", "Kingdom of Saudi Arabia"],
-    platform: ["منصة صنع في السعودية", "Made in Saudi Gate"], site: "madeinsaudigate.com", url: "https://madeinsaudigate.com/",
+    platform: ["منصة صنع في السعودية", "Made in Saudi Gate"], site: "madesaudi.org", url: "https://madesaudi.org/",
     capital: [46.68, 24.71], label: [44.6, 23.9], screenLift: 0.3, regionUnit: ["منطقة إدارية", "administrative regions"],
   },
   {

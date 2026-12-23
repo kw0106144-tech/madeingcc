@@ -27,7 +27,7 @@ export const COUNTRIES = [
     code: "SA", slug: "saudi-arabia", flag: "sa", neighbours: ["KW", "QA", "AE", "OM", "BH"],
     name: ["السعودية", "Saudi Arabia"], inName: ["في السعودية", "in Saudi Arabia"], official: ["المملكة العربية السعودية", "Kingdom of Saudi Arabia"],
     adj: ["السعودية", "Saudi"],
-    platform: ["منصة صنع في السعودية", "Made in Saudi Gate"], site: "madeinsaudigate.com", url: "https://madeinsaudigate.com/",
+    platform: ["منصة صنع في السعودية", "Made in Saudi Gate"], site: "madesaudi.org", url: "https://madesaudi.org/",
     assistants: ["فاطمة وفيصل", "Fatima and Faisal"],
     fees: { values: ["4,000", "10,000", "25,000", "50,000", "100,000"], cur: ["ريال سعودي", "SAR"], vat: ["غير شاملة ضريبة القيمة المضافة", "VAT not included"] },
     regionUnit: ["منطقة إدارية", "administrative regions"],

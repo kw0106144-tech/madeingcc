@@ -21,7 +21,7 @@ review_checklist: تسمية الكاتب · مراجعة الرسوم مع ال
 وباقاتها وعملتها.
 
 - الإمارات — منصة صنع في الإمارات: madeinuaegate.ae/register
-- السعودية — منصة صنع في السعودية: madeinsaudigate.com/register
+- السعودية — منصة صنع في السعودية: madesaudi.org/register
 - قطر — منصة صنع في قطر: madeinqatargate.pages.dev/register (ونطاقها الخاص madeinqatar.qa قيد النقل)
 - عُمان — منصة صنع في عُمان: www.madeinomangate.com/register
 - الكويت — منصة صنع في الكويت: www.madeinkuwaitgate.com/register

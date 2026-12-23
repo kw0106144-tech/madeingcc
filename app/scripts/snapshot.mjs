@@ -24,7 +24,7 @@ const OUT = path.join(ROOT, "public/data/snapshot.json");
 const H = "/home/user/";
 
 const COUNTRIES = [
-  { code: "SA", repo: process.env.MIG_REPO_SA || H + "madeinsaudigate-git", site: "https://madeinsaudigate.com/", tz: 3, platform_ar: "منصة صنع في السعودية", platform_en: "Made in Saudi Gate", dir: "sa", pilot: true },
+  { code: "SA", repo: process.env.MIG_REPO_SA || H + "madeinsaudigate-git", site: "https://madesaudi.org/", tz: 3, platform_ar: "منصة صنع في السعودية", platform_en: "Made in Saudi Gate", dir: "sa", pilot: true },
   { code: "AE", repo: process.env.MIG_REPO_AE || H + "madeinuaegate", site: "https://madeinuaegate.ae/", tz: 4, platform_ar: "منصة صنع في الإمارات", platform_en: "Made in UAE Gate", dir: "generic", pilot: true },
   { code: "QA", repo: process.env.MIG_REPO_QA || H + "madeinqatargate", site: "https://madeinqatargate.pages.dev/", tz: 3, platform_ar: "منصة صنع في قطر", platform_en: "Made in Qatar Gate", dir: "generic" },
   { code: "KW", repo: process.env.MIG_REPO_KW || H + "madeinkuwaitgate", site: "https://www.madeinkuwaitgate.com/", tz: 3, platform_ar: "منصة صنع في الكويت", platform_en: "Made in Kuwait Gate", dir: "generic" },

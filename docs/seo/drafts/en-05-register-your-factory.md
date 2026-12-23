@@ -21,7 +21,7 @@ Register on the platform of the country where your factory is, or of the market 
 than one; each platform has its own rules, packages and currency.
 
 - United Arab Emirates — Made in UAE Gate, madeinuaegate.ae/register
-- Saudi Arabia — Made in Saudi Gate, madeinsaudigate.com/register
+- Saudi Arabia — Made in Saudi Gate, madesaudi.org/register
 - Qatar — Made in Qatar Gate, madeinqatargate.pages.dev/register (its own domain madeinqatar.qa is being moved)
 - Oman — Made in Oman Gate, www.madeinomangate.com/register
 - Kuwait — Made in Kuwait Gate, www.madeinkuwaitgate.com/register

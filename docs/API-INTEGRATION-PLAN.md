@@ -58,9 +58,9 @@ All five run the same code base:
 **P2 (target): a versioned export written by each national build.** Add to each national repo (a PR per repo, owner merges):
 - `tools/gcc_export.mjs`, run by `deploy/build.sh` after `opps_split.mjs`, writes `/_export/gcc-v1.json`:
   ```json
-  { "schema": "gcc-v1", "country": "sa", "built": "2026-12-03T06:10:00Z", "site": "https://madeinsaudigate.com",
+  { "schema": "gcc-v1", "country": "sa", "built": "2026-12-03T06:10:00Z", "site": "https://madesaudi.org",
     "collections": { "companies": [ { "id": "sa-c-…", "name_ar": "…", "name_en": "…", "sector": "…", "region_code": "…",
-      "listing": "member|public_source|verified", "products": ["…"], "url": "https://madeinsaudigate.com/factories/<slug>/",
+      "listing": "member|public_source|verified", "products": ["…"], "url": "https://madesaudi.org/factories/<slug>/",
       "source_url": "…", "updated": "…", "hash": "…" } ],
       "products": [], "tenders": [], "rfqs": [], "projects": [], "suppliers": [], "buyers": [], "awards": [], "zones": [] } }
   ```

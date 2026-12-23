@@ -23,7 +23,7 @@ Each GCC country has its own national platform, with its own directory, packages
 | Country | National platform | Factories and companies in its directory | Data as of |
 |---|---|---|---|
 | United Arab Emirates | Made in UAE Gate (madeinuaegate.ae) | 677 | 2026-12-03 |
-| Saudi Arabia | Made in Saudi Gate (madeinsaudigate.com) | 713 | 2026-12-03 (platform data updated 2026-11-29) |
+| Saudi Arabia | Made in Saudi Gate (madesaudi.org) | 713 | 2026-12-03 (platform data updated 2026-11-29) |
 | Qatar | Made in Qatar Gate (madeinqatargate.pages.dev) | 551 | 2026-12-03 |
 | Oman | Made in Oman Gate (www.madeinomangate.com) | 711 | 2026-12-03 (platform data updated 2026-11-29) |
 | Kuwait | Made in Kuwait Gate (www.madeinkuwaitgate.com) | 696 | 2026-12-03 |

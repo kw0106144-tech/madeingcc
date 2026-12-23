@@ -54,18 +54,18 @@
     }
    ],
    "links": {
-    "home": "https://madeinsaudigate.com/",
-    "factories": "https://madeinsaudigate.com/factories",
-    "tenders": "https://madeinsaudigate.com/tenders",
-    "rfqs": "https://madeinsaudigate.com/rfqs",
-    "projects": "https://madeinsaudigate.com/projects",
-    "market": "https://madeinsaudigate.com/market",
-    "register": "https://madeinsaudigate.com/register"
+    "home": "https://madesaudi.org/",
+    "factories": "https://madesaudi.org/factories",
+    "tenders": "https://madesaudi.org/tenders",
+    "rfqs": "https://madesaudi.org/rfqs",
+    "projects": "https://madesaudi.org/projects",
+    "market": "https://madesaudi.org/market",
+    "register": "https://madesaudi.org/register"
    },
    "source": {
     "name_ar": "منصة صنع في السعودية",
     "name_en": "Made in Saudi Gate",
-    "url": "https://madeinsaudigate.com/",
+    "url": "https://madesaudi.org/",
     "data_updated": "2026-12-05",
     "commit": "2e74323"
    },
@@ -87,7 +87,7 @@
        "Clinker"
       ],
       "label": "public_source",
-      "url": "https://madeinsaudigate.com/companies/yamama-cement-company-new-plant"
+      "url": "https://madesaudi.org/companies/yamama-cement-company-new-plant"
      },
      {
       "name_ar": "شركة المراعي - مصنع المعالجة المركزي",
@@ -109,7 +109,7 @@
        "Cheese"
       ],
       "label": "public_source",
-      "url": "https://madeinsaudigate.com/companies/almarai-central-processing-plant"
+      "url": "https://madesaudi.org/companies/almarai-central-processing-plant"
      },
      {
       "name_ar": "الفنار - المدينة الصناعية",
@@ -131,7 +131,7 @@
        "Electrical switches"
       ],
       "label": "public_source",
-      "url": "https://madeinsaudigate.com/companies/alfanar-industrial-city"
+      "url": "https://madesaudi.org/companies/alfanar-industrial-city"
      },
      {
       "name_ar": "شركة سدير للأدوية",
@@ -149,7 +149,7 @@
        "Pharmaceutical preparations"
       ],
       "label": "public_source",
-      "url": "https://madeinsaudigate.com/companies/sudair-pharma"
+      "url": "https://madesaudi.org/companies/sudair-pharma"
      },
      {
       "name_ar": "شركة رابغ للتكرير والبتروكيماويات (بترو رابغ)",
@@ -169,7 +169,7 @@
        "Refined Fuel (Diesel & Gasoline)"
       ],
       "label": "public_source",
-      "url": "https://madeinsaudigate.com/companies/rabigh-refining-and-petrochemical-company-petro-rabigh"
+      "url": "https://madesaudi.org/companies/rabigh-refining-and-petrochemical-company-petro-rabigh"
      },
      {
       "name_ar": "لوسد موتورز - مصنع التصنيع المتقدم AMP-2",
@@ -187,7 +187,7 @@
        "Vehicle Assembly"
       ],
       "label": "public_source",
-      "url": "https://madeinsaudigate.com/companies/lucid-group-amp-2"
+      "url": "https://madesaudi.org/companies/lucid-group-amp-2"
      }
     ],
     "opportunities": [
@@ -201,7 +201,7 @@
       "city_en": "Makkah",
       "published": "2026-12-04",
       "closing": "2027-02-02",
-      "url": "https://madeinsaudigate.com/tenders#MAK"
+      "url": "https://madesaudi.org/tenders#MAK"
      },
      {
       "kind": "tender",
@@ -213,7 +213,7 @@
       "city_en": "Eastern Province",
       "published": "2026-12-04",
       "closing": "2027-01-03",
-      "url": "https://madeinsaudigate.com/tenders#EAS"
+      "url": "https://madesaudi.org/tenders#EAS"
      },
      {
       "kind": "tender",
@@ -225,7 +225,7 @@
       "city_en": "Makkah",
       "published": "2026-12-03",
       "closing": "2027-01-02",
-      "url": "https://madeinsaudigate.com/tenders#MAK"
+      "url": "https://madesaudi.org/tenders#MAK"
      },
      {
       "kind": "tender",
@@ -237,7 +237,7 @@
       "city_en": "Eastern Province",
       "published": "2026-12-03",
       "closing": "2027-01-02",
-      "url": "https://madeinsaudigate.com/tenders#EAS"
+      "url": "https://madesaudi.org/tenders#EAS"
      },
      {
       "kind": "rfq",
@@ -249,7 +249,7 @@
       "city_en": "Eastern Province",
       "published": "2026-12-03",
       "closing": "2026-12-23",
-      "url": "https://madeinsaudigate.com/rfqs#EAS"
+      "url": "https://madesaudi.org/rfqs#EAS"
      },
      {
       "kind": "rfq",
@@ -261,7 +261,7 @@
       "city_en": "Tabuk",
       "published": "2026-12-02",
       "closing": "2026-12-17",
-      "url": "https://madeinsaudigate.com/rfqs#TAB"
+      "url": "https://madesaudi.org/rfqs#TAB"
      }
     ]
    },

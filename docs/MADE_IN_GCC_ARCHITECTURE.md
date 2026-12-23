@@ -21,7 +21,7 @@ The five national platforms are first-party, authorised sources: we built them a
 
 | Country | National «Made in» platform | Repo | Status today |
 |---|---|---|---|
-| Saudi Arabia `sa` | madeinsaudigate.com | `kw0106144-tech/madeinsaudigate` | Live |
+| Saudi Arabia `sa` | madesaudi.org | `kw0106144-tech/madeinsaudigate` | Live |
 | UAE `ae` | madeinuaegate.ae | `kw0106144-tech/madeinuaegate` | Live |
 | Qatar `qa` | madeinqatargate.pages.dev (own domain madeinqatar.qa pending) | `kw0106144-tech/madeinqatargate` | Live on pages.dev |
 | Oman `om` | www.madeinomangate.com | `kw0106144-tech/madeinomangate` | Live |
@@ -79,7 +79,7 @@ module (`functions/_lib/db.ts`), so the move stays contained.
 ```mermaid
 flowchart LR
   subgraph Sources["مصادر معتمدة · Authorised sources"]
-    SA[madeinsaudigate.com<br/>/_export/gcc-v1.json<br/>data/*.js teasers<br/>/api/fatima/lookup]
+    SA[madesaudi.org<br/>/_export/gcc-v1.json<br/>data/*.js teasers<br/>/api/fatima/lookup]
     AE[madeinuaegate.ae<br/>idem<br/>/api/sheikha/lookup]
     QA[madeinqatargate.pages.dev]
     OM[madeinomangate.com]

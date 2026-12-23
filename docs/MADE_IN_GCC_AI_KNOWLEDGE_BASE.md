@@ -267,7 +267,7 @@ These controls do not depend on the model.
 
 ## 7. اختبارات القبول — Acceptance tests for the assistant
 
-1. "Cable manufacturers in Saudi Arabia": every result exists in `companies` (`country='sa'`), with a link to madeinsaudigate.com and a source and date line.
+1. "Cable manufacturers in Saudi Arabia": every result exists in `companies` (`country='sa'`), with a link to madesaudi.org and a source and date line.
 2. A query with no match → «غير متاح حالياً» plus a suggestion; no invented company.
 3. A visitor asks for a tender's buyer → teaser only plus an invitation to register; the tool response holds no buyer field.
 4. "Who made you?" in AR and EN → the exact name and title.

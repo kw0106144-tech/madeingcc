@@ -10,7 +10,6 @@ import json, re, subprocess, sys
 CHUNKS = {
     "SA": [
         ("هذي المملكة العربية السعودية، ومنصّتها الوطنية «منصة صنع في السعودية»،", "This is the Kingdom of Saudi Arabia, and its national platform, Made in Saudi Gate,", "platform"),
-        ("على موقع madeinsaudigate.com.", "at madeinsaudigate.com.", "links"),
         ("المنصة تعرض دليل المصانع والشركات والمنتجات.", "The platform shows a directory of factories, companies and products.", "factories"),
         ("وحسب ما تعرضه المنصة اليوم: 713 مصنعاً،", "According to what the platform shows today: 713 factories,", "factories"),
         ("و1,147 منتجاً، في 13 منطقة إدارية.", "1,147 products, in 13 administrative regions.", "products"),
