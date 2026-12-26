@@ -41,6 +41,8 @@ Open items:
 | 2026-12-03 14:09 UTC | Uploaded `knowledge-ar.md`, v2 with the real platforms, sites, assistants and fees, as `Zayed_Made_in_GCC_Knowledge_AR_v2.md` (document `3aeef098-827b-445e-9d23-30a17c091fa1`, READY) to the folder "ZAYED Knowledge" (`7b5e43f6-ddf6-4f08-ba2c-7c2a1dfc6953`) |
 | 2026-12-03 | Deleted the owner's draft `Zayed_Made_in_Gulf_Master_Knowledge_AR.docx` (document `5472633e-…`). The original is kept in `archive/` |
 
+2026-12-26 15:30 UTC (owner «نزل الملفات وحدثهم»): `zayed-knowledge-v4.md` (document `25aa3068-6eb9-4834-ae4f-b32619aa4212`, READY, identical to the file) is in the new folder "Zayed knowledge 2026-12" (`85bfd6a9-b6ee-4103-aa93-4ebf74e8a17f`), and the tool `Knowledge_ZAYED` (`c71f47d7-…`) searches it. The old folder `7b5e43f6-ddf6-4f08-ba2c-7c2a1dfc6953` keeps the old document and no tool uses it. Rollback: point the tool back to the old folder.
+
 Rollback: upload `archive/Zayed_Made_in_Gulf_Master_Knowledge_AR.v1.docx` to the same folder and delete the v2 document.
 
 ## Page clips (owner: «زايد لازم يتكلم زي باقي المساعدين ويتحرك ويمشي على الصفحة، ميبقاش واقف», 2026-12-03)
